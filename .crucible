@@ -1,0 +1,8 @@
+[
+  ".rustfmt.toml",
+  "AGENTS.md",
+  "Cargo.toml",
+  "crucible-model.json",
+  "crucible.json",
+  "src/lib.rs"
+]

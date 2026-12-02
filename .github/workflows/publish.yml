@@ -1,0 +1,64 @@
+name: publish
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - Cargo.toml
+      - src/**
+      - README.md
+      - LICENSE
+      - AGENTS.md
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: release
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Check whether release version is new
+        id: version
+        run: |
+          if [ ! -f Cargo.toml ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          ver=$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml","rb"))["package"]["version"])')
+          echo "version=$ver" >> "$GITHUB_OUTPUT"
+          if git rev-parse "v$ver" >/dev/null 2>&1; then
+            echo "Tag v$ver already exists; skipping publish."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Verify crate before publishing
+        if: steps.version.outputs.skip != 'true'
+        run: |
+          cargo test --all-targets
+          cargo package
+      - name: Authenticate with crates.io via OIDC Trusted Publishing
+        if: steps.version.outputs.skip != 'true'
+        id: auth
+        uses: rust-lang/crates-io-auth-action@v1
+      - name: Publish to crates.io
+        if: steps.version.outputs.skip != 'true'
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+        run: cargo publish
+      - name: Tag and create GitHub Release
+        if: steps.version.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          git tag -a "v$VERSION" -m "Release v$VERSION"
+          git push origin "v$VERSION"
+          gh release create "v$VERSION" --title "v$VERSION" --generate-notes

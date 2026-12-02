@@ -1,0 +1,32 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - name: Check, test, and package crate
+        run: |
+          if [ ! -f Cargo.toml ]; then
+            echo "Awaiting initial SDK sync PR."
+            exit 0
+          fi
+          cargo test --all-targets
+          cargo package --allow-dirty
+      - name: Verify no internal org leaks
+        run: |
+          if grep -rn "Operation-Leyline" README.md docs Cargo.toml src 2>/dev/null; then
+            echo "::error::Internal organization name leaked into public SDK files"
+            exit 1
+          fi

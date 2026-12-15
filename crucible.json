@@ -5,11 +5,11 @@
   "generatorChanges": 32,
   "language": "rust",
   "package": "leylinedb",
-  "packageVersion": "0.2.0",
+  "packageVersion": "0.2.1",
   "audience": "external",
   "service": "com.leylinedb#Leyline",
-  "serviceVersion": "2026-09-04",
-  "schemaSha256": "bde73042d12bb62910ab8369489688db752dd4f644e7a7bf19926d5e2b34080d",
+  "serviceVersion": "2026-12-15",
+  "schemaSha256": "4bd5aeaa4d62b4728b2fe4ae8477097bd08c5db4bc41470ee7d5d1a1857708d8",
   "configSha256": "05a009e8daf79ae14ef129fe048d5e99db457de52a7776f45948e369a9402f8e",
-  "contentDigest": "crucible-content-1:sha256:bc8a9b20fa36f04a97dc96d76d4687cb3f7ab9cdc82b1ac7466cdcdb7061a9ba"
+  "contentDigest": "crucible-content-1:sha256:dd847c8aab63983754a0f17f3559d2b085bb35b015cd10eaaca4dc3a8f7684c4"
 }

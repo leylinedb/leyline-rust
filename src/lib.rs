@@ -13044,20 +13044,30 @@ mod model {
         /// This value can lag recently committed writes. For read-your-writes,
         /// pass the generation returned by the write as `readView.atLeastGeneration`
         /// to [LeylineClient::execute_query](super::LeylineClient::execute_query), rather than relying on graph metadata.
+        ///
+        /// Synchronous writes are folded into it, the counts and the sizes in the
+        /// background, in batches. A graph that has taken only a few small writes
+        /// waits longest: it can keep reporting zero counts and no sizes long
+        /// after queries return its data.
         #[serde(rename = "generation")]
         pub generation: GraphGeneration,
         /// How many nodes the graph holds as of `generation`, which can
-        /// trail the newest synchronous writes on the same terms.
+        /// trail the newest synchronous writes on the same terms. Zero does not
+        /// establish that the graph is empty; count with [LeylineClient::execute_query](super::LeylineClient::execute_query) instead.
         #[serde(rename = "nodeCount")]
         pub node_count: Count,
         /// How many edges the graph holds as of `generation`, which can
-        /// trail the newest synchronous writes on the same terms.
+        /// trail the newest synchronous writes on the same terms. Zero does not
+        /// establish that the graph has no edges; count with [LeylineClient::execute_query](super::LeylineClient::execute_query)
+        /// instead.
         #[serde(rename = "edgeCount")]
         pub edge_count: Count,
         /// How much storage this graph's data occupies, in bytes, not counting its
         /// indexes — those are billed separately and reported on each index.
         ///
         /// Absent until it has first been measured, rather than reported as zero.
+        /// Measuring trails the newest synchronous writes as `generation` does, so
+        /// a graph that already answers queries can have no size yet.
         #[serde(rename = "sizeBytes", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub size_bytes: ::crucible_client_runtime_rust::__generated::Field<ByteCount>,
         /// How much storage this graph's indexes occupy in total, in bytes. Add it
@@ -13134,17 +13144,27 @@ mod model {
         /// This value can lag recently committed writes. For read-your-writes,
         /// pass the generation returned by the write as `readView.atLeastGeneration`
         /// to [LeylineClient::execute_query](super::LeylineClient::execute_query), rather than relying on graph metadata.
+        ///
+        /// Synchronous writes are folded into it, the counts and the sizes in the
+        /// background, in batches. A graph that has taken only a few small writes
+        /// waits longest: it can keep reporting zero counts and no sizes long
+        /// after queries return its data.
         pub fn generation(&self) -> &GraphGeneration { &self.generation }
         /// How many nodes the graph holds as of `generation`, which can
-        /// trail the newest synchronous writes on the same terms.
+        /// trail the newest synchronous writes on the same terms. Zero does not
+        /// establish that the graph is empty; count with [LeylineClient::execute_query](super::LeylineClient::execute_query) instead.
         pub fn node_count(&self) -> &Count { &self.node_count }
         /// How many edges the graph holds as of `generation`, which can
-        /// trail the newest synchronous writes on the same terms.
+        /// trail the newest synchronous writes on the same terms. Zero does not
+        /// establish that the graph has no edges; count with [LeylineClient::execute_query](super::LeylineClient::execute_query)
+        /// instead.
         pub fn edge_count(&self) -> &Count { &self.edge_count }
         /// How much storage this graph's data occupies, in bytes, not counting its
         /// indexes — those are billed separately and reported on each index.
         ///
         /// Absent until it has first been measured, rather than reported as zero.
+        /// Measuring trails the newest synchronous writes as `generation` does, so
+        /// a graph that already answers queries can have no size yet.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn size_bytes(&self) -> ::std::option::Option<&ByteCount> { self.size_bytes.value() }
         /// How much storage this graph's indexes occupy in total, in bytes. Add it
@@ -13238,17 +13258,27 @@ mod model {
         /// This value can lag recently committed writes. For read-your-writes,
         /// pass the generation returned by the write as `readView.atLeastGeneration`
         /// to [LeylineClient::execute_query](super::LeylineClient::execute_query), rather than relying on graph metadata.
+        ///
+        /// Synchronous writes are folded into it, the counts and the sizes in the
+        /// background, in batches. A graph that has taken only a few small writes
+        /// waits longest: it can keep reporting zero counts and no sizes long
+        /// after queries return its data.
         pub fn generation(mut self, value: impl ::std::convert::Into<GraphGeneration>) -> Self { self.generation = Some(value.into()); self }
         /// How many nodes the graph holds as of `generation`, which can
-        /// trail the newest synchronous writes on the same terms.
+        /// trail the newest synchronous writes on the same terms. Zero does not
+        /// establish that the graph is empty; count with [LeylineClient::execute_query](super::LeylineClient::execute_query) instead.
         pub fn node_count(mut self, value: impl ::std::convert::Into<Count>) -> Self { self.node_count = Some(value.into()); self }
         /// How many edges the graph holds as of `generation`, which can
-        /// trail the newest synchronous writes on the same terms.
+        /// trail the newest synchronous writes on the same terms. Zero does not
+        /// establish that the graph has no edges; count with [LeylineClient::execute_query](super::LeylineClient::execute_query)
+        /// instead.
         pub fn edge_count(mut self, value: impl ::std::convert::Into<Count>) -> Self { self.edge_count = Some(value.into()); self }
         /// How much storage this graph's data occupies, in bytes, not counting its
         /// indexes — those are billed separately and reported on each index.
         ///
         /// Absent until it has first been measured, rather than reported as zero.
+        /// Measuring trails the newest synchronous writes as `generation` does, so
+        /// a graph that already answers queries can have no size yet.
         pub fn size_bytes(mut self, value: impl ::std::convert::Into<ByteCount>) -> Self { self.size_bytes = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// How much storage this graph's indexes occupy in total, in bytes. Add it
         /// to `sizeBytes` for the whole footprint.
@@ -43865,6 +43895,9 @@ impl ::std::error::Error for DeleteGraphBackupScheduleError {}
 
 /// Delete a graph group using its current revision.
 /// Remove its member graphs from the group before deleting it.
+/// A deleted graph counts as a member until its background cleanup finishes,
+/// so deleting a group right after its graphs can answer 409 with reason
+/// `groupNotEmpty`. Retry until the cleanup is done.
 /// An authorized delete of a missing group answers 204, including a repeat
 /// after a lost response. An existing group with a stale revision answers
 /// 409 with reason `versionMismatch`. A deleted group is no longer readable.
@@ -46723,6 +46756,11 @@ impl ::std::fmt::Display for GetExportConnectorError {
 impl ::std::error::Error for GetExportConnectorError {}
 
 /// Retrieve one graph.
+///
+/// `generation`, the counts and the sizes are the last reported ones, not
+/// live. They can lag recent synchronous writes, so a newly written graph can
+/// report zero nodes and edges and no sizes while queries already return its
+/// data. To count what the graph holds now, query it with [LeylineClient::execute_query].
 pub struct GetGraph;
 
 static GET_GRAPH_OPERATION: ::crucible_client_runtime_rust::__generated::OperationInfo = ::crucible_client_runtime_rust::__generated::operation_info(
@@ -50820,6 +50858,11 @@ impl ::std::error::Error for ListGraphRestoreJobsError {}
 /// Without `search`, results are ordered by identifier. Concurrent creates,
 /// edits, or access changes can affect later pages; the listing is not a
 /// snapshot. A page can be short or empty while `nextToken` is present.
+///
+/// Each graph's `generation`, counts and sizes are the last reported ones, not
+/// live. They can lag recent synchronous writes, so a newly written graph can
+/// list zero nodes and edges and no sizes while queries already return its
+/// data. To count what a graph holds now, query it with [LeylineClient::execute_query].
 ///
 /// With `search`, search names, descriptions, identifiers, and observed node
 /// labels. Results are ordered by relevance across at most 1,000 matches.
@@ -57658,6 +57701,9 @@ impl LeylineClient {
 
     /// Delete a graph group using its current revision.
     /// Remove its member graphs from the group before deleting it.
+    /// A deleted graph counts as a member until its background cleanup finishes,
+    /// so deleting a group right after its graphs can answer 409 with reason
+    /// `groupNotEmpty`. Retry until the cleanup is done.
     /// An authorized delete of a missing group answers 204, including a repeat
     /// after a lost response. An existing group with a stale revision answers
     /// 409 with reason `versionMismatch`. A deleted group is no longer readable.
@@ -57677,6 +57723,9 @@ impl LeylineClient {
 
     /// Delete a graph group using its current revision.
     /// Remove its member graphs from the group before deleting it.
+    /// A deleted graph counts as a member until its background cleanup finishes,
+    /// so deleting a group right after its graphs can answer 409 with reason
+    /// `groupNotEmpty`. Retry until the cleanup is done.
     /// An authorized delete of a missing group answers 204, including a repeat
     /// after a lost response. An existing group with a stale revision answers
     /// 409 with reason `versionMismatch`. A deleted group is no longer readable.
@@ -58763,6 +58812,11 @@ impl LeylineClient {
 
     /// Retrieve one graph.
     ///
+    /// `generation`, the counts and the sizes are the last reported ones, not
+    /// live. They can lag recent synchronous writes, so a newly written graph can
+    /// report zero nodes and edges and no sizes while queries already return its
+    /// data. To count what the graph holds now, query it with [LeylineClient::execute_query].
+    ///
     /// Granted by `graphAdmin`, `graphWriter` or `graphReader` at `allGraphs` or `graph`.
     ///
     /// Input: GetGraphInput.
@@ -58777,6 +58831,11 @@ impl LeylineClient {
     }
 
     /// Retrieve one graph.
+    ///
+    /// `generation`, the counts and the sizes are the last reported ones, not
+    /// live. They can lag recent synchronous writes, so a newly written graph can
+    /// report zero nodes and edges and no sizes while queries already return its
+    /// data. To count what the graph holds now, query it with [LeylineClient::execute_query].
     ///
     /// Granted by `graphAdmin`, `graphWriter` or `graphReader` at `allGraphs` or `graph`.
     ///
@@ -60137,6 +60196,11 @@ impl LeylineClient {
     /// edits, or access changes can affect later pages; the listing is not a
     /// snapshot. A page can be short or empty while `nextToken` is present.
     ///
+    /// Each graph's `generation`, counts and sizes are the last reported ones, not
+    /// live. They can lag recent synchronous writes, so a newly written graph can
+    /// list zero nodes and edges and no sizes while queries already return its
+    /// data. To count what a graph holds now, query it with [LeylineClient::execute_query].
+    ///
     /// With `search`, search names, descriptions, identifiers, and observed node
     /// labels. Results are ordered by relevance across at most 1,000 matches.
     /// Name matches rank above description and label matches. Search results
@@ -60168,6 +60232,11 @@ impl LeylineClient {
     /// Without `search`, results are ordered by identifier. Concurrent creates,
     /// edits, or access changes can affect later pages; the listing is not a
     /// snapshot. A page can be short or empty while `nextToken` is present.
+    ///
+    /// Each graph's `generation`, counts and sizes are the last reported ones, not
+    /// live. They can lag recent synchronous writes, so a newly written graph can
+    /// list zero nodes and edges and no sizes while queries already return its
+    /// data. To count what a graph holds now, query it with [LeylineClient::execute_query].
     ///
     /// With `search`, search names, descriptions, identifiers, and observed node
     /// labels. Results are ordered by relevance across at most 1,000 matches.

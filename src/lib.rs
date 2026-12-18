@@ -29267,9 +29267,9 @@ mod model {
     #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
     #[non_exhaustive]
     pub enum SampleDataset {
-        /// A small classic: movies, the people who made them, `ACTED_IN` and
-        /// `DIRECTED` relationships with role properties. About 250 nodes —
-        /// instant, and every tutorial query has an answer.
+        /// A small classic: 129 nodes (35 movies and 94 people) and 158 edges
+        /// (`ACTED_IN` with role properties, and `DIRECTED`) — instant, and
+        /// every tutorial query has an answer.
         Movies,
         /// A social-network dataset with one million people and approximately
         /// 18 million edges, including follows, ring, and hub relationships.

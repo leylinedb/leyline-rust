@@ -249,11 +249,8 @@ mod model {
     /// letter or digit may start one, followed by letters, digits, `.`, `_` or `-`.
     pub type AuditActorId = ::std::string::String;
 
-    /// What kind of caller made an audited call, as recorded.
-    ///
-    /// A permissive string rather than the fixed [AuditActorType](super::AuditActorType) set, because
-    /// audit events are a historical record: a value recorded years ago must
-    /// still read back, whatever the current vocabulary is.
+    /// The recorded caller kind. Preserves historical values that may not appear
+    /// in [AuditActorType](super::AuditActorType).
     pub type AuditActorKind = ::std::string::String;
 
     /// What kind of caller made an audited call.
@@ -467,7 +464,7 @@ mod model {
         /// Which operation was called.
         #[serde(rename = "action")]
         pub action: AuditAction,
-        /// Absent for events recorded before operation classification was introduced.
+        /// The operation's recording category. Absent if not recorded.
         #[serde(rename = "category", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub category: ::crucible_client_runtime_rust::__generated::Field<AuditEventCategory>,
         /// The action checked for this call, as recorded. Assign access through
@@ -503,11 +500,11 @@ mod model {
         #[serde(rename = "target", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub target: ::crucible_client_runtime_rust::__generated::Field<AuditResource>,
         /// The credential presented with the request. Absent for calls without
-        /// an API key and for events recorded before credential snapshots.
+        /// a presented credential or if not recorded.
         #[serde(rename = "credentialType", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub credential_type: ::crucible_client_runtime_rust::__generated::Field<AuditCredentialKind>,
-        /// The credential's identifier at the time of the event. This identifies
-        /// the API key; the secret is never recorded.
+        /// The credential's identifier at the time of the event (the API key id
+        /// or the OAuth grant id); secrets are never recorded.
         #[serde(rename = "credentialId", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub credential_id: ::crucible_client_runtime_rust::__generated::Field<AuditActorId>,
     }
@@ -548,7 +545,7 @@ mod model {
         pub fn actor(&self) -> &AuditActor { &self.actor }
         /// Which operation was called.
         pub fn action(&self) -> &AuditAction { &self.action }
-        /// Absent for events recorded before operation classification was introduced.
+        /// The operation's recording category. Absent if not recorded.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn category(&self) -> ::std::option::Option<&AuditEventCategory> { self.category.value() }
         /// The action checked for this call, as recorded. Assign access through
@@ -580,11 +577,11 @@ mod model {
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn target(&self) -> ::std::option::Option<&AuditResource> { self.target.value() }
         /// The credential presented with the request. Absent for calls without
-        /// an API key and for events recorded before credential snapshots.
+        /// a presented credential or if not recorded.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn credential_type(&self) -> ::std::option::Option<&AuditCredentialKind> { self.credential_type.value() }
-        /// The credential's identifier at the time of the event. This identifies
-        /// the API key; the secret is never recorded.
+        /// The credential's identifier at the time of the event (the API key id
+        /// or the OAuth grant id); secrets are never recorded.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn credential_id(&self) -> ::std::option::Option<&AuditActorId> { self.credential_id.value() }
     }
@@ -644,7 +641,7 @@ mod model {
         pub fn actor(mut self, value: impl ::std::convert::Into<AuditActor>) -> Self { self.actor = Some(value.into()); self }
         /// Which operation was called.
         pub fn action(mut self, value: impl ::std::convert::Into<AuditAction>) -> Self { self.action = Some(value.into()); self }
-        /// Absent for events recorded before operation classification was introduced.
+        /// The operation's recording category. Absent if not recorded.
         pub fn category(mut self, value: impl ::std::convert::Into<AuditEventCategory>) -> Self { self.category = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// The action checked for this call, as recorded. Assign access through
         /// roles rather than individual actions.
@@ -670,10 +667,10 @@ mod model {
         /// Absent for events recorded without a target.
         pub fn target(mut self, value: impl ::std::convert::Into<AuditResource>) -> Self { self.target = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// The credential presented with the request. Absent for calls without
-        /// an API key and for events recorded before credential snapshots.
+        /// a presented credential or if not recorded.
         pub fn credential_type(mut self, value: impl ::std::convert::Into<AuditCredentialKind>) -> Self { self.credential_type = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
-        /// The credential's identifier at the time of the event. This identifies
-        /// the API key; the secret is never recorded.
+        /// The credential's identifier at the time of the event (the API key id
+        /// or the OAuth grant id); secrets are never recorded.
         pub fn credential_id(mut self, value: impl ::std::convert::Into<AuditActorId>) -> Self { self.credential_id = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<AuditEventData, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -754,11 +751,7 @@ mod model {
     /// Outcomes to include in an audit search.
     pub type AuditOutcomeList = ::std::vec::Vec<AuditOutcome>;
 
-    /// The action checked for an audited call, as recorded.
-    ///
-    /// A permissive string rather than a fixed permission enum, for
-    /// the reason [AuditResourceType](super::AuditResourceType) gives: an event recorded years ago must
-    /// still read back, whatever the current vocabulary is.
+    /// The recorded action checked for this call. Preserves historical values.
     pub type AuditPermission = ::std::string::String;
 
     /// Selected request fields recorded with an audit event. The fields vary
@@ -842,11 +835,8 @@ mod model {
     /// Historical events can contain older identifier formats.
     pub type AuditResourceId = ::std::string::String;
 
-    /// What kind of thing an audited call was about.
-    ///
-    /// A permissive string rather than the fixed [ResourceType](super::ResourceType) set, because audit
-    /// events are a historical record: a value recorded years ago must still read
-    /// back, whatever the current vocabulary is.
+    /// The recorded resource kind. Preserves historical values that may not appear
+    /// in [ResourceType](super::ResourceType).
     pub type AuditResourceType = ::std::string::String;
 
     /// An audit search's status, selected range, and expiration.
@@ -1707,7 +1697,7 @@ mod model {
     #[serde(crate = "::crucible_client_runtime_rust::__generated::serde")]
     #[non_exhaustive]
     pub struct BatchGetGraphOutput {
-        /// Graphs returned on this page or by this batch.
+        /// Graphs returned by this batch.
         #[serde(rename = "graphs")]
         pub graphs: GraphSummaryList,
         /// Item-level failures, separate from the graphs returned.
@@ -1725,7 +1715,7 @@ mod model {
     impl BatchGetGraphOutput {
         /// Starts a builder with all optional members absent.
         pub fn builder() -> BatchGetGraphOutputBuilder { BatchGetGraphOutputBuilder::default() }
-        /// Graphs returned on this page or by this batch.
+        /// Graphs returned by this batch.
         pub fn graphs(&self) -> &GraphSummaryList { &self.graphs }
         /// Item-level failures, separate from the graphs returned.
         pub fn errors(&self) -> &BatchGetGraphFailures { &self.errors }
@@ -1745,7 +1735,7 @@ mod model {
         }
     }
     impl BatchGetGraphOutputBuilder {
-        /// Graphs returned on this page or by this batch.
+        /// Graphs returned by this batch.
         pub fn graphs(mut self, value: impl ::std::convert::Into<GraphSummaryList>) -> Self { self.graphs = Some(value.into()); self }
         /// Item-level failures, separate from the graphs returned.
         pub fn errors(mut self, value: impl ::std::convert::Into<BatchGetGraphFailures>) -> Self { self.errors = Some(value.into()); self }
@@ -2386,7 +2376,7 @@ mod model {
         /// original `clientToken` and identical inputs, using jittered backoff.
         /// Use `queued` if the write does not need an immediate result.
         MaterializationPending,
-        /// The graph needs compaction before it can publish more changes.
+        /// Background maintenance is pending before more writes can commit.
         /// This request changed nothing. Follow `Retry-After` and repeat the
         /// request with identical inputs and the original `clientToken`.
         CompactionPending,
@@ -2701,8 +2691,7 @@ mod model {
         /// Where to write them.
         #[serde(rename = "destination")]
         pub destination: ExportDestination,
-        /// Stable token for this logical reservation attempt. Generated
-        /// clients populate it when omitted.
+        /// Token for this logical reservation. See [ClientToken](super::ClientToken).
         #[serde(rename = "clientToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub client_token: ::crucible_client_runtime_rust::__generated::Field<ClientToken>,
     }
@@ -2728,8 +2717,7 @@ mod model {
         pub fn format(&self) -> &ExportFormat { &self.format }
         /// Where to write them.
         pub fn destination(&self) -> &ExportDestination { &self.destination }
-        /// Stable token for this logical reservation attempt. Generated
-        /// clients populate it when omitted.
+        /// Token for this logical reservation. See [ClientToken](super::ClientToken).
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn client_token(&self) -> ::std::option::Option<&ClientToken> { self.client_token.value() }
     }
@@ -2762,8 +2750,7 @@ mod model {
         pub fn format(mut self, value: impl ::std::convert::Into<ExportFormat>) -> Self { self.format = Some(value.into()); self }
         /// Where to write them.
         pub fn destination(mut self, value: impl ::std::convert::Into<ExportDestination>) -> Self { self.destination = Some(value.into()); self }
-        /// Stable token for this logical reservation attempt. Generated
-        /// clients populate it when omitted.
+        /// Token for this logical reservation. See [ClientToken](super::ClientToken).
         pub fn client_token(mut self, value: impl ::std::convert::Into<ClientToken>) -> Self { self.client_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<CreateExportInput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -2828,8 +2815,7 @@ mod model {
         /// The organization that owns the requested resources.
         #[serde(rename = "organizationId")]
         pub organization_id: OrganizationId,
-        /// Stable token for this logical request. Generated clients populate
-        /// it when omitted; reuse it to retry after a lost response.
+        /// Token for this logical request. See [ClientToken](super::ClientToken).
         #[serde(rename = "clientToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub client_token: ::crucible_client_runtime_rust::__generated::Field<ClientToken>,
         /// The graph captured by this backup.
@@ -2858,8 +2844,7 @@ mod model {
         pub fn builder() -> CreateGraphBackupInputBuilder { CreateGraphBackupInputBuilder::default() }
         /// The organization that owns the requested resources.
         pub fn organization_id(&self) -> &OrganizationId { &self.organization_id }
-        /// Stable token for this logical request. Generated clients populate
-        /// it when omitted; reuse it to retry after a lost response.
+        /// Token for this logical request. See [ClientToken](super::ClientToken).
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn client_token(&self) -> ::std::option::Option<&ClientToken> { self.client_token.value() }
         /// The graph captured by this backup.
@@ -2894,8 +2879,7 @@ mod model {
     impl CreateGraphBackupInputBuilder {
         /// The organization that owns the requested resources.
         pub fn organization_id(mut self, value: impl ::std::convert::Into<OrganizationId>) -> Self { self.organization_id = Some(value.into()); self }
-        /// Stable token for this logical request. Generated clients populate
-        /// it when omitted; reuse it to retry after a lost response.
+        /// Token for this logical request. See [ClientToken](super::ClientToken).
         pub fn client_token(mut self, value: impl ::std::convert::Into<ClientToken>) -> Self { self.client_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// The graph captured by this backup.
         pub fn source_graph_id(mut self, value: impl ::std::convert::Into<GraphId>) -> Self { self.source_graph_id = Some(value.into()); self }
@@ -2922,11 +2906,10 @@ mod model {
         /// The backup's current metadata and state.
         #[serde(rename = "backup")]
         pub backup: GraphBackupData,
-        /// The created resource's URL path, also returned in the Location header.
+        /// Path to the created resource.
         #[serde(rename = "location")]
         pub location: ResourceLocation,
-        /// Suggested polling delay, in whole seconds. The Retry-After header
-        /// carries this value only while the backup is being created.
+        /// Suggested polling delay while the backup is being created.
         #[serde(rename = "retryAfterSeconds", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub retry_after_seconds: ::crucible_client_runtime_rust::__generated::Field<RetryAfterSeconds>,
     }
@@ -2944,10 +2927,9 @@ mod model {
         pub fn builder() -> CreateGraphBackupOutputBuilder { CreateGraphBackupOutputBuilder::default() }
         /// The backup's current metadata and state.
         pub fn backup(&self) -> &GraphBackupData { &self.backup }
-        /// The created resource's URL path, also returned in the Location header.
+        /// Path to the created resource.
         pub fn location(&self) -> &ResourceLocation { &self.location }
-        /// Suggested polling delay, in whole seconds. The Retry-After header
-        /// carries this value only while the backup is being created.
+        /// Suggested polling delay while the backup is being created.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn retry_after_seconds(&self) -> ::std::option::Option<&RetryAfterSeconds> { self.retry_after_seconds.value() }
     }
@@ -2970,10 +2952,9 @@ mod model {
     impl CreateGraphBackupOutputBuilder {
         /// The backup's current metadata and state.
         pub fn backup(mut self, value: impl ::std::convert::Into<GraphBackupData>) -> Self { self.backup = Some(value.into()); self }
-        /// The created resource's URL path, also returned in the Location header.
+        /// Path to the created resource.
         pub fn location(mut self, value: impl ::std::convert::Into<ResourceLocation>) -> Self { self.location = Some(value.into()); self }
-        /// Suggested polling delay, in whole seconds. The Retry-After header
-        /// carries this value only while the backup is being created.
+        /// Suggested polling delay while the backup is being created.
         pub fn retry_after_seconds(mut self, value: impl ::std::convert::Into<RetryAfterSeconds>) -> Self { self.retry_after_seconds = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<CreateGraphBackupOutput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -2992,8 +2973,7 @@ mod model {
         /// The organization that owns the requested resources.
         #[serde(rename = "organizationId")]
         pub organization_id: OrganizationId,
-        /// Stable token for this logical request. Generated clients populate
-        /// it when omitted; reuse it to retry after a lost response.
+        /// Token for this logical request. See [ClientToken](super::ClientToken).
         #[serde(rename = "clientToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub client_token: ::crucible_client_runtime_rust::__generated::Field<ClientToken>,
         /// The graph this schedule backs up.
@@ -3034,8 +3014,7 @@ mod model {
         pub fn builder() -> CreateGraphBackupScheduleInputBuilder { CreateGraphBackupScheduleInputBuilder::default() }
         /// The organization that owns the requested resources.
         pub fn organization_id(&self) -> &OrganizationId { &self.organization_id }
-        /// Stable token for this logical request. Generated clients populate
-        /// it when omitted; reuse it to retry after a lost response.
+        /// Token for this logical request. See [ClientToken](super::ClientToken).
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn client_token(&self) -> ::std::option::Option<&ClientToken> { self.client_token.value() }
         /// The graph this schedule backs up.
@@ -3082,8 +3061,7 @@ mod model {
     impl CreateGraphBackupScheduleInputBuilder {
         /// The organization that owns the requested resources.
         pub fn organization_id(mut self, value: impl ::std::convert::Into<OrganizationId>) -> Self { self.organization_id = Some(value.into()); self }
-        /// Stable token for this logical request. Generated clients populate
-        /// it when omitted; reuse it to retry after a lost response.
+        /// Token for this logical request. See [ClientToken](super::ClientToken).
         pub fn client_token(mut self, value: impl ::std::convert::Into<ClientToken>) -> Self { self.client_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// The graph this schedule backs up.
         pub fn source_graph_id(mut self, value: impl ::std::convert::Into<GraphId>) -> Self { self.source_graph_id = Some(value.into()); self }
@@ -3119,7 +3097,7 @@ mod model {
         /// The backup schedule's current configuration and state.
         #[serde(rename = "schedule")]
         pub schedule: GraphBackupScheduleData,
-        /// The created resource's URL path, also returned in the Location header.
+        /// Path to the created resource.
         #[serde(rename = "location")]
         pub location: ResourceLocation,
     }
@@ -3136,7 +3114,7 @@ mod model {
         pub fn builder() -> CreateGraphBackupScheduleOutputBuilder { CreateGraphBackupScheduleOutputBuilder::default() }
         /// The backup schedule's current configuration and state.
         pub fn schedule(&self) -> &GraphBackupScheduleData { &self.schedule }
-        /// The created resource's URL path, also returned in the Location header.
+        /// Path to the created resource.
         pub fn location(&self) -> &ResourceLocation { &self.location }
     }
     /// Builds CreateGraphBackupScheduleOutput; build checks required members and applies modeled defaults.
@@ -3156,7 +3134,7 @@ mod model {
     impl CreateGraphBackupScheduleOutputBuilder {
         /// The backup schedule's current configuration and state.
         pub fn schedule(mut self, value: impl ::std::convert::Into<GraphBackupScheduleData>) -> Self { self.schedule = Some(value.into()); self }
-        /// The created resource's URL path, also returned in the Location header.
+        /// Path to the created resource.
         pub fn location(mut self, value: impl ::std::convert::Into<ResourceLocation>) -> Self { self.location = Some(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<CreateGraphBackupScheduleOutput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -3180,8 +3158,7 @@ mod model {
         /// An optional description of the group.
         #[serde(rename = "description", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub description: ::crucible_client_runtime_rust::__generated::Field<GraphDescription>,
-        /// A token for this logical request. Generated clients supply one when omitted.
-        /// Reuse the same token and inputs when retrying a lost response.
+        /// Token for this logical request. See [ClientToken](super::ClientToken).
         #[serde(rename = "clientToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub client_token: ::crucible_client_runtime_rust::__generated::Field<ClientToken>,
     }
@@ -3205,8 +3182,7 @@ mod model {
         /// An optional description of the group.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn member_description(&self) -> ::std::option::Option<&GraphDescription> { self.description.value() }
-        /// A token for this logical request. Generated clients supply one when omitted.
-        /// Reuse the same token and inputs when retrying a lost response.
+        /// Token for this logical request. See [ClientToken](super::ClientToken).
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn client_token(&self) -> ::std::option::Option<&ClientToken> { self.client_token.value() }
     }
@@ -3235,8 +3211,7 @@ mod model {
         pub fn name(mut self, value: impl ::std::convert::Into<GraphName>) -> Self { self.name = Some(value.into()); self }
         /// An optional description of the group.
         pub fn description(mut self, value: impl ::std::convert::Into<GraphDescription>) -> Self { self.description = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
-        /// A token for this logical request. Generated clients supply one when omitted.
-        /// Reuse the same token and inputs when retrying a lost response.
+        /// Token for this logical request. See [ClientToken](super::ClientToken).
         pub fn client_token(mut self, value: impl ::std::convert::Into<ClientToken>) -> Self { self.client_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<CreateGraphGroupInput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -3309,9 +3284,7 @@ mod model {
         /// Create as a member of this organization-owned group.
         #[serde(rename = "groupId", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub group_id: ::crucible_client_runtime_rust::__generated::Field<GraphGroupId>,
-        /// Generated clients supply this. Reuse the token and identical input
-        /// to replay a lost response; a different creation attempt on an
-        /// existing name is a conflict.
+        /// Token for this creation request. See [ClientToken](super::ClientToken).
         #[serde(rename = "clientToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub client_token: ::crucible_client_runtime_rust::__generated::Field<ClientToken>,
         /// Where the graph's data lives, chosen once. Defaults to the
@@ -3325,19 +3298,14 @@ mod model {
         /// Retry with the same `clientToken` and inputs.
         #[serde(rename = "sample", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub sample: ::crucible_client_runtime_rust::__generated::Field<SampleDataset>,
-        /// Request retained history for the new graph. An enabled policy starts
-        /// at revision 1. Omitting this field, or selecting `disabled`, leaves the
-        /// graph policy disabled; a group policy can still require retention.
-        ///
-        /// Retry a failed creation with the same `clientToken` and inputs, within
-        /// the retry window this operation describes, to complete the original
-        /// request. A later retry may be refused because the failed creation still
-        /// holds the name. Retries preserve any later policy changes.
-        /// Policy application normally completes before creation responds,
-        /// retaining history from the graph's first commit. If application is
-        /// pending or fails, graph creation still completes. Use
-        /// [LeylineClient::get_graph_history_policy](super::LeylineClient::get_graph_history_policy) to check its status and applied retention;
-        /// replaying creation does not restart a failed policy request.
+        /// Optional initial history retention policy (defaults to `disabled`;
+        /// a group policy can still require retention). Graph creation succeeds
+        /// even if policy application is pending or fails — check
+        /// [LeylineClient::get_graph_history_policy](super::LeylineClient::get_graph_history_policy). Retry a failed creation with the same
+        /// `clientToken` and inputs within the retry window this operation
+        /// describes; a later retry may be refused if the failed creation still
+        /// holds the name. Replaying does not restart a failed policy request
+        /// or overwrite later policy changes.
         #[serde(rename = "historyPolicy", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub history_policy: ::crucible_client_runtime_rust::__generated::Field<HistoryPolicy>,
     }
@@ -3368,9 +3336,7 @@ mod model {
         /// Create as a member of this organization-owned group.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn group_id(&self) -> ::std::option::Option<&GraphGroupId> { self.group_id.value() }
-        /// Generated clients supply this. Reuse the token and identical input
-        /// to replay a lost response; a different creation attempt on an
-        /// existing name is a conflict.
+        /// Token for this creation request. See [ClientToken](super::ClientToken).
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn client_token(&self) -> ::std::option::Option<&ClientToken> { self.client_token.value() }
         /// Where the graph's data lives, chosen once. Defaults to the
@@ -3384,19 +3350,14 @@ mod model {
         /// Retry with the same `clientToken` and inputs.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn sample(&self) -> ::std::option::Option<&SampleDataset> { self.sample.value() }
-        /// Request retained history for the new graph. An enabled policy starts
-        /// at revision 1. Omitting this field, or selecting `disabled`, leaves the
-        /// graph policy disabled; a group policy can still require retention.
-        ///
-        /// Retry a failed creation with the same `clientToken` and inputs, within
-        /// the retry window this operation describes, to complete the original
-        /// request. A later retry may be refused because the failed creation still
-        /// holds the name. Retries preserve any later policy changes.
-        /// Policy application normally completes before creation responds,
-        /// retaining history from the graph's first commit. If application is
-        /// pending or fails, graph creation still completes. Use
-        /// [LeylineClient::get_graph_history_policy](super::LeylineClient::get_graph_history_policy) to check its status and applied retention;
-        /// replaying creation does not restart a failed policy request.
+        /// Optional initial history retention policy (defaults to `disabled`;
+        /// a group policy can still require retention). Graph creation succeeds
+        /// even if policy application is pending or fails — check
+        /// [LeylineClient::get_graph_history_policy](super::LeylineClient::get_graph_history_policy). Retry a failed creation with the same
+        /// `clientToken` and inputs within the retry window this operation
+        /// describes; a later retry may be refused if the failed creation still
+        /// holds the name. Replaying does not restart a failed policy request
+        /// or overwrite later policy changes.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn history_policy(&self) -> ::std::option::Option<&HistoryPolicy> { self.history_policy.value() }
     }
@@ -3435,9 +3396,7 @@ mod model {
         pub fn description(mut self, value: impl ::std::convert::Into<GraphDescription>) -> Self { self.description = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Create as a member of this organization-owned group.
         pub fn group_id(mut self, value: impl ::std::convert::Into<GraphGroupId>) -> Self { self.group_id = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
-        /// Generated clients supply this. Reuse the token and identical input
-        /// to replay a lost response; a different creation attempt on an
-        /// existing name is a conflict.
+        /// Token for this creation request. See [ClientToken](super::ClientToken).
         pub fn client_token(mut self, value: impl ::std::convert::Into<ClientToken>) -> Self { self.client_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Where the graph's data lives, chosen once. Defaults to the
         /// organization's `homeRegion`.
@@ -3448,19 +3407,14 @@ mod model {
         /// If loading fails, no graph is created and no graph quota is consumed.
         /// Retry with the same `clientToken` and inputs.
         pub fn sample(mut self, value: impl ::std::convert::Into<SampleDataset>) -> Self { self.sample = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
-        /// Request retained history for the new graph. An enabled policy starts
-        /// at revision 1. Omitting this field, or selecting `disabled`, leaves the
-        /// graph policy disabled; a group policy can still require retention.
-        ///
-        /// Retry a failed creation with the same `clientToken` and inputs, within
-        /// the retry window this operation describes, to complete the original
-        /// request. A later retry may be refused because the failed creation still
-        /// holds the name. Retries preserve any later policy changes.
-        /// Policy application normally completes before creation responds,
-        /// retaining history from the graph's first commit. If application is
-        /// pending or fails, graph creation still completes. Use
-        /// [LeylineClient::get_graph_history_policy](super::LeylineClient::get_graph_history_policy) to check its status and applied retention;
-        /// replaying creation does not restart a failed policy request.
+        /// Optional initial history retention policy (defaults to `disabled`;
+        /// a group policy can still require retention). Graph creation succeeds
+        /// even if policy application is pending or fails — check
+        /// [LeylineClient::get_graph_history_policy](super::LeylineClient::get_graph_history_policy). Retry a failed creation with the same
+        /// `clientToken` and inputs within the retry window this operation
+        /// describes; a later retry may be refused if the failed creation still
+        /// holds the name. Replaying does not restart a failed policy request
+        /// or overwrite later policy changes.
         pub fn history_policy(mut self, value: impl ::std::convert::Into<HistoryPolicy>) -> Self { self.history_policy = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<CreateGraphInput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -3528,8 +3482,7 @@ mod model {
         /// The organization that owns the requested resources.
         #[serde(rename = "organizationId")]
         pub organization_id: OrganizationId,
-        /// Stable token for this logical request. Generated clients populate
-        /// it when omitted; reuse it to retry after a lost response.
+        /// Token for this logical request. See [ClientToken](super::ClientToken).
         #[serde(rename = "clientToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub client_token: ::crucible_client_runtime_rust::__generated::Field<ClientToken>,
         /// The backup or retained history selected for restoration.
@@ -3567,8 +3520,7 @@ mod model {
         pub fn builder() -> CreateGraphRestoreJobInputBuilder { CreateGraphRestoreJobInputBuilder::default() }
         /// The organization that owns the requested resources.
         pub fn organization_id(&self) -> &OrganizationId { &self.organization_id }
-        /// Stable token for this logical request. Generated clients populate
-        /// it when omitted; reuse it to retry after a lost response.
+        /// Token for this logical request. See [ClientToken](super::ClientToken).
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn client_token(&self) -> ::std::option::Option<&ClientToken> { self.client_token.value() }
         /// The backup or retained history selected for restoration.
@@ -3612,8 +3564,7 @@ mod model {
     impl CreateGraphRestoreJobInputBuilder {
         /// The organization that owns the requested resources.
         pub fn organization_id(mut self, value: impl ::std::convert::Into<OrganizationId>) -> Self { self.organization_id = Some(value.into()); self }
-        /// Stable token for this logical request. Generated clients populate
-        /// it when omitted; reuse it to retry after a lost response.
+        /// Token for this logical request. See [ClientToken](super::ClientToken).
         pub fn client_token(mut self, value: impl ::std::convert::Into<ClientToken>) -> Self { self.client_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// The backup or retained history selected for restoration.
         pub fn source(mut self, value: impl ::std::convert::Into<GraphRestoreSource>) -> Self { self.source = Some(value.into()); self }
@@ -3648,11 +3599,10 @@ mod model {
         /// The job's current status and result metadata.
         #[serde(rename = "job")]
         pub job: GraphRestoreJobData,
-        /// The created resource's URL path, also returned in the Location header.
+        /// Path to the created resource.
         #[serde(rename = "location")]
         pub location: ResourceLocation,
-        /// Suggested polling delay, in whole seconds. The Retry-After header
-        /// carries this value only while the restore job is in progress.
+        /// Suggested polling delay while the restore job is in progress.
         #[serde(rename = "retryAfterSeconds", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub retry_after_seconds: ::crucible_client_runtime_rust::__generated::Field<RetryAfterSeconds>,
     }
@@ -3670,10 +3620,9 @@ mod model {
         pub fn builder() -> CreateGraphRestoreJobOutputBuilder { CreateGraphRestoreJobOutputBuilder::default() }
         /// The job's current status and result metadata.
         pub fn job(&self) -> &GraphRestoreJobData { &self.job }
-        /// The created resource's URL path, also returned in the Location header.
+        /// Path to the created resource.
         pub fn location(&self) -> &ResourceLocation { &self.location }
-        /// Suggested polling delay, in whole seconds. The Retry-After header
-        /// carries this value only while the restore job is in progress.
+        /// Suggested polling delay while the restore job is in progress.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn retry_after_seconds(&self) -> ::std::option::Option<&RetryAfterSeconds> { self.retry_after_seconds.value() }
     }
@@ -3696,10 +3645,9 @@ mod model {
     impl CreateGraphRestoreJobOutputBuilder {
         /// The job's current status and result metadata.
         pub fn job(mut self, value: impl ::std::convert::Into<GraphRestoreJobData>) -> Self { self.job = Some(value.into()); self }
-        /// The created resource's URL path, also returned in the Location header.
+        /// Path to the created resource.
         pub fn location(mut self, value: impl ::std::convert::Into<ResourceLocation>) -> Self { self.location = Some(value.into()); self }
-        /// Suggested polling delay, in whole seconds. The Retry-After header
-        /// carries this value only while the restore job is in progress.
+        /// Suggested polling delay while the restore job is in progress.
         pub fn retry_after_seconds(mut self, value: impl ::std::convert::Into<RetryAfterSeconds>) -> Self { self.retry_after_seconds = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<CreateGraphRestoreJobOutput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -3737,8 +3685,7 @@ mod model {
         /// exactly one.
         #[serde(rename = "source")]
         pub source: ImportSource,
-        /// Stable token for this logical reservation attempt. Generated
-        /// clients populate it when omitted.
+        /// Token for this logical reservation. See [ClientToken](super::ClientToken).
         #[serde(rename = "clientToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub client_token: ::crucible_client_runtime_rust::__generated::Field<ClientToken>,
     }
@@ -3776,8 +3723,7 @@ mod model {
         /// yourself, or `s3` to read a prefix in your own S3 bucket. Declare
         /// exactly one.
         pub fn member_source(&self) -> &ImportSource { &self.source }
-        /// Stable token for this logical reservation attempt. Generated
-        /// clients populate it when omitted.
+        /// Token for this logical reservation. See [ClientToken](super::ClientToken).
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn client_token(&self) -> ::std::option::Option<&ClientToken> { self.client_token.value() }
     }
@@ -3822,8 +3768,7 @@ mod model {
         /// yourself, or `s3` to read a prefix in your own S3 bucket. Declare
         /// exactly one.
         pub fn source(mut self, value: impl ::std::convert::Into<ImportSource>) -> Self { self.source = Some(value.into()); self }
-        /// Stable token for this logical reservation attempt. Generated
-        /// clients populate it when omitted.
+        /// Token for this logical reservation. See [ClientToken](super::ClientToken).
         pub fn client_token(mut self, value: impl ::std::convert::Into<ClientToken>) -> Self { self.client_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<CreateImportInput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -3897,21 +3842,16 @@ mod model {
         #[serde(rename = "indexId")]
         pub index_id: IndexId,
         /// The lookup structure. Defaults to `sorted`. `fullText` supports exact
-        /// token and bounded fuzzy search through CALL fulltext.search({...}).
+        /// words, last-word prefixes and bounded fuzzy search through CALL fulltext.search({...}).
         /// Text indexes omit label and order; a sorted index can coexist on
         /// the same property under a different name.
         #[serde(rename = "indexType", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub index_type: ::crucible_client_runtime_rust::__generated::Field<IndexType>,
-        /// The property to index. For a composite index, the first property of
-        /// `order`.
-        ///
-        /// A graph holds one `fullText` index per property. It holds one
-        /// single-property `sorted` index per property across all labels, one
-        /// per property for each label, and one composite index per label and
-        /// `order`, directions included. Indexes that differ in type, label
-        /// or order can share a property, each under its own name. Declaring
-        /// under a second name what one of these already covers returns
-        /// [ConflictException](super::ConflictException).
+        /// The property to index (first property of `order` for composite
+        /// indexes). Limits per graph: one `fullText` per property, one
+        /// single-property `sorted` per property (global or per label), and one
+        /// composite per label and `order` (including directions). Duplicates
+        /// under a second name return [ConflictException](super::ConflictException).
         #[serde(rename = "property")]
         pub property: PropertyName,
         /// The ordered property tuple for a composite sorted index. The first
@@ -3949,21 +3889,16 @@ mod model {
         /// The index name chosen at creation.
         pub fn index_id(&self) -> &IndexId { &self.index_id }
         /// The lookup structure. Defaults to `sorted`. `fullText` supports exact
-        /// token and bounded fuzzy search through CALL fulltext.search({...}).
+        /// words, last-word prefixes and bounded fuzzy search through CALL fulltext.search({...}).
         /// Text indexes omit label and order; a sorted index can coexist on
         /// the same property under a different name.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn index_type(&self) -> ::std::option::Option<&IndexType> { self.index_type.value() }
-        /// The property to index. For a composite index, the first property of
-        /// `order`.
-        ///
-        /// A graph holds one `fullText` index per property. It holds one
-        /// single-property `sorted` index per property across all labels, one
-        /// per property for each label, and one composite index per label and
-        /// `order`, directions included. Indexes that differ in type, label
-        /// or order can share a property, each under its own name. Declaring
-        /// under a second name what one of these already covers returns
-        /// [ConflictException](super::ConflictException).
+        /// The property to index (first property of `order` for composite
+        /// indexes). Limits per graph: one `fullText` per property, one
+        /// single-property `sorted` per property (global or per label), and one
+        /// composite per label and `order` (including directions). Duplicates
+        /// under a second name return [ConflictException](super::ConflictException).
         pub fn property(&self) -> &PropertyName { &self.property }
         /// The ordered property tuple for a composite sorted index. The first
         /// property must match `property`. Each component can have its own direction.
@@ -4009,20 +3944,15 @@ mod model {
         /// The index name chosen at creation.
         pub fn index_id(mut self, value: impl ::std::convert::Into<IndexId>) -> Self { self.index_id = Some(value.into()); self }
         /// The lookup structure. Defaults to `sorted`. `fullText` supports exact
-        /// token and bounded fuzzy search through CALL fulltext.search({...}).
+        /// words, last-word prefixes and bounded fuzzy search through CALL fulltext.search({...}).
         /// Text indexes omit label and order; a sorted index can coexist on
         /// the same property under a different name.
         pub fn index_type(mut self, value: impl ::std::convert::Into<IndexType>) -> Self { self.index_type = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
-        /// The property to index. For a composite index, the first property of
-        /// `order`.
-        ///
-        /// A graph holds one `fullText` index per property. It holds one
-        /// single-property `sorted` index per property across all labels, one
-        /// per property for each label, and one composite index per label and
-        /// `order`, directions included. Indexes that differ in type, label
-        /// or order can share a property, each under its own name. Declaring
-        /// under a second name what one of these already covers returns
-        /// [ConflictException](super::ConflictException).
+        /// The property to index (first property of `order` for composite
+        /// indexes). Limits per graph: one `fullText` per property, one
+        /// single-property `sorted` per property (global or per label), and one
+        /// composite per label and `order` (including directions). Duplicates
+        /// under a second name return [ConflictException](super::ConflictException).
         pub fn property(mut self, value: impl ::std::convert::Into<PropertyName>) -> Self { self.property = Some(value.into()); self }
         /// The ordered property tuple for a composite sorted index. The first
         /// property must match `property`. Each component can have its own direction.
@@ -4108,12 +4038,10 @@ mod model {
         /// require a read-only statement and remain fixed across retries.
         #[serde(rename = "readView", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub read_view: ::crucible_client_runtime_rust::__generated::Field<GraphReadView>,
-        /// Required for this logical submission, including every write job:
-        /// the service refuses its absence before execution or admission with
-        /// clientTokenRequired. Optional in the input model so generated
-        /// clients populate it once per call and keep it across retries.
-        /// Reuse it with identical inputs when replaying a lost response;
-        /// different inputs are refused with clientTokenMismatch.
+        /// Required for this submission, including every write job
+        /// (`clientTokenRequired` if missing). Reuse with identical inputs to
+        /// replay a lost response; different inputs return
+        /// `clientTokenMismatch`. See [ClientToken](super::ClientToken).
         #[serde(rename = "clientToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub client_token: ::crucible_client_runtime_rust::__generated::Field<ClientToken>,
         /// Optional maximum customer cost for an algorithm `CALL` job, in
@@ -4149,12 +4077,10 @@ mod model {
         /// require a read-only statement and remain fixed across retries.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn read_view(&self) -> ::std::option::Option<&GraphReadView> { self.read_view.value() }
-        /// Required for this logical submission, including every write job:
-        /// the service refuses its absence before execution or admission with
-        /// clientTokenRequired. Optional in the input model so generated
-        /// clients populate it once per call and keep it across retries.
-        /// Reuse it with identical inputs when replaying a lost response;
-        /// different inputs are refused with clientTokenMismatch.
+        /// Required for this submission, including every write job
+        /// (`clientTokenRequired` if missing). Reuse with identical inputs to
+        /// replay a lost response; different inputs return
+        /// `clientTokenMismatch`. See [ClientToken](super::ClientToken).
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn client_token(&self) -> ::std::option::Option<&ClientToken> { self.client_token.value() }
         /// Optional maximum customer cost for an algorithm `CALL` job, in
@@ -4197,12 +4123,10 @@ mod model {
         /// Select one committed state for the entire job. Historical views
         /// require a read-only statement and remain fixed across retries.
         pub fn read_view(mut self, value: impl ::std::convert::Into<GraphReadView>) -> Self { self.read_view = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
-        /// Required for this logical submission, including every write job:
-        /// the service refuses its absence before execution or admission with
-        /// clientTokenRequired. Optional in the input model so generated
-        /// clients populate it once per call and keep it across retries.
-        /// Reuse it with identical inputs when replaying a lost response;
-        /// different inputs are refused with clientTokenMismatch.
+        /// Required for this submission, including every write job
+        /// (`clientTokenRequired` if missing). Reuse with identical inputs to
+        /// replay a lost response; different inputs return
+        /// `clientTokenMismatch`. See [ClientToken](super::ClientToken).
         pub fn client_token(mut self, value: impl ::std::convert::Into<ClientToken>) -> Self { self.client_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Optional maximum customer cost for an algorithm `CALL` job, in
         /// millionths of a US dollar (uses the service default when omitted).
@@ -4230,10 +4154,10 @@ mod model {
         /// The job's current status and result metadata.
         #[serde(rename = "job")]
         pub job: QueryJobData,
-        /// The resource to poll, also returned in the Location header.
+        /// Path to poll for status.
         #[serde(rename = "location")]
         pub location: ResourceLocation,
-        /// Suggested polling delay, in whole seconds. Absent once the work is terminal.
+        /// Suggested polling delay while in progress.
         #[serde(rename = "retryAfterSeconds", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub retry_after_seconds: ::crucible_client_runtime_rust::__generated::Field<RetryAfterSeconds>,
     }
@@ -4251,9 +4175,9 @@ mod model {
         pub fn builder() -> CreateQueryJobOutputBuilder { CreateQueryJobOutputBuilder::default() }
         /// The job's current status and result metadata.
         pub fn job(&self) -> &QueryJobData { &self.job }
-        /// The resource to poll, also returned in the Location header.
+        /// Path to poll for status.
         pub fn location(&self) -> &ResourceLocation { &self.location }
-        /// Suggested polling delay, in whole seconds. Absent once the work is terminal.
+        /// Suggested polling delay while in progress.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn retry_after_seconds(&self) -> ::std::option::Option<&RetryAfterSeconds> { self.retry_after_seconds.value() }
     }
@@ -4276,9 +4200,9 @@ mod model {
     impl CreateQueryJobOutputBuilder {
         /// The job's current status and result metadata.
         pub fn job(mut self, value: impl ::std::convert::Into<QueryJobData>) -> Self { self.job = Some(value.into()); self }
-        /// The resource to poll, also returned in the Location header.
+        /// Path to poll for status.
         pub fn location(mut self, value: impl ::std::convert::Into<ResourceLocation>) -> Self { self.location = Some(value.into()); self }
-        /// Suggested polling delay, in whole seconds. Absent once the work is terminal.
+        /// Suggested polling delay while in progress.
         pub fn retry_after_seconds(mut self, value: impl ::std::convert::Into<RetryAfterSeconds>) -> Self { self.retry_after_seconds = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<CreateQueryJobOutput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -4466,9 +4390,7 @@ mod model {
         /// The service-assigned backup identifier.
         #[serde(rename = "backupId")]
         pub backup_id: GraphBackupId,
-        /// The current revision returned by a resource read. It is compared only
-        /// while the resource has not been deleted. A stale value then returns
-        /// ConflictException; read again and reconcile before a new request.
+        /// Revision from the last read; checked only while not deleted (stale returns `versionMismatch`).
         #[serde(rename = "expectedRevision")]
         pub expected_revision: Revision,
     }
@@ -4488,9 +4410,7 @@ mod model {
         pub fn organization_id(&self) -> &OrganizationId { &self.organization_id }
         /// The service-assigned backup identifier.
         pub fn backup_id(&self) -> &GraphBackupId { &self.backup_id }
-        /// The current revision returned by a resource read. It is compared only
-        /// while the resource has not been deleted. A stale value then returns
-        /// ConflictException; read again and reconcile before a new request.
+        /// Revision from the last read; checked only while not deleted (stale returns `versionMismatch`).
         pub fn expected_revision(&self) -> &Revision { &self.expected_revision }
     }
     /// Builds DeleteGraphBackupInput; build checks required members and applies modeled defaults.
@@ -4514,9 +4434,7 @@ mod model {
         pub fn organization_id(mut self, value: impl ::std::convert::Into<OrganizationId>) -> Self { self.organization_id = Some(value.into()); self }
         /// The service-assigned backup identifier.
         pub fn backup_id(mut self, value: impl ::std::convert::Into<GraphBackupId>) -> Self { self.backup_id = Some(value.into()); self }
-        /// The current revision returned by a resource read. It is compared only
-        /// while the resource has not been deleted. A stale value then returns
-        /// ConflictException; read again and reconcile before a new request.
+        /// Revision from the last read; checked only while not deleted (stale returns `versionMismatch`).
         pub fn expected_revision(mut self, value: impl ::std::convert::Into<Revision>) -> Self { self.expected_revision = Some(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<DeleteGraphBackupInput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -4538,9 +4456,7 @@ mod model {
         /// The service-assigned schedule identifier.
         #[serde(rename = "scheduleId")]
         pub schedule_id: GraphBackupScheduleId,
-        /// The current revision returned by a resource read. It is compared only
-        /// while the resource has not been deleted. A stale value then returns
-        /// ConflictException; read again and reconcile before a new request.
+        /// Revision from the last read; checked only while not deleted (stale returns `versionMismatch`).
         #[serde(rename = "expectedRevision")]
         pub expected_revision: Revision,
     }
@@ -4560,9 +4476,7 @@ mod model {
         pub fn organization_id(&self) -> &OrganizationId { &self.organization_id }
         /// The service-assigned schedule identifier.
         pub fn schedule_id(&self) -> &GraphBackupScheduleId { &self.schedule_id }
-        /// The current revision returned by a resource read. It is compared only
-        /// while the resource has not been deleted. A stale value then returns
-        /// ConflictException; read again and reconcile before a new request.
+        /// Revision from the last read; checked only while not deleted (stale returns `versionMismatch`).
         pub fn expected_revision(&self) -> &Revision { &self.expected_revision }
     }
     /// Builds DeleteGraphBackupScheduleInput; build checks required members and applies modeled defaults.
@@ -4586,9 +4500,7 @@ mod model {
         pub fn organization_id(mut self, value: impl ::std::convert::Into<OrganizationId>) -> Self { self.organization_id = Some(value.into()); self }
         /// The service-assigned schedule identifier.
         pub fn schedule_id(mut self, value: impl ::std::convert::Into<GraphBackupScheduleId>) -> Self { self.schedule_id = Some(value.into()); self }
-        /// The current revision returned by a resource read. It is compared only
-        /// while the resource has not been deleted. A stale value then returns
-        /// ConflictException; read again and reconcile before a new request.
+        /// Revision from the last read; checked only while not deleted (stale returns `versionMismatch`).
         pub fn expected_revision(mut self, value: impl ::std::convert::Into<Revision>) -> Self { self.expected_revision = Some(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<DeleteGraphBackupScheduleInput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -4610,9 +4522,7 @@ mod model {
         /// The service-assigned group identifier.
         #[serde(rename = "groupId")]
         pub group_id: GraphGroupId,
-        /// The current revision returned by a resource read. It is compared only
-        /// while the resource has not been deleted. A stale value then returns
-        /// ConflictException; read again and reconcile before a new request.
+        /// Revision from the last read; checked only while not deleted (stale returns `versionMismatch`).
         #[serde(rename = "expectedRevision")]
         pub expected_revision: Revision,
     }
@@ -4632,9 +4542,7 @@ mod model {
         pub fn organization_id(&self) -> &OrganizationId { &self.organization_id }
         /// The service-assigned group identifier.
         pub fn group_id(&self) -> &GraphGroupId { &self.group_id }
-        /// The current revision returned by a resource read. It is compared only
-        /// while the resource has not been deleted. A stale value then returns
-        /// ConflictException; read again and reconcile before a new request.
+        /// Revision from the last read; checked only while not deleted (stale returns `versionMismatch`).
         pub fn expected_revision(&self) -> &Revision { &self.expected_revision }
     }
     /// Builds DeleteGraphGroupInput; build checks required members and applies modeled defaults.
@@ -4658,9 +4566,7 @@ mod model {
         pub fn organization_id(mut self, value: impl ::std::convert::Into<OrganizationId>) -> Self { self.organization_id = Some(value.into()); self }
         /// The service-assigned group identifier.
         pub fn group_id(mut self, value: impl ::std::convert::Into<GraphGroupId>) -> Self { self.group_id = Some(value.into()); self }
-        /// The current revision returned by a resource read. It is compared only
-        /// while the resource has not been deleted. A stale value then returns
-        /// ConflictException; read again and reconcile before a new request.
+        /// Revision from the last read; checked only while not deleted (stale returns `versionMismatch`).
         pub fn expected_revision(mut self, value: impl ::std::convert::Into<Revision>) -> Self { self.expected_revision = Some(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<DeleteGraphGroupInput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -4952,15 +4858,21 @@ mod model {
         #[serde(rename = "query")]
         pub query: QueryStatement,
         /// Values for `$name` placeholders in an interactive statement.
-        /// Query jobs do not accept parameters today, so a `CALL` estimate
-        /// refuses a non-empty parameter map rather than estimating something
-        /// the execution API cannot submit.
+        /// Must be omitted or empty for graph-algorithm `CALL` statements.
         #[serde(rename = "parameters", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub parameters: ::crucible_client_runtime_rust::__generated::Field<QueryParameters>,
         /// Select the state whose metadata is estimated. An estimate does not
         /// reserve that state.
         #[serde(rename = "readView", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub read_view: ::crucible_client_runtime_rust::__generated::Field<GraphReadView>,
+        /// Use `keyset` to estimate one page of a `CALL fulltext.search`
+        /// query. Omit this option for other statements.
+        #[serde(rename = "paginationMode", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
+        pub pagination_mode: ::crucible_client_runtime_rust::__generated::Field<QueryPaginationMode>,
+        /// Rows to project for one ranked page. Requires `keyset` and
+        /// defaults to the same page size as execution.
+        #[serde(rename = "pageSize", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
+        pub page_size: ::crucible_client_runtime_rust::__generated::Field<QueryPageSize>,
     }
     impl ::std::fmt::Debug for EstimateQueryInput {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
@@ -4970,6 +4882,8 @@ mod model {
             debug.field("query", &self.query);
             debug.field("parameters", &self.parameters);
             debug.field("readView", &self.read_view);
+            debug.field("paginationMode", &self.pagination_mode);
+            debug.field("pageSize", &self.page_size);
             debug.finish()
         }
     }
@@ -4985,15 +4899,21 @@ mod model {
         /// supported.
         pub fn query(&self) -> &QueryStatement { &self.query }
         /// Values for `$name` placeholders in an interactive statement.
-        /// Query jobs do not accept parameters today, so a `CALL` estimate
-        /// refuses a non-empty parameter map rather than estimating something
-        /// the execution API cannot submit.
+        /// Must be omitted or empty for graph-algorithm `CALL` statements.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn parameters(&self) -> ::std::option::Option<&QueryParameters> { self.parameters.value() }
         /// Select the state whose metadata is estimated. An estimate does not
         /// reserve that state.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn read_view(&self) -> ::std::option::Option<&GraphReadView> { self.read_view.value() }
+        /// Use `keyset` to estimate one page of a `CALL fulltext.search`
+        /// query. Omit this option for other statements.
+        /// The value when present; inspect the public field to distinguish absent and null.
+        pub fn pagination_mode(&self) -> ::std::option::Option<&QueryPaginationMode> { self.pagination_mode.value() }
+        /// Rows to project for one ranked page. Requires `keyset` and
+        /// defaults to the same page size as execution.
+        /// The value when present; inspect the public field to distinguish absent and null.
+        pub fn page_size(&self) -> ::std::option::Option<&QueryPageSize> { self.page_size.value() }
     }
     /// Builds EstimateQueryInput; build checks required members and applies modeled defaults.
     #[derive(Clone, Default)]
@@ -5003,6 +4923,8 @@ mod model {
         query: ::std::option::Option<QueryStatement>,
         parameters: ::crucible_client_runtime_rust::__generated::Field<QueryParameters>,
         read_view: ::crucible_client_runtime_rust::__generated::Field<GraphReadView>,
+        pagination_mode: ::crucible_client_runtime_rust::__generated::Field<QueryPaginationMode>,
+        page_size: ::crucible_client_runtime_rust::__generated::Field<QueryPageSize>,
     }
     impl ::std::fmt::Debug for EstimateQueryInputBuilder {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
@@ -5012,6 +4934,8 @@ mod model {
             debug.field("query", &self.query);
             debug.field("parameters", &self.parameters);
             debug.field("readView", &self.read_view);
+            debug.field("paginationMode", &self.pagination_mode);
+            debug.field("pageSize", &self.page_size);
             debug.finish()
         }
     }
@@ -5025,13 +4949,17 @@ mod model {
         /// supported.
         pub fn query(mut self, value: impl ::std::convert::Into<QueryStatement>) -> Self { self.query = Some(value.into()); self }
         /// Values for `$name` placeholders in an interactive statement.
-        /// Query jobs do not accept parameters today, so a `CALL` estimate
-        /// refuses a non-empty parameter map rather than estimating something
-        /// the execution API cannot submit.
+        /// Must be omitted or empty for graph-algorithm `CALL` statements.
         pub fn parameters(mut self, value: impl ::std::convert::Into<QueryParameters>) -> Self { self.parameters = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Select the state whose metadata is estimated. An estimate does not
         /// reserve that state.
         pub fn read_view(mut self, value: impl ::std::convert::Into<GraphReadView>) -> Self { self.read_view = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
+        /// Use `keyset` to estimate one page of a `CALL fulltext.search`
+        /// query. Omit this option for other statements.
+        pub fn pagination_mode(mut self, value: impl ::std::convert::Into<QueryPaginationMode>) -> Self { self.pagination_mode = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
+        /// Rows to project for one ranked page. Requires `keyset` and
+        /// defaults to the same page size as execution.
+        pub fn page_size(mut self, value: impl ::std::convert::Into<QueryPageSize>) -> Self { self.page_size = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<EstimateQueryInput, ::crucible_client_runtime_rust::__generated::BuildError> {
             Ok(EstimateQueryInput {
@@ -5040,6 +4968,8 @@ mod model {
                 query: self.query.ok_or(::crucible_client_runtime_rust::__generated::build_error("EstimateQueryInput", "query"))?,
                 parameters: self.parameters,
                 read_view: self.read_view,
+                pagination_mode: self.pagination_mode,
+                page_size: self.page_size,
             })
         }
     }
@@ -5144,10 +5074,8 @@ mod model {
         /// The service-assigned graph identifier.
         #[serde(rename = "graphId")]
         pub graph_id: GraphId,
-        /// The Cypher statement to run.
-        ///
-        /// A statement outside the supported subset is refused at parse time
-        /// with [ValidationException](super::ValidationException) rather than approximated.
+        /// The Cypher statement to run. Unsupported syntax returns
+        /// [ValidationException](super::ValidationException).
         #[serde(rename = "query")]
         pub query: QueryStatement,
         /// Values for the `$name` placeholders in the statement.
@@ -5162,63 +5090,38 @@ mod model {
         /// Reads must use `synchronous`.
         #[serde(rename = "executionMode", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub execution_mode: ::crucible_client_runtime_rust::__generated::Field<QueryExecutionMode>,
-        /// Request cursor-based pagination for an indexed node read or a single-hop
-        /// read anchored by a node's `{key: ...}`.
+        /// Request cursor-based pagination for an indexed node read or a
+        /// key-anchored single-hop read (no `SKIP`; `LIMIT` caps total rows).
+        /// Property ordering (1–4 stored properties, or 1 neighbor property on a
+        /// single directed type) requires a matching ready index; nulls sort
+        /// last ascending and first descending. Single-hop pages can be short
+        /// or empty while `nextToken` is present.
         ///
-        /// `LIMIT`, when present, caps the total rows across all pages.
-        /// `pageSize` sets the maximum rows per page. Keyset reads require no `SKIP`.
-        /// Node reads order by one to four stored properties. A single-hop read
-        /// without `ORDER BY` pages in snapshot storage order across all matching
-        /// relationship types. A directed hop of one named type can also order by
-        /// one stored property of its neighbor.
-        ///
-        /// A property order requires a ready index scoped to a label required by
-        /// the ordered node pattern, with the exact order and directions for
-        /// multiple properties. A neighbor index also requires tuple seek metadata.
-        /// Null and missing values sort last ascending and first descending.
-        /// Use `IS NOT NULL` to exclude them.
-        /// Unsupported queries return a validation error. A single-hop page can
-        /// be short or empty while `nextToken` is present. Continue until the token
-        /// is absent.
+        /// For `CALL fulltext.search`, use `keyset` to read in ranked order.
+        /// The call's `limit` caps all pages together. Omit it to browse
+        /// up to 1,000 hits. Each page can visit every match.
         #[serde(rename = "paginationMode", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub pagination_mode: ::crucible_client_runtime_rust::__generated::Field<QueryPaginationMode>,
-        /// Continue a `keyset` query. Repeat the same query, parameters, `readView`,
-        /// and `paginationMode`.
-        ///
-        /// The token keeps subsequent pages on the original committed snapshot,
-        /// even if the graph changes. It expires 15 minutes after the first page;
-        /// fetching another page does not extend it. Start a new query after expiry.
-        ///
-        /// A token continues only the query, graph and principal it was issued
-        /// for. An altered token, or one presented for another of these, is
-        /// refused with [ValidationException](super::ValidationException) and reason `invalidToken`, naming
-        /// `nextToken`. A value outside the length or characters of a token is
-        /// refused first, as any member outside its constraints is. API keys of
-        /// one service account are one principal.
+        /// Continue a `keyset` query with the same query, parameters,
+        /// `readView`, and `paginationMode` (pinned to the original snapshot).
+        /// It expires 15 minutes after the first page; fetching another page does not extend it.
+        /// Tokens are bound to the query, graph, and principal (API keys of one
+        /// service account share a principal); mismatched tokens return
+        /// `invalidToken`.
         #[serde(rename = "nextToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub next_token: ::crucible_client_runtime_rust::__generated::Field<NextToken>,
-        /// Required for every statement that mutates the graph; a missing
-        /// token is refused before execution with clientTokenRequired. Ignored
-        /// for reads. Generated clients populate it when omitted, so it stays
-        /// optional in the input model.
-        ///
-        /// Keep the same token and inputs when retrying a lost response,
-        /// concurrentModification or writeOutcomeUnknown. Retry protection is
-        /// guaranteed for at least eight hours; a token may remain recognized
-        /// longer, so always choose a new token for a new logical write.
-        /// A different request under the token is refused with
-        /// clientTokenMismatch. A retry of a committed write returns its original
-        /// generation with replayed true and does not execute the statement again.
-        ///
-        /// A write refused with writeConflict or processingExhausted was not
-        /// applied and its token is spent: a retry under that token cannot
-        /// succeed, so submit the write again with a new token.
+        /// Required for mutating statements (`clientTokenRequired` if missing);
+        /// ignored for reads. Retry protection is guaranteed for at least eight
+        /// hours; a token may remain recognized longer, so always choose a new
+        /// token for a new logical write. Reusing a token spent by
+        /// `writeConflict` or `processingExhausted` cannot succeed. See
+        /// [ClientToken](super::ClientToken).
         #[serde(rename = "clientToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub client_token: ::crucible_client_runtime_rust::__generated::Field<ClientToken>,
         /// The maximum rows in one `keyset` page, from 1 to 100. Defaults to 100.
         /// Requires paginationMode `keyset`; otherwise returns ValidationException
         /// with fieldValidationFailed naming pageSize.
-        /// LIMIT caps the total across all pages; omit LIMIT to page to the end.
+        /// LIMIT caps the total across all pages. Text searches stop at 1,000 hits.
         #[serde(rename = "pageSize", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub page_size: ::crucible_client_runtime_rust::__generated::Field<QueryPageSize>,
     }
@@ -5245,10 +5148,8 @@ mod model {
         pub fn organization_id(&self) -> &OrganizationId { &self.organization_id }
         /// The service-assigned graph identifier.
         pub fn graph_id(&self) -> &GraphId { &self.graph_id }
-        /// The Cypher statement to run.
-        ///
-        /// A statement outside the supported subset is refused at parse time
-        /// with [ValidationException](super::ValidationException) rather than approximated.
+        /// The Cypher statement to run. Unsupported syntax returns
+        /// [ValidationException](super::ValidationException).
         pub fn query(&self) -> &QueryStatement { &self.query }
         /// Values for the `$name` placeholders in the statement.
         /// The value when present; inspect the public field to distinguish absent and null.
@@ -5262,63 +5163,38 @@ mod model {
         /// Reads must use `synchronous`.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn execution_mode(&self) -> ::std::option::Option<&QueryExecutionMode> { self.execution_mode.value() }
-        /// Request cursor-based pagination for an indexed node read or a single-hop
-        /// read anchored by a node's `{key: ...}`.
+        /// Request cursor-based pagination for an indexed node read or a
+        /// key-anchored single-hop read (no `SKIP`; `LIMIT` caps total rows).
+        /// Property ordering (1–4 stored properties, or 1 neighbor property on a
+        /// single directed type) requires a matching ready index; nulls sort
+        /// last ascending and first descending. Single-hop pages can be short
+        /// or empty while `nextToken` is present.
         ///
-        /// `LIMIT`, when present, caps the total rows across all pages.
-        /// `pageSize` sets the maximum rows per page. Keyset reads require no `SKIP`.
-        /// Node reads order by one to four stored properties. A single-hop read
-        /// without `ORDER BY` pages in snapshot storage order across all matching
-        /// relationship types. A directed hop of one named type can also order by
-        /// one stored property of its neighbor.
-        ///
-        /// A property order requires a ready index scoped to a label required by
-        /// the ordered node pattern, with the exact order and directions for
-        /// multiple properties. A neighbor index also requires tuple seek metadata.
-        /// Null and missing values sort last ascending and first descending.
-        /// Use `IS NOT NULL` to exclude them.
-        /// Unsupported queries return a validation error. A single-hop page can
-        /// be short or empty while `nextToken` is present. Continue until the token
-        /// is absent.
+        /// For `CALL fulltext.search`, use `keyset` to read in ranked order.
+        /// The call's `limit` caps all pages together. Omit it to browse
+        /// up to 1,000 hits. Each page can visit every match.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn pagination_mode(&self) -> ::std::option::Option<&QueryPaginationMode> { self.pagination_mode.value() }
-        /// Continue a `keyset` query. Repeat the same query, parameters, `readView`,
-        /// and `paginationMode`.
-        ///
-        /// The token keeps subsequent pages on the original committed snapshot,
-        /// even if the graph changes. It expires 15 minutes after the first page;
-        /// fetching another page does not extend it. Start a new query after expiry.
-        ///
-        /// A token continues only the query, graph and principal it was issued
-        /// for. An altered token, or one presented for another of these, is
-        /// refused with [ValidationException](super::ValidationException) and reason `invalidToken`, naming
-        /// `nextToken`. A value outside the length or characters of a token is
-        /// refused first, as any member outside its constraints is. API keys of
-        /// one service account are one principal.
+        /// Continue a `keyset` query with the same query, parameters,
+        /// `readView`, and `paginationMode` (pinned to the original snapshot).
+        /// It expires 15 minutes after the first page; fetching another page does not extend it.
+        /// Tokens are bound to the query, graph, and principal (API keys of one
+        /// service account share a principal); mismatched tokens return
+        /// `invalidToken`.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn next_token(&self) -> ::std::option::Option<&NextToken> { self.next_token.value() }
-        /// Required for every statement that mutates the graph; a missing
-        /// token is refused before execution with clientTokenRequired. Ignored
-        /// for reads. Generated clients populate it when omitted, so it stays
-        /// optional in the input model.
-        ///
-        /// Keep the same token and inputs when retrying a lost response,
-        /// concurrentModification or writeOutcomeUnknown. Retry protection is
-        /// guaranteed for at least eight hours; a token may remain recognized
-        /// longer, so always choose a new token for a new logical write.
-        /// A different request under the token is refused with
-        /// clientTokenMismatch. A retry of a committed write returns its original
-        /// generation with replayed true and does not execute the statement again.
-        ///
-        /// A write refused with writeConflict or processingExhausted was not
-        /// applied and its token is spent: a retry under that token cannot
-        /// succeed, so submit the write again with a new token.
+        /// Required for mutating statements (`clientTokenRequired` if missing);
+        /// ignored for reads. Retry protection is guaranteed for at least eight
+        /// hours; a token may remain recognized longer, so always choose a new
+        /// token for a new logical write. Reusing a token spent by
+        /// `writeConflict` or `processingExhausted` cannot succeed. See
+        /// [ClientToken](super::ClientToken).
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn client_token(&self) -> ::std::option::Option<&ClientToken> { self.client_token.value() }
         /// The maximum rows in one `keyset` page, from 1 to 100. Defaults to 100.
         /// Requires paginationMode `keyset`; otherwise returns ValidationException
         /// with fieldValidationFailed naming pageSize.
-        /// LIMIT caps the total across all pages; omit LIMIT to page to the end.
+        /// LIMIT caps the total across all pages. Text searches stop at 1,000 hits.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn page_size(&self) -> ::std::option::Option<&QueryPageSize> { self.page_size.value() }
     }
@@ -5357,10 +5233,8 @@ mod model {
         pub fn organization_id(mut self, value: impl ::std::convert::Into<OrganizationId>) -> Self { self.organization_id = Some(value.into()); self }
         /// The service-assigned graph identifier.
         pub fn graph_id(mut self, value: impl ::std::convert::Into<GraphId>) -> Self { self.graph_id = Some(value.into()); self }
-        /// The Cypher statement to run.
-        ///
-        /// A statement outside the supported subset is refused at parse time
-        /// with [ValidationException](super::ValidationException) rather than approximated.
+        /// The Cypher statement to run. Unsupported syntax returns
+        /// [ValidationException](super::ValidationException).
         pub fn query(mut self, value: impl ::std::convert::Into<QueryStatement>) -> Self { self.query = Some(value.into()); self }
         /// Values for the `$name` placeholders in the statement.
         pub fn parameters(mut self, value: impl ::std::convert::Into<QueryParameters>) -> Self { self.parameters = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
@@ -5371,60 +5245,35 @@ mod model {
         /// `synchronous`. A write can return `queued` even in synchronous mode.
         /// Reads must use `synchronous`.
         pub fn execution_mode(mut self, value: impl ::std::convert::Into<QueryExecutionMode>) -> Self { self.execution_mode = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
-        /// Request cursor-based pagination for an indexed node read or a single-hop
-        /// read anchored by a node's `{key: ...}`.
+        /// Request cursor-based pagination for an indexed node read or a
+        /// key-anchored single-hop read (no `SKIP`; `LIMIT` caps total rows).
+        /// Property ordering (1–4 stored properties, or 1 neighbor property on a
+        /// single directed type) requires a matching ready index; nulls sort
+        /// last ascending and first descending. Single-hop pages can be short
+        /// or empty while `nextToken` is present.
         ///
-        /// `LIMIT`, when present, caps the total rows across all pages.
-        /// `pageSize` sets the maximum rows per page. Keyset reads require no `SKIP`.
-        /// Node reads order by one to four stored properties. A single-hop read
-        /// without `ORDER BY` pages in snapshot storage order across all matching
-        /// relationship types. A directed hop of one named type can also order by
-        /// one stored property of its neighbor.
-        ///
-        /// A property order requires a ready index scoped to a label required by
-        /// the ordered node pattern, with the exact order and directions for
-        /// multiple properties. A neighbor index also requires tuple seek metadata.
-        /// Null and missing values sort last ascending and first descending.
-        /// Use `IS NOT NULL` to exclude them.
-        /// Unsupported queries return a validation error. A single-hop page can
-        /// be short or empty while `nextToken` is present. Continue until the token
-        /// is absent.
+        /// For `CALL fulltext.search`, use `keyset` to read in ranked order.
+        /// The call's `limit` caps all pages together. Omit it to browse
+        /// up to 1,000 hits. Each page can visit every match.
         pub fn pagination_mode(mut self, value: impl ::std::convert::Into<QueryPaginationMode>) -> Self { self.pagination_mode = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
-        /// Continue a `keyset` query. Repeat the same query, parameters, `readView`,
-        /// and `paginationMode`.
-        ///
-        /// The token keeps subsequent pages on the original committed snapshot,
-        /// even if the graph changes. It expires 15 minutes after the first page;
-        /// fetching another page does not extend it. Start a new query after expiry.
-        ///
-        /// A token continues only the query, graph and principal it was issued
-        /// for. An altered token, or one presented for another of these, is
-        /// refused with [ValidationException](super::ValidationException) and reason `invalidToken`, naming
-        /// `nextToken`. A value outside the length or characters of a token is
-        /// refused first, as any member outside its constraints is. API keys of
-        /// one service account are one principal.
+        /// Continue a `keyset` query with the same query, parameters,
+        /// `readView`, and `paginationMode` (pinned to the original snapshot).
+        /// It expires 15 minutes after the first page; fetching another page does not extend it.
+        /// Tokens are bound to the query, graph, and principal (API keys of one
+        /// service account share a principal); mismatched tokens return
+        /// `invalidToken`.
         pub fn next_token(mut self, value: impl ::std::convert::Into<NextToken>) -> Self { self.next_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
-        /// Required for every statement that mutates the graph; a missing
-        /// token is refused before execution with clientTokenRequired. Ignored
-        /// for reads. Generated clients populate it when omitted, so it stays
-        /// optional in the input model.
-        ///
-        /// Keep the same token and inputs when retrying a lost response,
-        /// concurrentModification or writeOutcomeUnknown. Retry protection is
-        /// guaranteed for at least eight hours; a token may remain recognized
-        /// longer, so always choose a new token for a new logical write.
-        /// A different request under the token is refused with
-        /// clientTokenMismatch. A retry of a committed write returns its original
-        /// generation with replayed true and does not execute the statement again.
-        ///
-        /// A write refused with writeConflict or processingExhausted was not
-        /// applied and its token is spent: a retry under that token cannot
-        /// succeed, so submit the write again with a new token.
+        /// Required for mutating statements (`clientTokenRequired` if missing);
+        /// ignored for reads. Retry protection is guaranteed for at least eight
+        /// hours; a token may remain recognized longer, so always choose a new
+        /// token for a new logical write. Reusing a token spent by
+        /// `writeConflict` or `processingExhausted` cannot succeed. See
+        /// [ClientToken](super::ClientToken).
         pub fn client_token(mut self, value: impl ::std::convert::Into<ClientToken>) -> Self { self.client_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// The maximum rows in one `keyset` page, from 1 to 100. Defaults to 100.
         /// Requires paginationMode `keyset`; otherwise returns ValidationException
         /// with fieldValidationFailed naming pageSize.
-        /// LIMIT caps the total across all pages; omit LIMIT to page to the end.
+        /// LIMIT caps the total across all pages. Text searches stop at 1,000 hits.
         pub fn page_size(mut self, value: impl ::std::convert::Into<QueryPageSize>) -> Self { self.page_size = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<ExecuteQueryInput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -5505,6 +5354,15 @@ mod model {
         /// Absent for a queued write; use GetWrite to retrieve its outcome.
         #[serde(rename = "generation", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub generation: ::crucible_client_runtime_rust::__generated::Field<GraphGeneration>,
+        /// True only when a ranked text search reached its overall limit
+        /// and more hits exist. Narrow the query to see other matches.
+        #[serde(rename = "textWindowExhausted", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
+        pub text_window_exhausted: ::crucible_client_runtime_rust::__generated::Field<TextWindowExhausted>,
+        /// Present when `CALL fulltext.search` requests a total. Every page
+        /// counts the same filtered search, including earlier matches.
+        /// An empty search reports an exact zero.
+        #[serde(rename = "textTotal", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
+        pub text_total: ::crucible_client_runtime_rust::__generated::Field<TextTotal>,
     }
     impl ::std::fmt::Debug for ExecuteQueryOutput {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
@@ -5518,6 +5376,8 @@ mod model {
             debug.field("writeId", &self.write_id);
             debug.field("replayed", &self.replayed);
             debug.field("generation", &self.generation);
+            debug.field("textWindowExhausted", &self.text_window_exhausted);
+            debug.field("textTotal", &self.text_total);
             debug.finish()
         }
     }
@@ -5579,6 +5439,15 @@ mod model {
         /// Absent for a queued write; use GetWrite to retrieve its outcome.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn generation(&self) -> ::std::option::Option<&GraphGeneration> { self.generation.value() }
+        /// True only when a ranked text search reached its overall limit
+        /// and more hits exist. Narrow the query to see other matches.
+        /// The value when present; inspect the public field to distinguish absent and null.
+        pub fn text_window_exhausted(&self) -> ::std::option::Option<&TextWindowExhausted> { self.text_window_exhausted.value() }
+        /// Present when `CALL fulltext.search` requests a total. Every page
+        /// counts the same filtered search, including earlier matches.
+        /// An empty search reports an exact zero.
+        /// The value when present; inspect the public field to distinguish absent and null.
+        pub fn text_total(&self) -> ::std::option::Option<&TextTotal> { self.text_total.value() }
     }
     /// Builds ExecuteQueryOutput; build checks required members and applies modeled defaults.
     #[derive(Clone, Default)]
@@ -5592,6 +5461,8 @@ mod model {
         write_id: ::crucible_client_runtime_rust::__generated::Field<WriteId>,
         replayed: ::crucible_client_runtime_rust::__generated::Field<Replayed>,
         generation: ::crucible_client_runtime_rust::__generated::Field<GraphGeneration>,
+        text_window_exhausted: ::crucible_client_runtime_rust::__generated::Field<TextWindowExhausted>,
+        text_total: ::crucible_client_runtime_rust::__generated::Field<TextTotal>,
     }
     impl ::std::fmt::Debug for ExecuteQueryOutputBuilder {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
@@ -5605,6 +5476,8 @@ mod model {
             debug.field("writeId", &self.write_id);
             debug.field("replayed", &self.replayed);
             debug.field("generation", &self.generation);
+            debug.field("textWindowExhausted", &self.text_window_exhausted);
+            debug.field("textTotal", &self.text_total);
             debug.finish()
         }
     }
@@ -5658,6 +5531,13 @@ mod model {
         /// it back as `readView.atLeastGeneration` on a later query to read your own writes.
         /// Absent for a queued write; use GetWrite to retrieve its outcome.
         pub fn generation(mut self, value: impl ::std::convert::Into<GraphGeneration>) -> Self { self.generation = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
+        /// True only when a ranked text search reached its overall limit
+        /// and more hits exist. Narrow the query to see other matches.
+        pub fn text_window_exhausted(mut self, value: impl ::std::convert::Into<TextWindowExhausted>) -> Self { self.text_window_exhausted = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
+        /// Present when `CALL fulltext.search` requests a total. Every page
+        /// counts the same filtered search, including earlier matches.
+        /// An empty search reports an exact zero.
+        pub fn text_total(mut self, value: impl ::std::convert::Into<TextTotal>) -> Self { self.text_total = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<ExecuteQueryOutput, ::crucible_client_runtime_rust::__generated::BuildError> {
             Ok(ExecuteQueryOutput {
@@ -5670,6 +5550,8 @@ mod model {
                 write_id: self.write_id,
                 replayed: self.replayed,
                 generation: self.generation,
+                text_window_exhausted: self.text_window_exhausted,
+                text_total: self.text_total,
             })
         }
     }
@@ -6046,14 +5928,14 @@ mod model {
         #[serde(rename = "progress", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub progress: ::crucible_client_runtime_rust::__generated::Field<ExportCounts>,
         /// The stable totals for `progress`. Present once the export has pinned
-        /// its snapshot. Older jobs may omit them.
+        /// its snapshot. May be absent if not recorded.
         #[serde(rename = "snapshotCounts", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub snapshot_counts: ::crucible_client_runtime_rust::__generated::Field<ExportSnapshotCounts>,
         /// Why the export failed. Present only with `failed`.
         #[serde(rename = "failureReason", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub failure_reason: ::crucible_client_runtime_rust::__generated::Field<ExportFailureReason>,
         /// What could not be encoded, when `failureReason` is `unsupportedValue`
-        /// and the worker recorded a detail.
+        /// and a detail is available.
         #[serde(rename = "failureDetail", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub failure_detail: ::crucible_client_runtime_rust::__generated::Field<ExportFailureDetail>,
         /// Bytes charged on the `export.bytes` meter. Present on finished exports.
@@ -6105,14 +5987,14 @@ mod model {
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn progress(&self) -> ::std::option::Option<&ExportCounts> { self.progress.value() }
         /// The stable totals for `progress`. Present once the export has pinned
-        /// its snapshot. Older jobs may omit them.
+        /// its snapshot. May be absent if not recorded.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn snapshot_counts(&self) -> ::std::option::Option<&ExportSnapshotCounts> { self.snapshot_counts.value() }
         /// Why the export failed. Present only with `failed`.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn failure_reason(&self) -> ::std::option::Option<&ExportFailureReason> { self.failure_reason.value() }
         /// What could not be encoded, when `failureReason` is `unsupportedValue`
-        /// and the worker recorded a detail.
+        /// and a detail is available.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn failure_detail(&self) -> ::std::option::Option<&ExportFailureDetail> { self.failure_detail.value() }
         /// Bytes charged on the `export.bytes` meter. Present on finished exports.
@@ -6175,12 +6057,12 @@ mod model {
         /// What has been written so far.
         pub fn progress(mut self, value: impl ::std::convert::Into<ExportCounts>) -> Self { self.progress = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// The stable totals for `progress`. Present once the export has pinned
-        /// its snapshot. Older jobs may omit them.
+        /// its snapshot. May be absent if not recorded.
         pub fn snapshot_counts(mut self, value: impl ::std::convert::Into<ExportSnapshotCounts>) -> Self { self.snapshot_counts = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Why the export failed. Present only with `failed`.
         pub fn failure_reason(mut self, value: impl ::std::convert::Into<ExportFailureReason>) -> Self { self.failure_reason = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// What could not be encoded, when `failureReason` is `unsupportedValue`
-        /// and the worker recorded a detail.
+        /// and a detail is available.
         pub fn failure_detail(mut self, value: impl ::std::convert::Into<ExportFailureDetail>) -> Self { self.failure_detail = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Bytes charged on the `export.bytes` meter. Present on finished exports.
         /// A completed export is charged for the pinned snapshot's stored size.
@@ -6531,7 +6413,7 @@ mod model {
     #[serde(crate = "::crucible_client_runtime_rust::__generated::serde")]
     #[non_exhaustive]
     pub struct GetAuditConfigurationInput {
-        /// The organization whose resources this request addresses.
+        /// The organization that owns the requested resources.
         #[serde(rename = "organizationId")]
         pub organization_id: OrganizationId,
     }
@@ -6545,7 +6427,7 @@ mod model {
     impl GetAuditConfigurationInput {
         /// Starts a builder with all optional members absent.
         pub fn builder() -> GetAuditConfigurationInputBuilder { GetAuditConfigurationInputBuilder::default() }
-        /// The organization whose resources this request addresses.
+        /// The organization that owns the requested resources.
         pub fn organization_id(&self) -> &OrganizationId { &self.organization_id }
     }
     /// Builds GetAuditConfigurationInput; build checks required members and applies modeled defaults.
@@ -6561,7 +6443,7 @@ mod model {
         }
     }
     impl GetAuditConfigurationInputBuilder {
-        /// The organization whose resources this request addresses.
+        /// The organization that owns the requested resources.
         pub fn organization_id(mut self, value: impl ::std::convert::Into<OrganizationId>) -> Self { self.organization_id = Some(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<GetAuditConfigurationInput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -6625,11 +6507,10 @@ mod model {
         /// The identifier returned when the search was started.
         #[serde(rename = "auditSearchId")]
         pub audit_search_id: AuditSearchId,
-        /// The token from the previous response. Keep other filters unchanged.
-        /// Omit it to start from the first page.
+        /// Continuation token from the previous page. See [NextToken](super::NextToken).
         #[serde(rename = "nextToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub next_token: ::crucible_client_runtime_rust::__generated::Field<NextToken>,
-        /// The maximum number of results to return on this page.
+        /// Maximum results per page.
         #[serde(rename = "maxResults", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub max_results: ::crucible_client_runtime_rust::__generated::Field<MaxResults>,
     }
@@ -6650,11 +6531,10 @@ mod model {
         pub fn organization_id(&self) -> &OrganizationId { &self.organization_id }
         /// The identifier returned when the search was started.
         pub fn audit_search_id(&self) -> &AuditSearchId { &self.audit_search_id }
-        /// The token from the previous response. Keep other filters unchanged.
-        /// Omit it to start from the first page.
+        /// Continuation token from the previous page. See [NextToken](super::NextToken).
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn next_token(&self) -> ::std::option::Option<&NextToken> { self.next_token.value() }
-        /// The maximum number of results to return on this page.
+        /// Maximum results per page.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn max_results(&self) -> ::std::option::Option<&MaxResults> { self.max_results.value() }
     }
@@ -6681,10 +6561,9 @@ mod model {
         pub fn organization_id(mut self, value: impl ::std::convert::Into<OrganizationId>) -> Self { self.organization_id = Some(value.into()); self }
         /// The identifier returned when the search was started.
         pub fn audit_search_id(mut self, value: impl ::std::convert::Into<AuditSearchId>) -> Self { self.audit_search_id = Some(value.into()); self }
-        /// The token from the previous response. Keep other filters unchanged.
-        /// Omit it to start from the first page.
+        /// Continuation token from the previous page. See [NextToken](super::NextToken).
         pub fn next_token(mut self, value: impl ::std::convert::Into<NextToken>) -> Self { self.next_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
-        /// The maximum number of results to return on this page.
+        /// Maximum results per page.
         pub fn max_results(mut self, value: impl ::std::convert::Into<MaxResults>) -> Self { self.max_results = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<GetAuditSearchInput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -6720,11 +6599,10 @@ mod model {
         /// the search succeeds.
         #[serde(rename = "buckets", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub buckets: ::crucible_client_runtime_rust::__generated::Field<AuditTimelineBucketList>,
-        /// Present when more results remain. Pass it into the next request;
-        /// absent on the last page.
+        /// Cursor for the next page; absent on the last page.
         #[serde(rename = "nextToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub next_token: ::crucible_client_runtime_rust::__generated::Field<NextToken>,
-        /// Suggested polling delay, in whole seconds. Absent once the work is terminal.
+        /// Suggested polling delay while in progress.
         #[serde(rename = "retryAfterSeconds", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub retry_after_seconds: ::crucible_client_runtime_rust::__generated::Field<RetryAfterSeconds>,
     }
@@ -6761,11 +6639,10 @@ mod model {
         /// the search succeeds.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn buckets(&self) -> ::std::option::Option<&AuditTimelineBucketList> { self.buckets.value() }
-        /// Present when more results remain. Pass it into the next request;
-        /// absent on the last page.
+        /// Cursor for the next page; absent on the last page.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn next_token(&self) -> ::std::option::Option<&NextToken> { self.next_token.value() }
-        /// Suggested polling delay, in whole seconds. Absent once the work is terminal.
+        /// Suggested polling delay while in progress.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn retry_after_seconds(&self) -> ::std::option::Option<&RetryAfterSeconds> { self.retry_after_seconds.value() }
     }
@@ -6808,10 +6685,9 @@ mod model {
         /// Filter-consistent timeline counts, present when requested and once
         /// the search succeeds.
         pub fn buckets(mut self, value: impl ::std::convert::Into<AuditTimelineBucketList>) -> Self { self.buckets = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
-        /// Present when more results remain. Pass it into the next request;
-        /// absent on the last page.
+        /// Cursor for the next page; absent on the last page.
         pub fn next_token(mut self, value: impl ::std::convert::Into<NextToken>) -> Self { self.next_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
-        /// Suggested polling delay, in whole seconds. Absent once the work is terminal.
+        /// Suggested polling delay while in progress.
         pub fn retry_after_seconds(mut self, value: impl ::std::convert::Into<RetryAfterSeconds>) -> Self { self.retry_after_seconds = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<GetAuditSearchOutput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -6831,7 +6707,7 @@ mod model {
     #[serde(crate = "::crucible_client_runtime_rust::__generated::serde")]
     #[non_exhaustive]
     pub struct GetBalanceInput {
-        /// The organization whose resources this request addresses.
+        /// The organization that owns the requested resources.
         #[serde(rename = "organizationId")]
         pub organization_id: OrganizationId,
     }
@@ -6845,7 +6721,7 @@ mod model {
     impl GetBalanceInput {
         /// Starts a builder with all optional members absent.
         pub fn builder() -> GetBalanceInputBuilder { GetBalanceInputBuilder::default() }
-        /// The organization whose resources this request addresses.
+        /// The organization that owns the requested resources.
         pub fn organization_id(&self) -> &OrganizationId { &self.organization_id }
     }
     /// Builds GetBalanceInput; build checks required members and applies modeled defaults.
@@ -6861,7 +6737,7 @@ mod model {
         }
     }
     impl GetBalanceInputBuilder {
-        /// The organization whose resources this request addresses.
+        /// The organization that owns the requested resources.
         pub fn organization_id(mut self, value: impl ::std::convert::Into<OrganizationId>) -> Self { self.organization_id = Some(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<GetBalanceInput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -6919,7 +6795,7 @@ mod model {
     #[serde(crate = "::crucible_client_runtime_rust::__generated::serde")]
     #[non_exhaustive]
     pub struct GetExportConnectorInput {
-        /// The organization whose resources this request addresses.
+        /// The organization that owns the requested resources.
         #[serde(rename = "organizationId")]
         pub organization_id: OrganizationId,
     }
@@ -6933,7 +6809,7 @@ mod model {
     impl GetExportConnectorInput {
         /// Starts a builder with all optional members absent.
         pub fn builder() -> GetExportConnectorInputBuilder { GetExportConnectorInputBuilder::default() }
-        /// The organization whose resources this request addresses.
+        /// The organization that owns the requested resources.
         pub fn organization_id(&self) -> &OrganizationId { &self.organization_id }
     }
     /// Builds GetExportConnectorInput; build checks required members and applies modeled defaults.
@@ -6949,7 +6825,7 @@ mod model {
         }
     }
     impl GetExportConnectorInputBuilder {
-        /// The organization whose resources this request addresses.
+        /// The organization that owns the requested resources.
         pub fn organization_id(mut self, value: impl ::std::convert::Into<OrganizationId>) -> Self { self.organization_id = Some(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<GetExportConnectorInput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -7115,7 +6991,7 @@ mod model {
         /// The export's current state and progress.
         #[serde(rename = "export")]
         pub export: ExportJobData,
-        /// Suggested polling delay, in whole seconds. Absent once the work is terminal.
+        /// Suggested polling delay while in progress.
         #[serde(rename = "retryAfterSeconds", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub retry_after_seconds: ::crucible_client_runtime_rust::__generated::Field<RetryAfterSeconds>,
     }
@@ -7132,7 +7008,7 @@ mod model {
         pub fn builder() -> GetExportOutputBuilder { GetExportOutputBuilder::default() }
         /// The export's current state and progress.
         pub fn export(&self) -> &ExportJobData { &self.export }
-        /// Suggested polling delay, in whole seconds. Absent once the work is terminal.
+        /// Suggested polling delay while in progress.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn retry_after_seconds(&self) -> ::std::option::Option<&RetryAfterSeconds> { self.retry_after_seconds.value() }
     }
@@ -7153,7 +7029,7 @@ mod model {
     impl GetExportOutputBuilder {
         /// The export's current state and progress.
         pub fn export(mut self, value: impl ::std::convert::Into<ExportJobData>) -> Self { self.export = Some(value.into()); self }
-        /// Suggested polling delay, in whole seconds. Absent once the work is terminal.
+        /// Suggested polling delay while in progress.
         pub fn retry_after_seconds(mut self, value: impl ::std::convert::Into<RetryAfterSeconds>) -> Self { self.retry_after_seconds = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<GetExportOutput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -7226,8 +7102,7 @@ mod model {
         /// The backup's current metadata and state.
         #[serde(rename = "backup")]
         pub backup: GraphBackupData,
-        /// Suggested polling delay, in whole seconds. The Retry-After header
-        /// carries this value only while the backup is being created.
+        /// Suggested polling delay while the backup is being created.
         #[serde(rename = "retryAfterSeconds", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub retry_after_seconds: ::crucible_client_runtime_rust::__generated::Field<RetryAfterSeconds>,
     }
@@ -7244,8 +7119,7 @@ mod model {
         pub fn builder() -> GetGraphBackupOutputBuilder { GetGraphBackupOutputBuilder::default() }
         /// The backup's current metadata and state.
         pub fn backup(&self) -> &GraphBackupData { &self.backup }
-        /// Suggested polling delay, in whole seconds. The Retry-After header
-        /// carries this value only while the backup is being created.
+        /// Suggested polling delay while the backup is being created.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn retry_after_seconds(&self) -> ::std::option::Option<&RetryAfterSeconds> { self.retry_after_seconds.value() }
     }
@@ -7266,8 +7140,7 @@ mod model {
     impl GetGraphBackupOutputBuilder {
         /// The backup's current metadata and state.
         pub fn backup(mut self, value: impl ::std::convert::Into<GraphBackupData>) -> Self { self.backup = Some(value.into()); self }
-        /// Suggested polling delay, in whole seconds. The Retry-After header
-        /// carries this value only while the backup is being created.
+        /// Suggested polling delay while the backup is being created.
         pub fn retry_after_seconds(mut self, value: impl ::std::convert::Into<RetryAfterSeconds>) -> Self { self.retry_after_seconds = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<GetGraphBackupOutput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -7373,6 +7246,105 @@ mod model {
         pub fn build(self) -> ::std::result::Result<GetGraphBackupScheduleOutput, ::crucible_client_runtime_rust::__generated::BuildError> {
             Ok(GetGraphBackupScheduleOutput {
                 schedule: self.schedule.ok_or(::crucible_client_runtime_rust::__generated::build_error("GetGraphBackupScheduleOutput", "schedule"))?,
+            })
+        }
+    }
+
+    #[derive(Clone, PartialEq, ::crucible_client_runtime_rust::__generated::serde::Serialize, ::crucible_client_runtime_rust::__generated::serde::Deserialize)]
+    #[serde(crate = "::crucible_client_runtime_rust::__generated::serde")]
+    #[non_exhaustive]
+    pub struct GetGraphByNameInput {
+        /// The organization that owns the requested resources.
+        #[serde(rename = "organizationId")]
+        pub organization_id: OrganizationId,
+        /// The graph's display name, unique within the organization.
+        #[serde(rename = "name")]
+        pub name: GraphName,
+    }
+    impl ::std::fmt::Debug for GetGraphByNameInput {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            let mut debug = f.debug_struct("GetGraphByNameInput");
+            debug.field("organizationId", &self.organization_id);
+            debug.field("name", &self.name);
+            debug.finish()
+        }
+    }
+    impl GetGraphByNameInput {
+        /// Starts a builder with all optional members absent.
+        pub fn builder() -> GetGraphByNameInputBuilder { GetGraphByNameInputBuilder::default() }
+        /// The organization that owns the requested resources.
+        pub fn organization_id(&self) -> &OrganizationId { &self.organization_id }
+        /// The graph's display name, unique within the organization.
+        pub fn name(&self) -> &GraphName { &self.name }
+    }
+    /// Builds GetGraphByNameInput; build checks required members and applies modeled defaults.
+    #[derive(Clone, Default)]
+    pub struct GetGraphByNameInputBuilder {
+        organization_id: ::std::option::Option<OrganizationId>,
+        name: ::std::option::Option<GraphName>,
+    }
+    impl ::std::fmt::Debug for GetGraphByNameInputBuilder {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            let mut debug = f.debug_struct("GetGraphByNameInputBuilder");
+            debug.field("organizationId", &self.organization_id);
+            debug.field("name", &self.name);
+            debug.finish()
+        }
+    }
+    impl GetGraphByNameInputBuilder {
+        /// The organization that owns the requested resources.
+        pub fn organization_id(mut self, value: impl ::std::convert::Into<OrganizationId>) -> Self { self.organization_id = Some(value.into()); self }
+        /// The graph's display name, unique within the organization.
+        pub fn name(mut self, value: impl ::std::convert::Into<GraphName>) -> Self { self.name = Some(value.into()); self }
+        /// Builds the model; fails when a required member without a default is unset.
+        pub fn build(self) -> ::std::result::Result<GetGraphByNameInput, ::crucible_client_runtime_rust::__generated::BuildError> {
+            Ok(GetGraphByNameInput {
+                organization_id: self.organization_id.ok_or(::crucible_client_runtime_rust::__generated::build_error("GetGraphByNameInput", "organizationId"))?,
+                name: self.name.ok_or(::crucible_client_runtime_rust::__generated::build_error("GetGraphByNameInput", "name"))?,
+            })
+        }
+    }
+
+    #[derive(Clone, PartialEq, ::crucible_client_runtime_rust::__generated::serde::Serialize, ::crucible_client_runtime_rust::__generated::serde::Deserialize)]
+    #[serde(crate = "::crucible_client_runtime_rust::__generated::serde")]
+    #[non_exhaustive]
+    pub struct GetGraphByNameOutput {
+        /// The graph's current metadata.
+        #[serde(rename = "graph")]
+        pub graph: GraphData,
+    }
+    impl ::std::fmt::Debug for GetGraphByNameOutput {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            let mut debug = f.debug_struct("GetGraphByNameOutput");
+            debug.field("graph", &self.graph);
+            debug.finish()
+        }
+    }
+    impl GetGraphByNameOutput {
+        /// Starts a builder with all optional members absent.
+        pub fn builder() -> GetGraphByNameOutputBuilder { GetGraphByNameOutputBuilder::default() }
+        /// The graph's current metadata.
+        pub fn graph(&self) -> &GraphData { &self.graph }
+    }
+    /// Builds GetGraphByNameOutput; build checks required members and applies modeled defaults.
+    #[derive(Clone, Default)]
+    pub struct GetGraphByNameOutputBuilder {
+        graph: ::std::option::Option<GraphData>,
+    }
+    impl ::std::fmt::Debug for GetGraphByNameOutputBuilder {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            let mut debug = f.debug_struct("GetGraphByNameOutputBuilder");
+            debug.field("graph", &self.graph);
+            debug.finish()
+        }
+    }
+    impl GetGraphByNameOutputBuilder {
+        /// The graph's current metadata.
+        pub fn graph(mut self, value: impl ::std::convert::Into<GraphData>) -> Self { self.graph = Some(value.into()); self }
+        /// Builds the model; fails when a required member without a default is unset.
+        pub fn build(self) -> ::std::result::Result<GetGraphByNameOutput, ::crucible_client_runtime_rust::__generated::BuildError> {
+            Ok(GetGraphByNameOutput {
+                graph: self.graph.ok_or(::crucible_client_runtime_rust::__generated::build_error("GetGraphByNameOutput", "graph"))?,
             })
         }
     }
@@ -7754,11 +7726,10 @@ mod model {
         /// five-minute periods kept, and to 3600 otherwise.
         #[serde(rename = "periodSeconds", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub period_seconds: ::crucible_client_runtime_rust::__generated::Field<MetricPeriodSeconds>,
-        /// The token from the previous response. Keep other filters unchanged.
-        /// Omit it to start from the first page.
+        /// Continuation token from the previous page. See [NextToken](super::NextToken).
         #[serde(rename = "nextToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub next_token: ::crucible_client_runtime_rust::__generated::Field<NextToken>,
-        /// The maximum number of results to return on this page.
+        /// Maximum results per page.
         #[serde(rename = "maxResults", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub max_results: ::crucible_client_runtime_rust::__generated::Field<MetricMaxResults>,
     }
@@ -7797,11 +7768,10 @@ mod model {
         /// five-minute periods kept, and to 3600 otherwise.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn period_seconds(&self) -> ::std::option::Option<&MetricPeriodSeconds> { self.period_seconds.value() }
-        /// The token from the previous response. Keep other filters unchanged.
-        /// Omit it to start from the first page.
+        /// Continuation token from the previous page. See [NextToken](super::NextToken).
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn next_token(&self) -> ::std::option::Option<&NextToken> { self.next_token.value() }
-        /// The maximum number of results to return on this page.
+        /// Maximum results per page.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn max_results(&self) -> ::std::option::Option<&MetricMaxResults> { self.max_results.value() }
     }
@@ -7846,10 +7816,9 @@ mod model {
         /// Defaults to 300 for a window of two days or less that still has
         /// five-minute periods kept, and to 3600 otherwise.
         pub fn period_seconds(mut self, value: impl ::std::convert::Into<MetricPeriodSeconds>) -> Self { self.period_seconds = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
-        /// The token from the previous response. Keep other filters unchanged.
-        /// Omit it to start from the first page.
+        /// Continuation token from the previous page. See [NextToken](super::NextToken).
         pub fn next_token(mut self, value: impl ::std::convert::Into<NextToken>) -> Self { self.next_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
-        /// The maximum number of results to return on this page.
+        /// Maximum results per page.
         pub fn max_results(mut self, value: impl ::std::convert::Into<MetricMaxResults>) -> Self { self.max_results = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<GetGraphMetricsInput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -7869,8 +7838,7 @@ mod model {
     #[serde(crate = "::crucible_client_runtime_rust::__generated::serde")]
     #[non_exhaustive]
     pub struct GetGraphMetricsOutput {
-        /// The period width used, echoed so that a defaulted request says what
-        /// it defaulted to.
+        /// The period width used for these results.
         #[serde(rename = "periodSeconds")]
         pub period_seconds: MetricPeriodSeconds,
         /// The window reported, after widening to whole periods.
@@ -7895,7 +7863,7 @@ mod model {
         /// Traffic periods in chronological order.
         #[serde(rename = "periods")]
         pub periods: MetricPeriodList,
-        /// Present when there are more results. Absent on the last page.
+        /// Cursor for the next page; absent on the last page.
         #[serde(rename = "nextToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub next_token: ::crucible_client_runtime_rust::__generated::Field<NextToken>,
     }
@@ -7916,8 +7884,7 @@ mod model {
     impl GetGraphMetricsOutput {
         /// Starts a builder with all optional members absent.
         pub fn builder() -> GetGraphMetricsOutputBuilder { GetGraphMetricsOutputBuilder::default() }
-        /// The period width used, echoed so that a defaulted request says what
-        /// it defaulted to.
+        /// The period width used for these results.
         pub fn period_seconds(&self) -> &MetricPeriodSeconds { &self.period_seconds }
         /// The window reported, after widening to whole periods.
         pub fn starts_after(&self) -> &DateTime { &self.starts_after }
@@ -7936,7 +7903,7 @@ mod model {
         pub fn previous_summary(&self) -> ::std::option::Option<&MetricTotals> { self.previous_summary.value() }
         /// Traffic periods in chronological order.
         pub fn periods(&self) -> &MetricPeriodList { &self.periods }
-        /// Present when there are more results. Absent on the last page.
+        /// Cursor for the next page; absent on the last page.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn next_token(&self) -> ::std::option::Option<&NextToken> { self.next_token.value() }
     }
@@ -7967,8 +7934,7 @@ mod model {
         }
     }
     impl GetGraphMetricsOutputBuilder {
-        /// The period width used, echoed so that a defaulted request says what
-        /// it defaulted to.
+        /// The period width used for these results.
         pub fn period_seconds(mut self, value: impl ::std::convert::Into<MetricPeriodSeconds>) -> Self { self.period_seconds = Some(value.into()); self }
         /// The window reported, after widening to whole periods.
         pub fn starts_after(mut self, value: impl ::std::convert::Into<DateTime>) -> Self { self.starts_after = Some(value.into()); self }
@@ -7986,7 +7952,7 @@ mod model {
         pub fn previous_summary(mut self, value: impl ::std::convert::Into<MetricTotals>) -> Self { self.previous_summary = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Traffic periods in chronological order.
         pub fn periods(mut self, value: impl ::std::convert::Into<MetricPeriodList>) -> Self { self.periods = Some(value.into()); self }
-        /// Present when there are more results. Absent on the last page.
+        /// Cursor for the next page; absent on the last page.
         pub fn next_token(mut self, value: impl ::std::convert::Into<NextToken>) -> Self { self.next_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<GetGraphMetricsOutput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -8109,8 +8075,7 @@ mod model {
         /// The job's current status and result metadata.
         #[serde(rename = "job")]
         pub job: GraphRestoreJobData,
-        /// Suggested polling delay, in whole seconds. The Retry-After header
-        /// carries this value only while the restore job is in progress.
+        /// Suggested polling delay while the restore job is in progress.
         #[serde(rename = "retryAfterSeconds", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub retry_after_seconds: ::crucible_client_runtime_rust::__generated::Field<RetryAfterSeconds>,
     }
@@ -8127,8 +8092,7 @@ mod model {
         pub fn builder() -> GetGraphRestoreJobOutputBuilder { GetGraphRestoreJobOutputBuilder::default() }
         /// The job's current status and result metadata.
         pub fn job(&self) -> &GraphRestoreJobData { &self.job }
-        /// Suggested polling delay, in whole seconds. The Retry-After header
-        /// carries this value only while the restore job is in progress.
+        /// Suggested polling delay while the restore job is in progress.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn retry_after_seconds(&self) -> ::std::option::Option<&RetryAfterSeconds> { self.retry_after_seconds.value() }
     }
@@ -8149,8 +8113,7 @@ mod model {
     impl GetGraphRestoreJobOutputBuilder {
         /// The job's current status and result metadata.
         pub fn job(mut self, value: impl ::std::convert::Into<GraphRestoreJobData>) -> Self { self.job = Some(value.into()); self }
-        /// Suggested polling delay, in whole seconds. The Retry-After header
-        /// carries this value only while the restore job is in progress.
+        /// Suggested polling delay while the restore job is in progress.
         pub fn retry_after_seconds(mut self, value: impl ::std::convert::Into<RetryAfterSeconds>) -> Self { self.retry_after_seconds = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<GetGraphRestoreJobOutput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -8165,7 +8128,7 @@ mod model {
     #[serde(crate = "::crucible_client_runtime_rust::__generated::serde")]
     #[non_exhaustive]
     pub struct GetImportConnectorInput {
-        /// The organization whose resources this request addresses.
+        /// The organization that owns the requested resources.
         #[serde(rename = "organizationId")]
         pub organization_id: OrganizationId,
     }
@@ -8179,7 +8142,7 @@ mod model {
     impl GetImportConnectorInput {
         /// Starts a builder with all optional members absent.
         pub fn builder() -> GetImportConnectorInputBuilder { GetImportConnectorInputBuilder::default() }
-        /// The organization whose resources this request addresses.
+        /// The organization that owns the requested resources.
         pub fn organization_id(&self) -> &OrganizationId { &self.organization_id }
     }
     /// Builds GetImportConnectorInput; build checks required members and applies modeled defaults.
@@ -8195,7 +8158,7 @@ mod model {
         }
     }
     impl GetImportConnectorInputBuilder {
-        /// The organization whose resources this request addresses.
+        /// The organization that owns the requested resources.
         pub fn organization_id(mut self, value: impl ::std::convert::Into<OrganizationId>) -> Self { self.organization_id = Some(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<GetImportConnectorInput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -8358,7 +8321,7 @@ mod model {
         /// The import's current state and progress.
         #[serde(rename = "import")]
         pub import: ImportJobData,
-        /// Suggested polling delay, in whole seconds. Absent once the work is terminal.
+        /// Suggested polling delay while in progress.
         #[serde(rename = "retryAfterSeconds", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub retry_after_seconds: ::crucible_client_runtime_rust::__generated::Field<RetryAfterSeconds>,
     }
@@ -8375,7 +8338,7 @@ mod model {
         pub fn builder() -> GetImportOutputBuilder { GetImportOutputBuilder::default() }
         /// The import's current state and progress.
         pub fn import(&self) -> &ImportJobData { &self.import }
-        /// Suggested polling delay, in whole seconds. Absent once the work is terminal.
+        /// Suggested polling delay while in progress.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn retry_after_seconds(&self) -> ::std::option::Option<&RetryAfterSeconds> { self.retry_after_seconds.value() }
     }
@@ -8396,7 +8359,7 @@ mod model {
     impl GetImportOutputBuilder {
         /// The import's current state and progress.
         pub fn import(mut self, value: impl ::std::convert::Into<ImportJobData>) -> Self { self.import = Some(value.into()); self }
-        /// Suggested polling delay, in whole seconds. Absent once the work is terminal.
+        /// Suggested polling delay while in progress.
         pub fn retry_after_seconds(mut self, value: impl ::std::convert::Into<RetryAfterSeconds>) -> Self { self.retry_after_seconds = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<GetImportOutput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -8521,7 +8484,7 @@ mod model {
     #[serde(crate = "::crucible_client_runtime_rust::__generated::serde")]
     #[non_exhaustive]
     pub struct GetOrganizationMetricsInput {
-        /// The organization whose resources this request addresses.
+        /// The organization that owns the requested resources.
         #[serde(rename = "organizationId")]
         pub organization_id: OrganizationId,
         /// Only periods starting at or after this instant. Inclusive.
@@ -8538,11 +8501,10 @@ mod model {
         /// five-minute periods kept, and to 3600 otherwise.
         #[serde(rename = "periodSeconds", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub period_seconds: ::crucible_client_runtime_rust::__generated::Field<MetricPeriodSeconds>,
-        /// The token from the previous response. Keep other filters unchanged.
-        /// Omit it to start from the first page.
+        /// Continuation token from the previous page. See [NextToken](super::NextToken).
         #[serde(rename = "nextToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub next_token: ::crucible_client_runtime_rust::__generated::Field<NextToken>,
-        /// The maximum number of results to return on this page.
+        /// Maximum results per page.
         #[serde(rename = "maxResults", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub max_results: ::crucible_client_runtime_rust::__generated::Field<MetricMaxResults>,
     }
@@ -8561,7 +8523,7 @@ mod model {
     impl GetOrganizationMetricsInput {
         /// Starts a builder with all optional members absent.
         pub fn builder() -> GetOrganizationMetricsInputBuilder { GetOrganizationMetricsInputBuilder::default() }
-        /// The organization whose resources this request addresses.
+        /// The organization that owns the requested resources.
         pub fn organization_id(&self) -> &OrganizationId { &self.organization_id }
         /// Only periods starting at or after this instant. Inclusive.
         ///
@@ -8577,11 +8539,10 @@ mod model {
         /// five-minute periods kept, and to 3600 otherwise.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn period_seconds(&self) -> ::std::option::Option<&MetricPeriodSeconds> { self.period_seconds.value() }
-        /// The token from the previous response. Keep other filters unchanged.
-        /// Omit it to start from the first page.
+        /// Continuation token from the previous page. See [NextToken](super::NextToken).
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn next_token(&self) -> ::std::option::Option<&NextToken> { self.next_token.value() }
-        /// The maximum number of results to return on this page.
+        /// Maximum results per page.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn max_results(&self) -> ::std::option::Option<&MetricMaxResults> { self.max_results.value() }
     }
@@ -8608,7 +8569,7 @@ mod model {
         }
     }
     impl GetOrganizationMetricsInputBuilder {
-        /// The organization whose resources this request addresses.
+        /// The organization that owns the requested resources.
         pub fn organization_id(mut self, value: impl ::std::convert::Into<OrganizationId>) -> Self { self.organization_id = Some(value.into()); self }
         /// Only periods starting at or after this instant. Inclusive.
         ///
@@ -8621,10 +8582,9 @@ mod model {
         /// Defaults to 300 for a window of two days or less that still has
         /// five-minute periods kept, and to 3600 otherwise.
         pub fn period_seconds(mut self, value: impl ::std::convert::Into<MetricPeriodSeconds>) -> Self { self.period_seconds = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
-        /// The token from the previous response. Keep other filters unchanged.
-        /// Omit it to start from the first page.
+        /// Continuation token from the previous page. See [NextToken](super::NextToken).
         pub fn next_token(mut self, value: impl ::std::convert::Into<NextToken>) -> Self { self.next_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
-        /// The maximum number of results to return on this page.
+        /// Maximum results per page.
         pub fn max_results(mut self, value: impl ::std::convert::Into<MetricMaxResults>) -> Self { self.max_results = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<GetOrganizationMetricsInput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -8668,8 +8628,7 @@ mod model {
         /// Traffic periods in chronological order.
         #[serde(rename = "periods")]
         pub periods: MetricPeriodList,
-        /// Present when more results remain. Pass it into the next request;
-        /// absent on the last page.
+        /// Cursor for the next page; absent on the last page.
         #[serde(rename = "nextToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub next_token: ::crucible_client_runtime_rust::__generated::Field<NextToken>,
     }
@@ -8709,8 +8668,7 @@ mod model {
         pub fn previous_summary(&self) -> ::std::option::Option<&MetricTotals> { self.previous_summary.value() }
         /// Traffic periods in chronological order.
         pub fn periods(&self) -> &MetricPeriodList { &self.periods }
-        /// Present when more results remain. Pass it into the next request;
-        /// absent on the last page.
+        /// Cursor for the next page; absent on the last page.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn next_token(&self) -> ::std::option::Option<&NextToken> { self.next_token.value() }
     }
@@ -8759,8 +8717,7 @@ mod model {
         pub fn previous_summary(mut self, value: impl ::std::convert::Into<MetricTotals>) -> Self { self.previous_summary = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Traffic periods in chronological order.
         pub fn periods(mut self, value: impl ::std::convert::Into<MetricPeriodList>) -> Self { self.periods = Some(value.into()); self }
-        /// Present when more results remain. Pass it into the next request;
-        /// absent on the last page.
+        /// Cursor for the next page; absent on the last page.
         pub fn next_token(mut self, value: impl ::std::convert::Into<NextToken>) -> Self { self.next_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<GetOrganizationMetricsOutput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -8850,7 +8807,7 @@ mod model {
         /// The job's current status and result metadata.
         #[serde(rename = "job")]
         pub job: QueryJobData,
-        /// Suggested polling delay, in whole seconds. Absent once the work is terminal.
+        /// Suggested polling delay while in progress.
         #[serde(rename = "retryAfterSeconds", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub retry_after_seconds: ::crucible_client_runtime_rust::__generated::Field<RetryAfterSeconds>,
     }
@@ -8867,7 +8824,7 @@ mod model {
         pub fn builder() -> GetQueryJobOutputBuilder { GetQueryJobOutputBuilder::default() }
         /// The job's current status and result metadata.
         pub fn job(&self) -> &QueryJobData { &self.job }
-        /// Suggested polling delay, in whole seconds. Absent once the work is terminal.
+        /// Suggested polling delay while in progress.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn retry_after_seconds(&self) -> ::std::option::Option<&RetryAfterSeconds> { self.retry_after_seconds.value() }
     }
@@ -8888,7 +8845,7 @@ mod model {
     impl GetQueryJobOutputBuilder {
         /// The job's current status and result metadata.
         pub fn job(mut self, value: impl ::std::convert::Into<QueryJobData>) -> Self { self.job = Some(value.into()); self }
-        /// Suggested polling delay, in whole seconds. Absent once the work is terminal.
+        /// Suggested polling delay while in progress.
         pub fn retry_after_seconds(mut self, value: impl ::std::convert::Into<RetryAfterSeconds>) -> Self { self.retry_after_seconds = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<GetQueryJobOutput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -8903,7 +8860,7 @@ mod model {
     #[serde(crate = "::crucible_client_runtime_rust::__generated::serde")]
     #[non_exhaustive]
     pub struct GetSpendCapInput {
-        /// The organization whose resources this request addresses.
+        /// The organization that owns the requested resources.
         #[serde(rename = "organizationId")]
         pub organization_id: OrganizationId,
     }
@@ -8917,7 +8874,7 @@ mod model {
     impl GetSpendCapInput {
         /// Starts a builder with all optional members absent.
         pub fn builder() -> GetSpendCapInputBuilder { GetSpendCapInputBuilder::default() }
-        /// The organization whose resources this request addresses.
+        /// The organization that owns the requested resources.
         pub fn organization_id(&self) -> &OrganizationId { &self.organization_id }
     }
     /// Builds GetSpendCapInput; build checks required members and applies modeled defaults.
@@ -8933,7 +8890,7 @@ mod model {
         }
     }
     impl GetSpendCapInputBuilder {
-        /// The organization whose resources this request addresses.
+        /// The organization that owns the requested resources.
         pub fn organization_id(mut self, value: impl ::std::convert::Into<OrganizationId>) -> Self { self.organization_id = Some(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<GetSpendCapInput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -8992,7 +8949,7 @@ mod model {
     #[serde(crate = "::crucible_client_runtime_rust::__generated::serde")]
     #[non_exhaustive]
     pub struct GetUsageInput {
-        /// The organization whose resources this request addresses.
+        /// The organization that owns the requested resources.
         #[serde(rename = "organizationId")]
         pub organization_id: OrganizationId,
         /// Which month to report. Defaults to the current one, which is also
@@ -9011,7 +8968,7 @@ mod model {
     impl GetUsageInput {
         /// Starts a builder with all optional members absent.
         pub fn builder() -> GetUsageInputBuilder { GetUsageInputBuilder::default() }
-        /// The organization whose resources this request addresses.
+        /// The organization that owns the requested resources.
         pub fn organization_id(&self) -> &OrganizationId { &self.organization_id }
         /// Which month to report. Defaults to the current one, which is also
         /// the only month that carries an estimate.
@@ -9033,7 +8990,7 @@ mod model {
         }
     }
     impl GetUsageInputBuilder {
-        /// The organization whose resources this request addresses.
+        /// The organization that owns the requested resources.
         pub fn organization_id(mut self, value: impl ::std::convert::Into<OrganizationId>) -> Self { self.organization_id = Some(value.into()); self }
         /// Which month to report. Defaults to the current one, which is also
         /// the only month that carries an estimate.
@@ -9051,8 +9008,7 @@ mod model {
     #[serde(crate = "::crucible_client_runtime_rust::__generated::serde")]
     #[non_exhaustive]
     pub struct GetUsageOutput {
-        /// The month reported, echoed so that a defaulted request says what it
-        /// defaulted to.
+        /// The month reported.
         #[serde(rename = "month")]
         pub month: Month,
         /// One total per meter, every meter listed whether or not it was used.
@@ -9080,8 +9036,7 @@ mod model {
     impl GetUsageOutput {
         /// Starts a builder with all optional members absent.
         pub fn builder() -> GetUsageOutputBuilder { GetUsageOutputBuilder::default() }
-        /// The month reported, echoed so that a defaulted request says what it
-        /// defaulted to.
+        /// The month reported.
         pub fn month(&self) -> &Month { &self.month }
         /// One total per meter, every meter listed whether or not it was used.
         pub fn meters(&self) -> &MeterTotalList { &self.meters }
@@ -9112,8 +9067,7 @@ mod model {
         }
     }
     impl GetUsageOutputBuilder {
-        /// The month reported, echoed so that a defaulted request says what it
-        /// defaulted to.
+        /// The month reported.
         pub fn month(mut self, value: impl ::std::convert::Into<Month>) -> Self { self.month = Some(value.into()); self }
         /// One total per meter, every meter listed whether or not it was used.
         pub fn meters(mut self, value: impl ::std::convert::Into<MeterTotalList>) -> Self { self.meters = Some(value.into()); self }
@@ -11081,16 +11035,10 @@ mod model {
         /// graph reports the same value as `createdAt`.
         #[serde(rename = "updatedAt")]
         pub updated_at: DateTime,
-        /// The last reported version of the graph's contents.
-        ///
-        /// This value can lag recently committed writes. For read-your-writes,
-        /// pass the generation returned by the write as `readView.atLeastGeneration`
-        /// to [LeylineClient::execute_query](super::LeylineClient::execute_query), rather than relying on graph metadata.
-        ///
-        /// Synchronous writes are folded into it, the counts and the sizes in the
-        /// background, in batches. A graph that has taken only a few small writes
-        /// waits longest: it can keep reporting zero counts and no sizes long
-        /// after queries return its data.
+        /// Last reported graph version. Can lag recent synchronous writes (batches
+        /// fold in the background), so zero counts or absent sizes do not mean the
+        /// graph is empty. For read-your-writes, pass a write's `generation` as
+        /// `readView.atLeastGeneration` to [LeylineClient::execute_query](super::LeylineClient::execute_query).
         #[serde(rename = "generation")]
         pub generation: GraphGeneration,
         /// How many nodes the graph holds as of `generation`, which can
@@ -11107,7 +11055,7 @@ mod model {
         /// How much storage this graph's data occupies, in bytes, not counting its
         /// indexes — those are billed separately and reported on each index.
         ///
-        /// Absent until it has first been measured, rather than reported as zero.
+        /// Absent until first measured.
         /// Measuring trails the newest synchronous writes as `generation` does, so
         /// a graph that already answers queries can have no size yet.
         #[serde(rename = "sizeBytes", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
@@ -11129,9 +11077,9 @@ mod model {
         #[serde(rename = "searchMetadata", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub search_metadata: ::crucible_client_runtime_rust::__generated::Field<GraphSearchMetadata>,
         /// The history this graph's commits are retained in. Reported by
-        /// GetGraph once the graph has a history identity, which any read or
-        /// policy of it establishes; absent from listings and batch reads, and
-        /// from a graph nothing has yet retained.
+        /// [LeylineClient::get_graph](super::LeylineClient::get_graph) and [LeylineClient::get_graph_by_name](super::LeylineClient::get_graph_by_name) once the graph has a history identity,
+        /// which any read or policy of it establishes; absent from listings and
+        /// batch reads, and from a graph nothing has yet retained.
         #[serde(rename = "historyId", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub history_id: ::crucible_client_runtime_rust::__generated::Field<GraphHistoryId>,
     }
@@ -11181,16 +11129,10 @@ mod model {
         /// When this graph's details or contents last changed. A newly created
         /// graph reports the same value as `createdAt`.
         pub fn updated_at(&self) -> &DateTime { &self.updated_at }
-        /// The last reported version of the graph's contents.
-        ///
-        /// This value can lag recently committed writes. For read-your-writes,
-        /// pass the generation returned by the write as `readView.atLeastGeneration`
-        /// to [LeylineClient::execute_query](super::LeylineClient::execute_query), rather than relying on graph metadata.
-        ///
-        /// Synchronous writes are folded into it, the counts and the sizes in the
-        /// background, in batches. A graph that has taken only a few small writes
-        /// waits longest: it can keep reporting zero counts and no sizes long
-        /// after queries return its data.
+        /// Last reported graph version. Can lag recent synchronous writes (batches
+        /// fold in the background), so zero counts or absent sizes do not mean the
+        /// graph is empty. For read-your-writes, pass a write's `generation` as
+        /// `readView.atLeastGeneration` to [LeylineClient::execute_query](super::LeylineClient::execute_query).
         pub fn generation(&self) -> &GraphGeneration { &self.generation }
         /// How many nodes the graph holds as of `generation`, which can
         /// trail the newest synchronous writes on the same terms. Zero does not
@@ -11204,7 +11146,7 @@ mod model {
         /// How much storage this graph's data occupies, in bytes, not counting its
         /// indexes — those are billed separately and reported on each index.
         ///
-        /// Absent until it has first been measured, rather than reported as zero.
+        /// Absent until first measured.
         /// Measuring trails the newest synchronous writes as `generation` does, so
         /// a graph that already answers queries can have no size yet.
         /// The value when present; inspect the public field to distinguish absent and null.
@@ -11226,9 +11168,9 @@ mod model {
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn search_metadata(&self) -> ::std::option::Option<&GraphSearchMetadata> { self.search_metadata.value() }
         /// The history this graph's commits are retained in. Reported by
-        /// GetGraph once the graph has a history identity, which any read or
-        /// policy of it establishes; absent from listings and batch reads, and
-        /// from a graph nothing has yet retained.
+        /// [LeylineClient::get_graph](super::LeylineClient::get_graph) and [LeylineClient::get_graph_by_name](super::LeylineClient::get_graph_by_name) once the graph has a history identity,
+        /// which any read or policy of it establishes; absent from listings and
+        /// batch reads, and from a graph nothing has yet retained.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn history_id(&self) -> ::std::option::Option<&GraphHistoryId> { self.history_id.value() }
     }
@@ -11295,16 +11237,10 @@ mod model {
         /// When this graph's details or contents last changed. A newly created
         /// graph reports the same value as `createdAt`.
         pub fn updated_at(mut self, value: impl ::std::convert::Into<DateTime>) -> Self { self.updated_at = Some(value.into()); self }
-        /// The last reported version of the graph's contents.
-        ///
-        /// This value can lag recently committed writes. For read-your-writes,
-        /// pass the generation returned by the write as `readView.atLeastGeneration`
-        /// to [LeylineClient::execute_query](super::LeylineClient::execute_query), rather than relying on graph metadata.
-        ///
-        /// Synchronous writes are folded into it, the counts and the sizes in the
-        /// background, in batches. A graph that has taken only a few small writes
-        /// waits longest: it can keep reporting zero counts and no sizes long
-        /// after queries return its data.
+        /// Last reported graph version. Can lag recent synchronous writes (batches
+        /// fold in the background), so zero counts or absent sizes do not mean the
+        /// graph is empty. For read-your-writes, pass a write's `generation` as
+        /// `readView.atLeastGeneration` to [LeylineClient::execute_query](super::LeylineClient::execute_query).
         pub fn generation(mut self, value: impl ::std::convert::Into<GraphGeneration>) -> Self { self.generation = Some(value.into()); self }
         /// How many nodes the graph holds as of `generation`, which can
         /// trail the newest synchronous writes on the same terms. Zero does not
@@ -11318,7 +11254,7 @@ mod model {
         /// How much storage this graph's data occupies, in bytes, not counting its
         /// indexes — those are billed separately and reported on each index.
         ///
-        /// Absent until it has first been measured, rather than reported as zero.
+        /// Absent until first measured.
         /// Measuring trails the newest synchronous writes as `generation` does, so
         /// a graph that already answers queries can have no size yet.
         pub fn size_bytes(mut self, value: impl ::std::convert::Into<ByteCount>) -> Self { self.size_bytes = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
@@ -11335,9 +11271,9 @@ mod model {
         /// Search observation used for discovery. Present on searched/pinned pages.
         pub fn search_metadata(mut self, value: impl ::std::convert::Into<GraphSearchMetadata>) -> Self { self.search_metadata = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// The history this graph's commits are retained in. Reported by
-        /// GetGraph once the graph has a history identity, which any read or
-        /// policy of it establishes; absent from listings and batch reads, and
-        /// from a graph nothing has yet retained.
+        /// [LeylineClient::get_graph](super::LeylineClient::get_graph) and [LeylineClient::get_graph_by_name](super::LeylineClient::get_graph_by_name) once the graph has a history identity,
+        /// which any read or policy of it establishes; absent from listings and
+        /// batch reads, and from a graph nothing has yet retained.
         pub fn history_id(mut self, value: impl ::std::convert::Into<GraphHistoryId>) -> Self { self.history_id = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<GraphData, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -11542,19 +11478,12 @@ mod model {
         /// An earlier instant can also be selectable when the state it names is still retained.
         #[serde(rename = "earliestReadableAt", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub earliest_readable_at: ::crucible_client_runtime_rust::__generated::Field<DateTime>,
-        /// The newest instant offered for a read or restore that is already
-        /// settled: no commit can still land at or before it. It is never recent
-        /// enough to still be settling, so just after a change it can move forward
-        /// on its own. Reading it settles nothing: on an idle graph it goes no
-        /// further than the last settlement on record, which is the graph's latest
-        /// change, a later instant a restore selected, or background maintenance
-        /// settling captured or queried history. Absent when nothing is settled and
-        /// readable. A query can name a later instant: until it is settled the
-        /// query is refused with 409 `historyCommitPending`, so repeat the same
-        /// request. The window between the two bounds can contain gaps where
-        /// capture was disabled; ListGraphHistoryIntervals lists each readable
-        /// range. After capture ends, a later instant can also be selectable while
-        /// the state current when capture ended is still retained.
+        /// Newest settled instant available for reads or restores (never lags into
+        /// an unsettled commit). Reading it does not advance settlement on an idle
+        /// graph. Queries selecting a later instant return 409
+        /// `historyCommitPending` until settled. Gaps where capture was disabled
+        /// are listed by [LeylineClient::list_graph_history_intervals](super::LeylineClient::list_graph_history_intervals). Absent when nothing is
+        /// settled and readable.
         #[serde(rename = "latestReadableAt", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub latest_readable_at: ::crucible_client_runtime_rust::__generated::Field<DateTime>,
         /// When the source graph was deleted. Absent while the history is `active`.
@@ -11618,19 +11547,12 @@ mod model {
         /// An earlier instant can also be selectable when the state it names is still retained.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn earliest_readable_at(&self) -> ::std::option::Option<&DateTime> { self.earliest_readable_at.value() }
-        /// The newest instant offered for a read or restore that is already
-        /// settled: no commit can still land at or before it. It is never recent
-        /// enough to still be settling, so just after a change it can move forward
-        /// on its own. Reading it settles nothing: on an idle graph it goes no
-        /// further than the last settlement on record, which is the graph's latest
-        /// change, a later instant a restore selected, or background maintenance
-        /// settling captured or queried history. Absent when nothing is settled and
-        /// readable. A query can name a later instant: until it is settled the
-        /// query is refused with 409 `historyCommitPending`, so repeat the same
-        /// request. The window between the two bounds can contain gaps where
-        /// capture was disabled; ListGraphHistoryIntervals lists each readable
-        /// range. After capture ends, a later instant can also be selectable while
-        /// the state current when capture ended is still retained.
+        /// Newest settled instant available for reads or restores (never lags into
+        /// an unsettled commit). Reading it does not advance settlement on an idle
+        /// graph. Queries selecting a later instant return 409
+        /// `historyCommitPending` until settled. Gaps where capture was disabled
+        /// are listed by [LeylineClient::list_graph_history_intervals](super::LeylineClient::list_graph_history_intervals). Absent when nothing is
+        /// settled and readable.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn latest_readable_at(&self) -> ::std::option::Option<&DateTime> { self.latest_readable_at.value() }
         /// When the source graph was deleted. Absent while the history is `active`.
@@ -11705,19 +11627,12 @@ mod model {
         /// Moves forward as retention lapses. Absent when nothing is readable.
         /// An earlier instant can also be selectable when the state it names is still retained.
         pub fn earliest_readable_at(mut self, value: impl ::std::convert::Into<DateTime>) -> Self { self.earliest_readable_at = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
-        /// The newest instant offered for a read or restore that is already
-        /// settled: no commit can still land at or before it. It is never recent
-        /// enough to still be settling, so just after a change it can move forward
-        /// on its own. Reading it settles nothing: on an idle graph it goes no
-        /// further than the last settlement on record, which is the graph's latest
-        /// change, a later instant a restore selected, or background maintenance
-        /// settling captured or queried history. Absent when nothing is settled and
-        /// readable. A query can name a later instant: until it is settled the
-        /// query is refused with 409 `historyCommitPending`, so repeat the same
-        /// request. The window between the two bounds can contain gaps where
-        /// capture was disabled; ListGraphHistoryIntervals lists each readable
-        /// range. After capture ends, a later instant can also be selectable while
-        /// the state current when capture ended is still retained.
+        /// Newest settled instant available for reads or restores (never lags into
+        /// an unsettled commit). Reading it does not advance settlement on an idle
+        /// graph. Queries selecting a later instant return 409
+        /// `historyCommitPending` until settled. Gaps where capture was disabled
+        /// are listed by [LeylineClient::list_graph_history_intervals](super::LeylineClient::list_graph_history_intervals). Absent when nothing is
+        /// settled and readable.
         pub fn latest_readable_at(mut self, value: impl ::std::convert::Into<DateTime>) -> Self { self.latest_readable_at = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// When the source graph was deleted. Absent while the history is `active`.
         pub fn retired_at(mut self, value: impl ::std::convert::Into<DateTime>) -> Self { self.retired_at = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
@@ -12311,25 +12226,15 @@ mod model {
 
     /// Select the committed graph state to read.
     ///
-    /// Omission or `latest` selects the newest state currently visible to the
-    /// service. It can lag a commit that another request just made, and
-    /// successive `latest` reads are not guaranteed to be monotonic: a later
-    /// request can be served an older state than an earlier one. To read your
-    /// own writes, pass the highest `generation` you have seen for the
-    /// graph as `atLeastGeneration`; the selected state is at least that new.
+    /// Defaults to `latest` (newest state currently visible; may lag recent writes
+    /// and is not guaranteed monotonic). Pass a prior write's `generation` as
+    /// `atLeastGeneration` for read-your-writes.
     ///
-    /// Use `generation` to select an exact retained state. `timestamp` selects
-    /// the newest commit at or before an instant within a retained capture
-    /// interval. It names the instant to the microsecond: RFC 3339 text with up
-    /// to six fractional digits, such as a commit's `committedAt`.
-    /// A `timestamp` too recent to select a stable commit is refused with
-    /// 409 `historyCommitPending`; repeat the same request unchanged after
-    /// `Retry-After`. That is distinct from `generationNotReached`, which means
-    /// the graph has not reached the generation `atLeastGeneration` asked for.
-    ///
-    /// Exact generations and timestamps require history read access as well as
-    /// graph read access. `latest` and `atLeastGeneration` need graph read
-    /// access only. Writes can use only `latest`.
+    /// `generation` selects an exact retained state; `timestamp` selects the newest
+    /// commit at or before an RFC 3339 instant (up to microsecond precision). A
+    /// `timestamp` still settling returns 409 `historyCommitPending` (distinct from
+    /// `generationNotReached` for `atLeastGeneration`). Exact generations and
+    /// timestamps also require history read access. Writes use `latest`.
     #[derive(Clone, PartialEq)]
     #[non_exhaustive]
     pub enum GraphReadView {
@@ -12442,8 +12347,8 @@ mod model {
         /// Why the restore failed.
         #[serde(rename = "failureReason", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub failure_reason: ::crucible_client_runtime_rust::__generated::Field<RecoveryFailureReason>,
-        /// The graph id reserved at admission. [LeylineClient::get_graph](super::LeylineClient::get_graph) returns 404 for this id
-        /// until the job has succeeded. Older jobs may omit it.
+        /// The graph id assigned when the job is created. [LeylineClient::get_graph](super::LeylineClient::get_graph) returns 404
+        /// for this id until the job has succeeded. May be absent if not recorded.
         #[serde(rename = "targetGraphId", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub target_graph_id: ::crucible_client_runtime_rust::__generated::Field<GraphId>,
     }
@@ -12510,8 +12415,8 @@ mod model {
         /// Why the restore failed.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn failure_reason(&self) -> ::std::option::Option<&RecoveryFailureReason> { self.failure_reason.value() }
-        /// The graph id reserved at admission. [LeylineClient::get_graph](super::LeylineClient::get_graph) returns 404 for this id
-        /// until the job has succeeded. Older jobs may omit it.
+        /// The graph id assigned when the job is created. [LeylineClient::get_graph](super::LeylineClient::get_graph) returns 404
+        /// for this id until the job has succeeded. May be absent if not recorded.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn target_graph_id(&self) -> ::std::option::Option<&GraphId> { self.target_graph_id.value() }
     }
@@ -12590,8 +12495,8 @@ mod model {
         pub fn progress(mut self, value: impl ::std::convert::Into<GraphRestoreProgress>) -> Self { self.progress = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Why the restore failed.
         pub fn failure_reason(mut self, value: impl ::std::convert::Into<RecoveryFailureReason>) -> Self { self.failure_reason = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
-        /// The graph id reserved at admission. [LeylineClient::get_graph](super::LeylineClient::get_graph) returns 404 for this id
-        /// until the job has succeeded. Older jobs may omit it.
+        /// The graph id assigned when the job is created. [LeylineClient::get_graph](super::LeylineClient::get_graph) returns 404
+        /// for this id until the job has succeeded. May be absent if not recorded.
         pub fn target_graph_id(mut self, value: impl ::std::convert::Into<GraphId>) -> Self { self.target_graph_id = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<GraphRestoreJobData, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -12722,8 +12627,8 @@ mod model {
         /// without a read per job.
         #[serde(rename = "failureReason", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub failure_reason: ::crucible_client_runtime_rust::__generated::Field<RecoveryFailureReason>,
-        /// The graph id reserved at admission. [LeylineClient::get_graph](super::LeylineClient::get_graph) returns 404 for this id
-        /// until the job has succeeded. Older jobs may omit it.
+        /// The graph id assigned when the job is created. [LeylineClient::get_graph](super::LeylineClient::get_graph) returns 404
+        /// for this id until the job has succeeded. May be absent if not recorded.
         #[serde(rename = "targetGraphId", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub target_graph_id: ::crucible_client_runtime_rust::__generated::Field<GraphId>,
     }
@@ -12787,8 +12692,8 @@ mod model {
         /// without a read per job.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn failure_reason(&self) -> ::std::option::Option<&RecoveryFailureReason> { self.failure_reason.value() }
-        /// The graph id reserved at admission. [LeylineClient::get_graph](super::LeylineClient::get_graph) returns 404 for this id
-        /// until the job has succeeded. Older jobs may omit it.
+        /// The graph id assigned when the job is created. [LeylineClient::get_graph](super::LeylineClient::get_graph) returns 404
+        /// for this id until the job has succeeded. May be absent if not recorded.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn target_graph_id(&self) -> ::std::option::Option<&GraphId> { self.target_graph_id.value() }
     }
@@ -12864,8 +12769,8 @@ mod model {
         /// Why a failed job failed. Present so a listing can show the reason
         /// without a read per job.
         pub fn failure_reason(mut self, value: impl ::std::convert::Into<RecoveryFailureReason>) -> Self { self.failure_reason = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
-        /// The graph id reserved at admission. [LeylineClient::get_graph](super::LeylineClient::get_graph) returns 404 for this id
-        /// until the job has succeeded. Older jobs may omit it.
+        /// The graph id assigned when the job is created. [LeylineClient::get_graph](super::LeylineClient::get_graph) returns 404
+        /// for this id until the job has succeeded. May be absent if not recorded.
         pub fn target_graph_id(mut self, value: impl ::std::convert::Into<GraphId>) -> Self { self.target_graph_id = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<GraphRestoreJobSummary, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -14599,22 +14504,12 @@ mod model {
     #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
     #[non_exhaustive]
     pub enum ImportFormat {
-        /// One JSON object per line. A node can be
-        /// `{"key": "alice", "labels": ["Person"], "name": "Alice"}`.
-        /// An edge can be
-        /// `{"src": "alice", "label": "FOLLOWS", "dst": "bob", "since": 2024}`:
-        /// `label` is the relationship's type, and every other member of an edge
-        /// row is a relationship property.
-        /// A property's type is the type of its JSON value: a string, a number
-        /// (one written without a fraction or exponent is an integer, any other
-        /// a float) or a boolean.
-        /// A `null` property is left out; arrays and objects are refused, as is
-        /// a name beginning `__`. Node and relationship properties follow these
-        /// same rules.
-        /// Rows with the same source, type and target are one relationship; when
-        /// they carry different properties, one of the rows is kept and which
-        /// one is not specified. A row that carries properties is kept over one
-        /// that has none.
+        /// One JSON object per line: nodes use `{"key", "labels", ...}` and edges
+        /// use `{"src", "label", "dst", ...}` (where `label` is the relationship
+        /// type). Property values must be strings, integers/floats, or booleans;
+        /// `null` omits the property, and arrays, objects, or `__`-prefixed names
+        /// are refused. Duplicate `(src, type, dst)` rows collapse to one
+        /// relationship (keeping one with properties over one without).
         Jsonl,
         /// Comma-separated, in the widely used bulk-loading dialect: node files
         /// carry `:ID` and `:LABEL` columns, edge files carry `:START_ID`,
@@ -14888,47 +14783,21 @@ mod model {
         }
     }
 
-    /// What one rule for a set of files says about them. Files whose name
-    /// matches `pattern` (a glob; `*` matches any run of characters, `/`
-    /// included) get `header` applied as their column names. Their first line
-    /// is skipped as the file's own header unless `skipFirstLine` is `false`,
-    /// which makes it the first row of data. A mapping also gives `label` or
-    /// `edgeType` where the file has no `:LABEL` or `:TYPE` column —
-    /// LDBC keeps both in the directory name.
+    /// Per-file CSV rule matching `pattern` (`*` matches `/` too): applies
+    /// `header` as column names, skips the file's first line unless `skipFirstLine`
+    /// is `false`, and optionally supplies `label` or `edgeType`.
     ///
-    /// The header is in the Neo4j bulk-load dialect: `id:ID(Person)` names a
-    /// key column in the `Person` ID space, `:START_ID(Person)` and
-    /// `:END_ID(Comment)` the endpoints of an edge file, `name:string` a
-    /// property with a type. An ID space makes keys unique across files
-    /// whose ids overlap; the stored key becomes `Person:14`.
+    /// Headers use the Neo4j bulk-load dialect (`id:ID(Person)`,
+    /// `:START_ID(Person)`, `:END_ID(Comment)`, `name:string`). ID spaces prefix
+    /// stored keys (e.g. `Person:14`). Case-insensitive property types are
+    /// `string`, `char`, `int`, `long`, `short`, `byte`, `float`, `double`, and
+    /// `boolean`; any other suffix (including empty, `date`, `point`, `vector`,
+    /// `float[]`, `IGNORE`) is refused.
     ///
-    /// The suffix after a property's colon is the column's type, matched without
-    /// regard to case. The supported types are `string`, `char`, `int`, `long`,
-    /// `short`, `byte`, `float`, `double` and `boolean`. Every other suffix is
-    /// refused, an empty one included: unknown or reserved types such as `date`,
-    /// `datetime`, `point`, `vector` and `float[]`, and the `IGNORE` marker.
-    /// [LeylineClient::create_import](super::LeylineClient::create_import) refuses such a `header` as invalid input naming the column.
-    /// An import whose file declares one in its own header line fails with
-    /// `unsupportedColumnType`, when that line names an `:ID`, `:START_ID` or
-    /// `:END_ID` column or a mapping matches the file; any other file's rows are
-    /// refused, as no row of it names a node or an edge.
-    ///
-    /// Surrounding whitespace is removed from every cell first, and a cell that
-    /// is empty or only whitespace leaves the property out. What remains is read
-    /// by the column's type: `int`, `long`, `short` and `byte` store an integer;
-    /// `float` and `double` a finite float; `boolean` `true` or `false`; and
-    /// `string` and `char` keep the text as it is, never turning it into a number
-    /// or a boolean even when it looks like one. A value that does not fit its
-    /// declared type (`n/a` in an `int` column, `NaN` in a `float` column, `yes`
-    /// in a `boolean` column) refuses its row, which is counted with the other
-    /// refused rows. A column with no suffix is read by its text: a number
-    /// written without a fraction or exponent is an integer, another number a
-    /// float, `true` or `false` a boolean, and anything else a string. A whole
-    /// number outside the signed 64-bit range is not rounded to a float: it is
-    /// stored as a string, as written. The key, label and endpoint columns
-    /// (`:ID`, `:LABEL`, `:START_ID`, `:END_ID`, `:TYPE`) name roles, not
-    /// types. All of this holds for an edge file's property columns as for a
-    /// node file's: they are edge properties.
+    /// Cells are trimmed; empty cells omit the property. Typed cells must parse
+    /// for their declared type (otherwise the row is refused). Untyped cells are
+    /// inferred as integer (or string if outside signed 64-bit range), finite
+    /// float, boolean (`true`/`false`), or string.
     #[derive(Clone, PartialEq, ::crucible_client_runtime_rust::__generated::serde::Serialize, ::crucible_client_runtime_rust::__generated::serde::Deserialize)]
     #[serde(crate = "::crucible_client_runtime_rust::__generated::serde")]
     #[non_exhaustive]
@@ -15104,9 +14973,6 @@ mod model {
     pub type ImportPartList = ::std::vec::Vec<ImportPart>;
 
     /// Which stage a running import has reached, in order.
-    ///
-    /// Reported as a named stage rather than a percentage, which would imply more
-    /// precision than exists.
     ///
     /// This enum is open: new values can be added, so keep a value you do not know.
     #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -15770,11 +15636,10 @@ mod model {
         }
     }
 
-    /// How far along a running index build is.
+    /// Current stage of a running index build.
     ///
-    /// Present only while `status` is `creating`. Reported as a named stage rather
-    /// than a percentage, because a percentage would imply more precision than
-    /// exists — except during `build`, which reports real counts.
+    /// Present only while `status` is `creating`. During `build`,
+    /// `slicesCompleted` and `slicesTotal` track progress.
     ///
     /// This enum is open: new values can be added, so keep a value you do not know.
     #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -16218,11 +16083,10 @@ mod model {
     pub enum IndexStatus {
         /// Built and in use. Queries that can use it, do.
         Ready,
-        /// Declared and kept up to date for new writes while its build passes
-        /// over existing data. Queries ignore it until that build completes,
-        /// because an index covering only part of a graph would silently miss
-        /// the rest. An index whose build completed can stay `creating` a short
-        /// time before it becomes `ready`, and a query can use it then.
+        /// Declared and updated for new writes while its build passes over
+        /// existing data. Queries ignore it until its build completes. An index
+        /// whose build completed can stay `creating` a short time before it
+        /// becomes `ready`, and a query can use it then.
         Creating,
         /// The build stopped and will not resume on its own. See `failureReason`.
         ///
@@ -16269,7 +16133,7 @@ mod model {
     }
 
     /// The index's lookup method. `sorted` supports ordered property lookups.
-    /// `fullText` supports token and fuzzy search on a string property.
+    /// `fullText` supports whole words, last-word prefixes and fuzzy search on a string property.
     ///
     /// This enum is open: new values can be added, so keep a value you do not know.
     /// Treat an index of a type you do not know as one you do not handle.
@@ -16642,9 +16506,7 @@ mod model {
 
     /// A node label — the `Work` in `MATCH (n:Work)`.
     ///
-    /// Same rules as a property name, because both have to be writable in a query:
-    /// a label you could not name in Cypher would be a label you could never ask
-    /// for.
+    /// Same rules as a property name.
     pub type LabelName = ::std::string::String;
 
     /// The limits that refused requests, with their counts.
@@ -16846,7 +16708,7 @@ mod model {
     #[serde(crate = "::crucible_client_runtime_rust::__generated::serde")]
     #[non_exhaustive]
     pub struct ListBusiestGraphsInput {
-        /// The organization whose resources this request addresses.
+        /// The organization that owns the requested resources.
         #[serde(rename = "organizationId")]
         pub organization_id: OrganizationId,
         /// Only periods starting at or after this instant. Inclusive.
@@ -16880,7 +16742,7 @@ mod model {
     impl ListBusiestGraphsInput {
         /// Starts a builder with all optional members absent.
         pub fn builder() -> ListBusiestGraphsInputBuilder { ListBusiestGraphsInputBuilder::default() }
-        /// The organization whose resources this request addresses.
+        /// The organization that owns the requested resources.
         pub fn organization_id(&self) -> &OrganizationId { &self.organization_id }
         /// Only periods starting at or after this instant. Inclusive.
         ///
@@ -16920,7 +16782,7 @@ mod model {
         }
     }
     impl ListBusiestGraphsInputBuilder {
-        /// The organization whose resources this request addresses.
+        /// The organization that owns the requested resources.
         pub fn organization_id(mut self, value: impl ::std::convert::Into<OrganizationId>) -> Self { self.organization_id = Some(value.into()); self }
         /// Only periods starting at or after this instant. Inclusive.
         ///
@@ -17071,11 +16933,10 @@ mod model {
         /// Only exports in one of these statuses.
         #[serde(rename = "status", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub status: ::crucible_client_runtime_rust::__generated::Field<ExportStatuses>,
-        /// The token from the previous response. Keep other filters unchanged.
-        /// Omit it to start from the first page.
+        /// Continuation token from the previous page. See [NextToken](super::NextToken).
         #[serde(rename = "nextToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub next_token: ::crucible_client_runtime_rust::__generated::Field<NextToken>,
-        /// Up to 100. Defaults to 100.
+        /// Maximum results per page.
         #[serde(rename = "maxResults", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub max_results: ::crucible_client_runtime_rust::__generated::Field<MaxResults>,
     }
@@ -17100,11 +16961,10 @@ mod model {
         /// Only exports in one of these statuses.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn status(&self) -> ::std::option::Option<&ExportStatuses> { self.status.value() }
-        /// The token from the previous response. Keep other filters unchanged.
-        /// Omit it to start from the first page.
+        /// Continuation token from the previous page. See [NextToken](super::NextToken).
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn next_token(&self) -> ::std::option::Option<&NextToken> { self.next_token.value() }
-        /// Up to 100. Defaults to 100.
+        /// Maximum results per page.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn max_results(&self) -> ::std::option::Option<&MaxResults> { self.max_results.value() }
     }
@@ -17135,10 +16995,9 @@ mod model {
         pub fn graph_id(mut self, value: impl ::std::convert::Into<GraphId>) -> Self { self.graph_id = Some(value.into()); self }
         /// Only exports in one of these statuses.
         pub fn status(mut self, value: impl ::std::convert::Into<ExportStatuses>) -> Self { self.status = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
-        /// The token from the previous response. Keep other filters unchanged.
-        /// Omit it to start from the first page.
+        /// Continuation token from the previous page. See [NextToken](super::NextToken).
         pub fn next_token(mut self, value: impl ::std::convert::Into<NextToken>) -> Self { self.next_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
-        /// Up to 100. Defaults to 100.
+        /// Maximum results per page.
         pub fn max_results(mut self, value: impl ::std::convert::Into<MaxResults>) -> Self { self.max_results = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<ListExportsInput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -17159,7 +17018,7 @@ mod model {
         /// Exports returned on this page.
         #[serde(rename = "exports")]
         pub exports: ExportSummaryList,
-        /// Present when there are more results. Absent on the last page.
+        /// Cursor for the next page; absent on the last page.
         #[serde(rename = "nextToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub next_token: ::crucible_client_runtime_rust::__generated::Field<NextToken>,
     }
@@ -17176,7 +17035,7 @@ mod model {
         pub fn builder() -> ListExportsOutputBuilder { ListExportsOutputBuilder::default() }
         /// Exports returned on this page.
         pub fn exports(&self) -> &ExportSummaryList { &self.exports }
-        /// Present when there are more results. Absent on the last page.
+        /// Cursor for the next page; absent on the last page.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn next_token(&self) -> ::std::option::Option<&NextToken> { self.next_token.value() }
     }
@@ -17197,7 +17056,7 @@ mod model {
     impl ListExportsOutputBuilder {
         /// Exports returned on this page.
         pub fn exports(mut self, value: impl ::std::convert::Into<ExportSummaryList>) -> Self { self.exports = Some(value.into()); self }
-        /// Present when there are more results. Absent on the last page.
+        /// Cursor for the next page; absent on the last page.
         pub fn next_token(mut self, value: impl ::std::convert::Into<NextToken>) -> Self { self.next_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<ListExportsOutput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -17230,11 +17089,10 @@ mod model {
         /// `[createdAfter, createdBefore)`.
         #[serde(rename = "createdBefore", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub created_before: ::crucible_client_runtime_rust::__generated::Field<DateTime>,
-        /// The token from the previous response. Keep other filters unchanged.
-        /// Omit it to start from the first page.
+        /// Continuation token from the previous page. See [NextToken](super::NextToken).
         #[serde(rename = "nextToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub next_token: ::crucible_client_runtime_rust::__generated::Field<NextToken>,
-        /// The maximum number of results to return on this page.
+        /// Maximum results per page.
         #[serde(rename = "maxResults", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub max_results: ::crucible_client_runtime_rust::__generated::Field<MaxResults>,
     }
@@ -17271,11 +17129,10 @@ mod model {
         /// `[createdAfter, createdBefore)`.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn created_before(&self) -> ::std::option::Option<&DateTime> { self.created_before.value() }
-        /// The token from the previous response. Keep other filters unchanged.
-        /// Omit it to start from the first page.
+        /// Continuation token from the previous page. See [NextToken](super::NextToken).
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn next_token(&self) -> ::std::option::Option<&NextToken> { self.next_token.value() }
-        /// The maximum number of results to return on this page.
+        /// Maximum results per page.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn max_results(&self) -> ::std::option::Option<&MaxResults> { self.max_results.value() }
     }
@@ -17317,10 +17174,9 @@ mod model {
         /// than `createdAfter`: the two select the half-open range
         /// `[createdAfter, createdBefore)`.
         pub fn created_before(mut self, value: impl ::std::convert::Into<DateTime>) -> Self { self.created_before = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
-        /// The token from the previous response. Keep other filters unchanged.
-        /// Omit it to start from the first page.
+        /// Continuation token from the previous page. See [NextToken](super::NextToken).
         pub fn next_token(mut self, value: impl ::std::convert::Into<NextToken>) -> Self { self.next_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
-        /// The maximum number of results to return on this page.
+        /// Maximum results per page.
         pub fn max_results(mut self, value: impl ::std::convert::Into<MaxResults>) -> Self { self.max_results = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<ListGraphBackupSchedulesInput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -17343,8 +17199,7 @@ mod model {
         /// Backup schedules returned on this page.
         #[serde(rename = "schedules")]
         pub schedules: GraphBackupScheduleSummaryList,
-        /// Present when more results remain. Pass it into the next request;
-        /// absent on the last page.
+        /// Cursor for the next page; absent on the last page.
         #[serde(rename = "nextToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub next_token: ::crucible_client_runtime_rust::__generated::Field<NextToken>,
     }
@@ -17361,8 +17216,7 @@ mod model {
         pub fn builder() -> ListGraphBackupSchedulesOutputBuilder { ListGraphBackupSchedulesOutputBuilder::default() }
         /// Backup schedules returned on this page.
         pub fn schedules(&self) -> &GraphBackupScheduleSummaryList { &self.schedules }
-        /// Present when more results remain. Pass it into the next request;
-        /// absent on the last page.
+        /// Cursor for the next page; absent on the last page.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn next_token(&self) -> ::std::option::Option<&NextToken> { self.next_token.value() }
     }
@@ -17383,8 +17237,7 @@ mod model {
     impl ListGraphBackupSchedulesOutputBuilder {
         /// Backup schedules returned on this page.
         pub fn schedules(mut self, value: impl ::std::convert::Into<GraphBackupScheduleSummaryList>) -> Self { self.schedules = Some(value.into()); self }
-        /// Present when more results remain. Pass it into the next request;
-        /// absent on the last page.
+        /// Cursor for the next page; absent on the last page.
         pub fn next_token(mut self, value: impl ::std::convert::Into<NextToken>) -> Self { self.next_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<ListGraphBackupSchedulesOutput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -17423,11 +17276,10 @@ mod model {
         /// `[createdAfter, createdBefore)`.
         #[serde(rename = "createdBefore", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub created_before: ::crucible_client_runtime_rust::__generated::Field<DateTime>,
-        /// The token from the previous response. Keep other filters unchanged.
-        /// Omit it to start from the first page.
+        /// Continuation token from the previous page. See [NextToken](super::NextToken).
         #[serde(rename = "nextToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub next_token: ::crucible_client_runtime_rust::__generated::Field<NextToken>,
-        /// The maximum number of results to return on this page.
+        /// Maximum results per page.
         #[serde(rename = "maxResults", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub max_results: ::crucible_client_runtime_rust::__generated::Field<MaxResults>,
     }
@@ -17472,11 +17324,10 @@ mod model {
         /// `[createdAfter, createdBefore)`.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn created_before(&self) -> ::std::option::Option<&DateTime> { self.created_before.value() }
-        /// The token from the previous response. Keep other filters unchanged.
-        /// Omit it to start from the first page.
+        /// Continuation token from the previous page. See [NextToken](super::NextToken).
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn next_token(&self) -> ::std::option::Option<&NextToken> { self.next_token.value() }
-        /// The maximum number of results to return on this page.
+        /// Maximum results per page.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn max_results(&self) -> ::std::option::Option<&MaxResults> { self.max_results.value() }
     }
@@ -17526,10 +17377,9 @@ mod model {
         /// than `createdAfter`: the two select the half-open range
         /// `[createdAfter, createdBefore)`.
         pub fn created_before(mut self, value: impl ::std::convert::Into<DateTime>) -> Self { self.created_before = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
-        /// The token from the previous response. Keep other filters unchanged.
-        /// Omit it to start from the first page.
+        /// Continuation token from the previous page. See [NextToken](super::NextToken).
         pub fn next_token(mut self, value: impl ::std::convert::Into<NextToken>) -> Self { self.next_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
-        /// The maximum number of results to return on this page.
+        /// Maximum results per page.
         pub fn max_results(mut self, value: impl ::std::convert::Into<MaxResults>) -> Self { self.max_results = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<ListGraphBackupsInput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -17554,8 +17404,7 @@ mod model {
         /// Backups returned on this page.
         #[serde(rename = "backups")]
         pub backups: GraphBackupSummaryList,
-        /// Present when more results remain. Pass it into the next request;
-        /// absent on the last page.
+        /// Cursor for the next page; absent on the last page.
         #[serde(rename = "nextToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub next_token: ::crucible_client_runtime_rust::__generated::Field<NextToken>,
     }
@@ -17572,8 +17421,7 @@ mod model {
         pub fn builder() -> ListGraphBackupsOutputBuilder { ListGraphBackupsOutputBuilder::default() }
         /// Backups returned on this page.
         pub fn backups(&self) -> &GraphBackupSummaryList { &self.backups }
-        /// Present when more results remain. Pass it into the next request;
-        /// absent on the last page.
+        /// Cursor for the next page; absent on the last page.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn next_token(&self) -> ::std::option::Option<&NextToken> { self.next_token.value() }
     }
@@ -17594,8 +17442,7 @@ mod model {
     impl ListGraphBackupsOutputBuilder {
         /// Backups returned on this page.
         pub fn backups(mut self, value: impl ::std::convert::Into<GraphBackupSummaryList>) -> Self { self.backups = Some(value.into()); self }
-        /// Present when more results remain. Pass it into the next request;
-        /// absent on the last page.
+        /// Cursor for the next page; absent on the last page.
         pub fn next_token(mut self, value: impl ::std::convert::Into<NextToken>) -> Self { self.next_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<ListGraphBackupsOutput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -17613,11 +17460,10 @@ mod model {
         /// The organization that owns the requested resources.
         #[serde(rename = "organizationId")]
         pub organization_id: OrganizationId,
-        /// The token from the previous response. Keep other filters unchanged.
-        /// Omit it to start from the first page.
+        /// Continuation token from the previous page. See [NextToken](super::NextToken).
         #[serde(rename = "nextToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub next_token: ::crucible_client_runtime_rust::__generated::Field<NextToken>,
-        /// The maximum number of results to return on this page.
+        /// Maximum results per page.
         #[serde(rename = "maxResults", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub max_results: ::crucible_client_runtime_rust::__generated::Field<MaxResults>,
     }
@@ -17635,11 +17481,10 @@ mod model {
         pub fn builder() -> ListGraphGroupsInputBuilder { ListGraphGroupsInputBuilder::default() }
         /// The organization that owns the requested resources.
         pub fn organization_id(&self) -> &OrganizationId { &self.organization_id }
-        /// The token from the previous response. Keep other filters unchanged.
-        /// Omit it to start from the first page.
+        /// Continuation token from the previous page. See [NextToken](super::NextToken).
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn next_token(&self) -> ::std::option::Option<&NextToken> { self.next_token.value() }
-        /// The maximum number of results to return on this page.
+        /// Maximum results per page.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn max_results(&self) -> ::std::option::Option<&MaxResults> { self.max_results.value() }
     }
@@ -17662,10 +17507,9 @@ mod model {
     impl ListGraphGroupsInputBuilder {
         /// The organization that owns the requested resources.
         pub fn organization_id(mut self, value: impl ::std::convert::Into<OrganizationId>) -> Self { self.organization_id = Some(value.into()); self }
-        /// The token from the previous response. Keep other filters unchanged.
-        /// Omit it to start from the first page.
+        /// Continuation token from the previous page. See [NextToken](super::NextToken).
         pub fn next_token(mut self, value: impl ::std::convert::Into<NextToken>) -> Self { self.next_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
-        /// The maximum number of results to return on this page.
+        /// Maximum results per page.
         pub fn max_results(mut self, value: impl ::std::convert::Into<MaxResults>) -> Self { self.max_results = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<ListGraphGroupsInput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -17684,8 +17528,7 @@ mod model {
         /// Graph groups returned on this page.
         #[serde(rename = "groups")]
         pub groups: GraphGroupList,
-        /// Present when more results remain. Pass it into the next request;
-        /// absent on the last page.
+        /// Cursor for the next page; absent on the last page.
         #[serde(rename = "nextToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub next_token: ::crucible_client_runtime_rust::__generated::Field<NextToken>,
     }
@@ -17702,8 +17545,7 @@ mod model {
         pub fn builder() -> ListGraphGroupsOutputBuilder { ListGraphGroupsOutputBuilder::default() }
         /// Graph groups returned on this page.
         pub fn groups(&self) -> &GraphGroupList { &self.groups }
-        /// Present when more results remain. Pass it into the next request;
-        /// absent on the last page.
+        /// Cursor for the next page; absent on the last page.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn next_token(&self) -> ::std::option::Option<&NextToken> { self.next_token.value() }
     }
@@ -17724,8 +17566,7 @@ mod model {
     impl ListGraphGroupsOutputBuilder {
         /// Graph groups returned on this page.
         pub fn groups(mut self, value: impl ::std::convert::Into<GraphGroupList>) -> Self { self.groups = Some(value.into()); self }
-        /// Present when more results remain. Pass it into the next request;
-        /// absent on the last page.
+        /// Cursor for the next page; absent on the last page.
         pub fn next_token(mut self, value: impl ::std::convert::Into<NextToken>) -> Self { self.next_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<ListGraphGroupsOutput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -17752,11 +17593,10 @@ mod model {
         /// `expired` to see histories that have not been removed yet.
         #[serde(rename = "status", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub status: ::crucible_client_runtime_rust::__generated::Field<GraphHistoryStatuses>,
-        /// The maximum number of results to return on this page.
+        /// Maximum results per page.
         #[serde(rename = "maxResults", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub max_results: ::crucible_client_runtime_rust::__generated::Field<MaxResults>,
-        /// The token from the previous response. Keep other filters unchanged.
-        /// Omit it to start from the first page.
+        /// Continuation token from the previous page. See [NextToken](super::NextToken).
         #[serde(rename = "nextToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub next_token: ::crucible_client_runtime_rust::__generated::Field<NextToken>,
     }
@@ -17785,11 +17625,10 @@ mod model {
         /// `expired` to see histories that have not been removed yet.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn status(&self) -> ::std::option::Option<&GraphHistoryStatuses> { self.status.value() }
-        /// The maximum number of results to return on this page.
+        /// Maximum results per page.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn max_results(&self) -> ::std::option::Option<&MaxResults> { self.max_results.value() }
-        /// The token from the previous response. Keep other filters unchanged.
-        /// Omit it to start from the first page.
+        /// Continuation token from the previous page. See [NextToken](super::NextToken).
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn next_token(&self) -> ::std::option::Option<&NextToken> { self.next_token.value() }
     }
@@ -17823,10 +17662,9 @@ mod model {
         /// each; omitted, `active` and `retired` histories are listed. Ask for
         /// `expired` to see histories that have not been removed yet.
         pub fn status(mut self, value: impl ::std::convert::Into<GraphHistoryStatuses>) -> Self { self.status = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
-        /// The maximum number of results to return on this page.
+        /// Maximum results per page.
         pub fn max_results(mut self, value: impl ::std::convert::Into<MaxResults>) -> Self { self.max_results = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
-        /// The token from the previous response. Keep other filters unchanged.
-        /// Omit it to start from the first page.
+        /// Continuation token from the previous page. See [NextToken](super::NextToken).
         pub fn next_token(mut self, value: impl ::std::convert::Into<NextToken>) -> Self { self.next_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<ListGraphHistoriesInput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -17847,8 +17685,7 @@ mod model {
         /// Retained histories returned on this page.
         #[serde(rename = "histories")]
         pub histories: GraphHistorySummaryList,
-        /// Present when more results remain. Pass it into the next request;
-        /// absent on the last page.
+        /// Cursor for the next page; absent on the last page.
         #[serde(rename = "nextToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub next_token: ::crucible_client_runtime_rust::__generated::Field<NextToken>,
     }
@@ -17865,8 +17702,7 @@ mod model {
         pub fn builder() -> ListGraphHistoriesOutputBuilder { ListGraphHistoriesOutputBuilder::default() }
         /// Retained histories returned on this page.
         pub fn histories(&self) -> &GraphHistorySummaryList { &self.histories }
-        /// Present when more results remain. Pass it into the next request;
-        /// absent on the last page.
+        /// Cursor for the next page; absent on the last page.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn next_token(&self) -> ::std::option::Option<&NextToken> { self.next_token.value() }
     }
@@ -17887,8 +17723,7 @@ mod model {
     impl ListGraphHistoriesOutputBuilder {
         /// Retained histories returned on this page.
         pub fn histories(mut self, value: impl ::std::convert::Into<GraphHistorySummaryList>) -> Self { self.histories = Some(value.into()); self }
-        /// Present when more results remain. Pass it into the next request;
-        /// absent on the last page.
+        /// Cursor for the next page; absent on the last page.
         pub fn next_token(mut self, value: impl ::std::convert::Into<NextToken>) -> Self { self.next_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<ListGraphHistoriesOutput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -17909,11 +17744,10 @@ mod model {
         /// The service-assigned history identifier.
         #[serde(rename = "historyId")]
         pub history_id: GraphHistoryId,
-        /// The maximum number of results to return on this page.
+        /// Maximum results per page.
         #[serde(rename = "maxResults", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub max_results: ::crucible_client_runtime_rust::__generated::Field<MaxResults>,
-        /// The token from the previous response. Keep other filters unchanged.
-        /// Omit it to start from the first page.
+        /// Continuation token from the previous page. See [NextToken](super::NextToken).
         #[serde(rename = "nextToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub next_token: ::crucible_client_runtime_rust::__generated::Field<NextToken>,
     }
@@ -17934,11 +17768,10 @@ mod model {
         pub fn organization_id(&self) -> &OrganizationId { &self.organization_id }
         /// The service-assigned history identifier.
         pub fn history_id(&self) -> &GraphHistoryId { &self.history_id }
-        /// The maximum number of results to return on this page.
+        /// Maximum results per page.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn max_results(&self) -> ::std::option::Option<&MaxResults> { self.max_results.value() }
-        /// The token from the previous response. Keep other filters unchanged.
-        /// Omit it to start from the first page.
+        /// Continuation token from the previous page. See [NextToken](super::NextToken).
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn next_token(&self) -> ::std::option::Option<&NextToken> { self.next_token.value() }
     }
@@ -17965,10 +17798,9 @@ mod model {
         pub fn organization_id(mut self, value: impl ::std::convert::Into<OrganizationId>) -> Self { self.organization_id = Some(value.into()); self }
         /// The service-assigned history identifier.
         pub fn history_id(mut self, value: impl ::std::convert::Into<GraphHistoryId>) -> Self { self.history_id = Some(value.into()); self }
-        /// The maximum number of results to return on this page.
+        /// Maximum results per page.
         pub fn max_results(mut self, value: impl ::std::convert::Into<MaxResults>) -> Self { self.max_results = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
-        /// The token from the previous response. Keep other filters unchanged.
-        /// Omit it to start from the first page.
+        /// Continuation token from the previous page. See [NextToken](super::NextToken).
         pub fn next_token(mut self, value: impl ::std::convert::Into<NextToken>) -> Self { self.next_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<ListGraphHistoryIntervalsInput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -17988,8 +17820,7 @@ mod model {
         /// Readable capture intervals returned on this page.
         #[serde(rename = "intervals")]
         pub intervals: HistoryIntervalList,
-        /// Present when more results remain. Pass it into the next request;
-        /// absent on the last page.
+        /// Cursor for the next page; absent on the last page.
         #[serde(rename = "nextToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub next_token: ::crucible_client_runtime_rust::__generated::Field<NextToken>,
     }
@@ -18006,8 +17837,7 @@ mod model {
         pub fn builder() -> ListGraphHistoryIntervalsOutputBuilder { ListGraphHistoryIntervalsOutputBuilder::default() }
         /// Readable capture intervals returned on this page.
         pub fn intervals(&self) -> &HistoryIntervalList { &self.intervals }
-        /// Present when more results remain. Pass it into the next request;
-        /// absent on the last page.
+        /// Cursor for the next page; absent on the last page.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn next_token(&self) -> ::std::option::Option<&NextToken> { self.next_token.value() }
     }
@@ -18028,8 +17858,7 @@ mod model {
     impl ListGraphHistoryIntervalsOutputBuilder {
         /// Readable capture intervals returned on this page.
         pub fn intervals(mut self, value: impl ::std::convert::Into<HistoryIntervalList>) -> Self { self.intervals = Some(value.into()); self }
-        /// Present when more results remain. Pass it into the next request;
-        /// absent on the last page.
+        /// Cursor for the next page; absent on the last page.
         pub fn next_token(mut self, value: impl ::std::convert::Into<NextToken>) -> Self { self.next_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<ListGraphHistoryIntervalsOutput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -18067,11 +17896,10 @@ mod model {
         /// `[createdAfter, createdBefore)`.
         #[serde(rename = "createdBefore", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub created_before: ::crucible_client_runtime_rust::__generated::Field<DateTime>,
-        /// The token from the previous response. Keep other filters unchanged.
-        /// Omit it to start from the first page.
+        /// Continuation token from the previous page. See [NextToken](super::NextToken).
         #[serde(rename = "nextToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub next_token: ::crucible_client_runtime_rust::__generated::Field<NextToken>,
-        /// The maximum number of results to return on this page.
+        /// Maximum results per page.
         #[serde(rename = "maxResults", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub max_results: ::crucible_client_runtime_rust::__generated::Field<MaxResults>,
     }
@@ -18115,11 +17943,10 @@ mod model {
         /// `[createdAfter, createdBefore)`.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn created_before(&self) -> ::std::option::Option<&DateTime> { self.created_before.value() }
-        /// The token from the previous response. Keep other filters unchanged.
-        /// Omit it to start from the first page.
+        /// Continuation token from the previous page. See [NextToken](super::NextToken).
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn next_token(&self) -> ::std::option::Option<&NextToken> { self.next_token.value() }
-        /// The maximum number of results to return on this page.
+        /// Maximum results per page.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn max_results(&self) -> ::std::option::Option<&MaxResults> { self.max_results.value() }
     }
@@ -18168,10 +17995,9 @@ mod model {
         /// than `createdAfter`: the two select the half-open range
         /// `[createdAfter, createdBefore)`.
         pub fn created_before(mut self, value: impl ::std::convert::Into<DateTime>) -> Self { self.created_before = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
-        /// The token from the previous response. Keep other filters unchanged.
-        /// Omit it to start from the first page.
+        /// Continuation token from the previous page. See [NextToken](super::NextToken).
         pub fn next_token(mut self, value: impl ::std::convert::Into<NextToken>) -> Self { self.next_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
-        /// The maximum number of results to return on this page.
+        /// Maximum results per page.
         pub fn max_results(mut self, value: impl ::std::convert::Into<MaxResults>) -> Self { self.max_results = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<ListGraphRestoreJobsInput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -18196,8 +18022,7 @@ mod model {
         /// Jobs returned on this page.
         #[serde(rename = "jobs")]
         pub jobs: GraphRestoreJobSummaryList,
-        /// Present when more results remain. Pass it into the next request;
-        /// absent on the last page.
+        /// Cursor for the next page; absent on the last page.
         #[serde(rename = "nextToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub next_token: ::crucible_client_runtime_rust::__generated::Field<NextToken>,
     }
@@ -18214,8 +18039,7 @@ mod model {
         pub fn builder() -> ListGraphRestoreJobsOutputBuilder { ListGraphRestoreJobsOutputBuilder::default() }
         /// Jobs returned on this page.
         pub fn jobs(&self) -> &GraphRestoreJobSummaryList { &self.jobs }
-        /// Present when more results remain. Pass it into the next request;
-        /// absent on the last page.
+        /// Cursor for the next page; absent on the last page.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn next_token(&self) -> ::std::option::Option<&NextToken> { self.next_token.value() }
     }
@@ -18236,8 +18060,7 @@ mod model {
     impl ListGraphRestoreJobsOutputBuilder {
         /// Jobs returned on this page.
         pub fn jobs(mut self, value: impl ::std::convert::Into<GraphRestoreJobSummaryList>) -> Self { self.jobs = Some(value.into()); self }
-        /// Present when more results remain. Pass it into the next request;
-        /// absent on the last page.
+        /// Cursor for the next page; absent on the last page.
         pub fn next_token(mut self, value: impl ::std::convert::Into<NextToken>) -> Self { self.next_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<ListGraphRestoreJobsOutput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -18273,8 +18096,7 @@ mod model {
         /// A pin revision change invalidates continuation; pin-read failures never mean empty pins.
         #[serde(rename = "pinnedOnly", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub pinned_only: ::crucible_client_runtime_rust::__generated::Field<FilterFlag>,
-        /// The token from the previous response. Keep other filters unchanged.
-        /// Omit it to start from the first page.
+        /// Continuation token from the previous page. See [NextToken](super::NextToken).
         #[serde(rename = "nextToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub next_token: ::crucible_client_runtime_rust::__generated::Field<NextToken>,
         /// Number of eligible graphs to return, unless fewer remain. Up to 100. Defaults to 100.
@@ -18317,8 +18139,7 @@ mod model {
         /// A pin revision change invalidates continuation; pin-read failures never mean empty pins.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn pinned_only(&self) -> ::std::option::Option<&FilterFlag> { self.pinned_only.value() }
-        /// The token from the previous response. Keep other filters unchanged.
-        /// Omit it to start from the first page.
+        /// Continuation token from the previous page. See [NextToken](super::NextToken).
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn next_token(&self) -> ::std::option::Option<&NextToken> { self.next_token.value() }
         /// Number of eligible graphs to return, unless fewer remain. Up to 100. Defaults to 100.
@@ -18366,8 +18187,7 @@ mod model {
         /// Search only the signed-in user's saved organization pins. API keys cannot enable this.
         /// A pin revision change invalidates continuation; pin-read failures never mean empty pins.
         pub fn pinned_only(mut self, value: impl ::std::convert::Into<FilterFlag>) -> Self { self.pinned_only = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
-        /// The token from the previous response. Keep other filters unchanged.
-        /// Omit it to start from the first page.
+        /// Continuation token from the previous page. See [NextToken](super::NextToken).
         pub fn next_token(mut self, value: impl ::std::convert::Into<NextToken>) -> Self { self.next_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Number of eligible graphs to return, unless fewer remain. Up to 100. Defaults to 100.
         pub fn max_results(mut self, value: impl ::std::convert::Into<MaxResults>) -> Self { self.max_results = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
@@ -18389,10 +18209,10 @@ mod model {
     #[serde(crate = "::crucible_client_runtime_rust::__generated::serde")]
     #[non_exhaustive]
     pub struct ListGraphsOutput {
-        /// Graphs returned on this page or by this batch.
+        /// Graphs returned on this page.
         #[serde(rename = "graphs")]
         pub graphs: GraphList,
-        /// Present when there are more results. Absent on the last page.
+        /// Cursor for the next page; absent on the last page.
         #[serde(rename = "nextToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub next_token: ::crucible_client_runtime_rust::__generated::Field<NextToken>,
     }
@@ -18407,9 +18227,9 @@ mod model {
     impl ListGraphsOutput {
         /// Starts a builder with all optional members absent.
         pub fn builder() -> ListGraphsOutputBuilder { ListGraphsOutputBuilder::default() }
-        /// Graphs returned on this page or by this batch.
+        /// Graphs returned on this page.
         pub fn graphs(&self) -> &GraphList { &self.graphs }
-        /// Present when there are more results. Absent on the last page.
+        /// Cursor for the next page; absent on the last page.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn next_token(&self) -> ::std::option::Option<&NextToken> { self.next_token.value() }
     }
@@ -18428,9 +18248,9 @@ mod model {
         }
     }
     impl ListGraphsOutputBuilder {
-        /// Graphs returned on this page or by this batch.
+        /// Graphs returned on this page.
         pub fn graphs(mut self, value: impl ::std::convert::Into<GraphList>) -> Self { self.graphs = Some(value.into()); self }
-        /// Present when there are more results. Absent on the last page.
+        /// Cursor for the next page; absent on the last page.
         pub fn next_token(mut self, value: impl ::std::convert::Into<NextToken>) -> Self { self.next_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<ListGraphsOutput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -18451,11 +18271,10 @@ mod model {
         /// The service-assigned graph identifier.
         #[serde(rename = "graphId")]
         pub graph_id: GraphId,
-        /// The token from the previous response. Keep other filters unchanged.
-        /// Omit it to start from the first page.
+        /// Continuation token from the previous page. See [NextToken](super::NextToken).
         #[serde(rename = "nextToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub next_token: ::crucible_client_runtime_rust::__generated::Field<NextToken>,
-        /// Up to 100. Defaults to 100.
+        /// Maximum results per page.
         #[serde(rename = "maxResults", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub max_results: ::crucible_client_runtime_rust::__generated::Field<MaxResults>,
     }
@@ -18476,11 +18295,10 @@ mod model {
         pub fn organization_id(&self) -> &OrganizationId { &self.organization_id }
         /// The service-assigned graph identifier.
         pub fn graph_id(&self) -> &GraphId { &self.graph_id }
-        /// The token from the previous response. Keep other filters unchanged.
-        /// Omit it to start from the first page.
+        /// Continuation token from the previous page. See [NextToken](super::NextToken).
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn next_token(&self) -> ::std::option::Option<&NextToken> { self.next_token.value() }
-        /// Up to 100. Defaults to 100.
+        /// Maximum results per page.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn max_results(&self) -> ::std::option::Option<&MaxResults> { self.max_results.value() }
     }
@@ -18507,10 +18325,9 @@ mod model {
         pub fn organization_id(mut self, value: impl ::std::convert::Into<OrganizationId>) -> Self { self.organization_id = Some(value.into()); self }
         /// The service-assigned graph identifier.
         pub fn graph_id(mut self, value: impl ::std::convert::Into<GraphId>) -> Self { self.graph_id = Some(value.into()); self }
-        /// The token from the previous response. Keep other filters unchanged.
-        /// Omit it to start from the first page.
+        /// Continuation token from the previous page. See [NextToken](super::NextToken).
         pub fn next_token(mut self, value: impl ::std::convert::Into<NextToken>) -> Self { self.next_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
-        /// Up to 100. Defaults to 100.
+        /// Maximum results per page.
         pub fn max_results(mut self, value: impl ::std::convert::Into<MaxResults>) -> Self { self.max_results = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<ListIndexesInput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -18530,7 +18347,7 @@ mod model {
         /// Indexes returned on this page.
         #[serde(rename = "indexes")]
         pub indexes: IndexList,
-        /// Present when there are more results. Absent on the last page.
+        /// Cursor for the next page; absent on the last page.
         #[serde(rename = "nextToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub next_token: ::crucible_client_runtime_rust::__generated::Field<NextToken>,
     }
@@ -18547,7 +18364,7 @@ mod model {
         pub fn builder() -> ListIndexesOutputBuilder { ListIndexesOutputBuilder::default() }
         /// Indexes returned on this page.
         pub fn indexes(&self) -> &IndexList { &self.indexes }
-        /// Present when there are more results. Absent on the last page.
+        /// Cursor for the next page; absent on the last page.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn next_token(&self) -> ::std::option::Option<&NextToken> { self.next_token.value() }
     }
@@ -18568,7 +18385,7 @@ mod model {
     impl ListIndexesOutputBuilder {
         /// Indexes returned on this page.
         pub fn indexes(mut self, value: impl ::std::convert::Into<IndexList>) -> Self { self.indexes = Some(value.into()); self }
-        /// Present when there are more results. Absent on the last page.
+        /// Cursor for the next page; absent on the last page.
         pub fn next_token(mut self, value: impl ::std::convert::Into<NextToken>) -> Self { self.next_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<ListIndexesOutput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -18592,11 +18409,10 @@ mod model {
         /// The service-assigned query job identifier.
         #[serde(rename = "jobId")]
         pub job_id: QueryJobId,
-        /// The maximum number of results to return on this page.
+        /// Maximum results per page.
         #[serde(rename = "maxResults", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub max_results: ::crucible_client_runtime_rust::__generated::Field<MaxResults>,
-        /// The token from the previous response. Keep other filters unchanged.
-        /// Omit it to start from the first page.
+        /// Continuation token from the previous page. See [NextToken](super::NextToken).
         #[serde(rename = "nextToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub next_token: ::crucible_client_runtime_rust::__generated::Field<NextToken>,
     }
@@ -18620,11 +18436,10 @@ mod model {
         pub fn graph_id(&self) -> &GraphId { &self.graph_id }
         /// The service-assigned query job identifier.
         pub fn job_id(&self) -> &QueryJobId { &self.job_id }
-        /// The maximum number of results to return on this page.
+        /// Maximum results per page.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn max_results(&self) -> ::std::option::Option<&MaxResults> { self.max_results.value() }
-        /// The token from the previous response. Keep other filters unchanged.
-        /// Omit it to start from the first page.
+        /// Continuation token from the previous page. See [NextToken](super::NextToken).
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn next_token(&self) -> ::std::option::Option<&NextToken> { self.next_token.value() }
     }
@@ -18655,10 +18470,9 @@ mod model {
         pub fn graph_id(mut self, value: impl ::std::convert::Into<GraphId>) -> Self { self.graph_id = Some(value.into()); self }
         /// The service-assigned query job identifier.
         pub fn job_id(mut self, value: impl ::std::convert::Into<QueryJobId>) -> Self { self.job_id = Some(value.into()); self }
-        /// The maximum number of results to return on this page.
+        /// Maximum results per page.
         pub fn max_results(mut self, value: impl ::std::convert::Into<MaxResults>) -> Self { self.max_results = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
-        /// The token from the previous response. Keep other filters unchanged.
-        /// Omit it to start from the first page.
+        /// Continuation token from the previous page. See [NextToken](super::NextToken).
         pub fn next_token(mut self, value: impl ::std::convert::Into<NextToken>) -> Self { self.next_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<ListQueryJobResultsInput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -18689,8 +18503,7 @@ mod model {
         /// The committed graph state selected for this query.
         #[serde(rename = "readView")]
         pub read_view: ResolvedGraphReadView,
-        /// Present when more results remain. Pass it into the next request;
-        /// absent on the last page.
+        /// Cursor for the next page; absent on the last page.
         #[serde(rename = "nextToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub next_token: ::crucible_client_runtime_rust::__generated::Field<NextToken>,
     }
@@ -18717,8 +18530,7 @@ mod model {
         pub fn rows(&self) -> &RowList { &self.rows }
         /// The committed graph state selected for this query.
         pub fn read_view(&self) -> &ResolvedGraphReadView { &self.read_view }
-        /// Present when more results remain. Pass it into the next request;
-        /// absent on the last page.
+        /// Cursor for the next page; absent on the last page.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn next_token(&self) -> ::std::option::Option<&NextToken> { self.next_token.value() }
     }
@@ -18751,8 +18563,7 @@ mod model {
         pub fn rows(mut self, value: impl ::std::convert::Into<RowList>) -> Self { self.rows = Some(value.into()); self }
         /// The committed graph state selected for this query.
         pub fn read_view(mut self, value: impl ::std::convert::Into<ResolvedGraphReadView>) -> Self { self.read_view = Some(value.into()); self }
-        /// Present when more results remain. Pass it into the next request;
-        /// absent on the last page.
+        /// Cursor for the next page; absent on the last page.
         pub fn next_token(mut self, value: impl ::std::convert::Into<NextToken>) -> Self { self.next_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<ListQueryJobResultsOutput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -18779,11 +18590,10 @@ mod model {
         /// select the jobs still in flight.
         #[serde(rename = "status", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub status: ::crucible_client_runtime_rust::__generated::Field<QueryJobStatuses>,
-        /// The token from the previous response. Keep other filters unchanged.
-        /// Omit it to start from the first page.
+        /// Continuation token from the previous page. See [NextToken](super::NextToken).
         #[serde(rename = "nextToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub next_token: ::crucible_client_runtime_rust::__generated::Field<NextToken>,
-        /// Up to 100. Defaults to 100.
+        /// Maximum results per page.
         #[serde(rename = "maxResults", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub max_results: ::crucible_client_runtime_rust::__generated::Field<MaxResults>,
     }
@@ -18809,11 +18619,10 @@ mod model {
         /// select the jobs still in flight.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn status(&self) -> ::std::option::Option<&QueryJobStatuses> { self.status.value() }
-        /// The token from the previous response. Keep other filters unchanged.
-        /// Omit it to start from the first page.
+        /// Continuation token from the previous page. See [NextToken](super::NextToken).
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn next_token(&self) -> ::std::option::Option<&NextToken> { self.next_token.value() }
-        /// Up to 100. Defaults to 100.
+        /// Maximum results per page.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn max_results(&self) -> ::std::option::Option<&MaxResults> { self.max_results.value() }
     }
@@ -18845,10 +18654,9 @@ mod model {
         /// Only jobs in one of these statuses. `queued` and `running` together
         /// select the jobs still in flight.
         pub fn status(mut self, value: impl ::std::convert::Into<QueryJobStatuses>) -> Self { self.status = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
-        /// The token from the previous response. Keep other filters unchanged.
-        /// Omit it to start from the first page.
+        /// Continuation token from the previous page. See [NextToken](super::NextToken).
         pub fn next_token(mut self, value: impl ::std::convert::Into<NextToken>) -> Self { self.next_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
-        /// Up to 100. Defaults to 100.
+        /// Maximum results per page.
         pub fn max_results(mut self, value: impl ::std::convert::Into<MaxResults>) -> Self { self.max_results = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<ListQueryJobsInput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -18869,7 +18677,7 @@ mod model {
         /// Jobs returned on this page.
         #[serde(rename = "jobs")]
         pub jobs: QueryJobList,
-        /// Present when there are more results. Absent on the last page.
+        /// Cursor for the next page; absent on the last page.
         #[serde(rename = "nextToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub next_token: ::crucible_client_runtime_rust::__generated::Field<NextToken>,
     }
@@ -18886,7 +18694,7 @@ mod model {
         pub fn builder() -> ListQueryJobsOutputBuilder { ListQueryJobsOutputBuilder::default() }
         /// Jobs returned on this page.
         pub fn jobs(&self) -> &QueryJobList { &self.jobs }
-        /// Present when there are more results. Absent on the last page.
+        /// Cursor for the next page; absent on the last page.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn next_token(&self) -> ::std::option::Option<&NextToken> { self.next_token.value() }
     }
@@ -18907,7 +18715,7 @@ mod model {
     impl ListQueryJobsOutputBuilder {
         /// Jobs returned on this page.
         pub fn jobs(mut self, value: impl ::std::convert::Into<QueryJobList>) -> Self { self.jobs = Some(value.into()); self }
-        /// Present when there are more results. Absent on the last page.
+        /// Cursor for the next page; absent on the last page.
         pub fn next_token(mut self, value: impl ::std::convert::Into<NextToken>) -> Self { self.next_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<ListQueryJobsOutput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -18922,14 +18730,13 @@ mod model {
     #[serde(crate = "::crucible_client_runtime_rust::__generated::serde")]
     #[non_exhaustive]
     pub struct ListRatesInput {
-        /// The organization whose resources this request addresses.
+        /// The organization that owns the requested resources.
         #[serde(rename = "organizationId")]
         pub organization_id: OrganizationId,
-        /// The token from the previous response. Keep other filters unchanged.
-        /// Omit it to start from the first page.
+        /// Continuation token from the previous page. See [NextToken](super::NextToken).
         #[serde(rename = "nextToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub next_token: ::crucible_client_runtime_rust::__generated::Field<NextToken>,
-        /// Up to 100. Defaults to 100.
+        /// Maximum results per page.
         #[serde(rename = "maxResults", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub max_results: ::crucible_client_runtime_rust::__generated::Field<MaxResults>,
     }
@@ -18945,13 +18752,12 @@ mod model {
     impl ListRatesInput {
         /// Starts a builder with all optional members absent.
         pub fn builder() -> ListRatesInputBuilder { ListRatesInputBuilder::default() }
-        /// The organization whose resources this request addresses.
+        /// The organization that owns the requested resources.
         pub fn organization_id(&self) -> &OrganizationId { &self.organization_id }
-        /// The token from the previous response. Keep other filters unchanged.
-        /// Omit it to start from the first page.
+        /// Continuation token from the previous page. See [NextToken](super::NextToken).
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn next_token(&self) -> ::std::option::Option<&NextToken> { self.next_token.value() }
-        /// Up to 100. Defaults to 100.
+        /// Maximum results per page.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn max_results(&self) -> ::std::option::Option<&MaxResults> { self.max_results.value() }
     }
@@ -18972,12 +18778,11 @@ mod model {
         }
     }
     impl ListRatesInputBuilder {
-        /// The organization whose resources this request addresses.
+        /// The organization that owns the requested resources.
         pub fn organization_id(mut self, value: impl ::std::convert::Into<OrganizationId>) -> Self { self.organization_id = Some(value.into()); self }
-        /// The token from the previous response. Keep other filters unchanged.
-        /// Omit it to start from the first page.
+        /// Continuation token from the previous page. See [NextToken](super::NextToken).
         pub fn next_token(mut self, value: impl ::std::convert::Into<NextToken>) -> Self { self.next_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
-        /// Up to 100. Defaults to 100.
+        /// Maximum results per page.
         pub fn max_results(mut self, value: impl ::std::convert::Into<MaxResults>) -> Self { self.max_results = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<ListRatesInput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -18996,7 +18801,7 @@ mod model {
         /// Billing rates returned on this page.
         #[serde(rename = "rates")]
         pub rates: RateList,
-        /// Present when there are more results. Absent on the last page.
+        /// Cursor for the next page; absent on the last page.
         #[serde(rename = "nextToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub next_token: ::crucible_client_runtime_rust::__generated::Field<NextToken>,
     }
@@ -19013,7 +18818,7 @@ mod model {
         pub fn builder() -> ListRatesOutputBuilder { ListRatesOutputBuilder::default() }
         /// Billing rates returned on this page.
         pub fn rates(&self) -> &RateList { &self.rates }
-        /// Present when there are more results. Absent on the last page.
+        /// Cursor for the next page; absent on the last page.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn next_token(&self) -> ::std::option::Option<&NextToken> { self.next_token.value() }
     }
@@ -19034,7 +18839,7 @@ mod model {
     impl ListRatesOutputBuilder {
         /// Billing rates returned on this page.
         pub fn rates(mut self, value: impl ::std::convert::Into<RateList>) -> Self { self.rates = Some(value.into()); self }
-        /// Present when there are more results. Absent on the last page.
+        /// Cursor for the next page; absent on the last page.
         pub fn next_token(mut self, value: impl ::std::convert::Into<NextToken>) -> Self { self.next_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<ListRatesOutput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -19049,11 +18854,10 @@ mod model {
     #[serde(crate = "::crucible_client_runtime_rust::__generated::serde")]
     #[non_exhaustive]
     pub struct ListRegionsInput {
-        /// The token from the previous response. Keep other filters unchanged.
-        /// Omit it to start from the first page.
+        /// Continuation token from the previous page. See [NextToken](super::NextToken).
         #[serde(rename = "nextToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub next_token: ::crucible_client_runtime_rust::__generated::Field<NextToken>,
-        /// Maximum results per page. Defaults to 100.
+        /// Maximum results per page.
         #[serde(rename = "maxResults", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub max_results: ::crucible_client_runtime_rust::__generated::Field<MaxResults>,
     }
@@ -19068,11 +18872,10 @@ mod model {
     impl ListRegionsInput {
         /// Starts a builder with all optional members absent.
         pub fn builder() -> ListRegionsInputBuilder { ListRegionsInputBuilder::default() }
-        /// The token from the previous response. Keep other filters unchanged.
-        /// Omit it to start from the first page.
+        /// Continuation token from the previous page. See [NextToken](super::NextToken).
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn next_token(&self) -> ::std::option::Option<&NextToken> { self.next_token.value() }
-        /// Maximum results per page. Defaults to 100.
+        /// Maximum results per page.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn max_results(&self) -> ::std::option::Option<&MaxResults> { self.max_results.value() }
     }
@@ -19091,10 +18894,9 @@ mod model {
         }
     }
     impl ListRegionsInputBuilder {
-        /// The token from the previous response. Keep other filters unchanged.
-        /// Omit it to start from the first page.
+        /// Continuation token from the previous page. See [NextToken](super::NextToken).
         pub fn next_token(mut self, value: impl ::std::convert::Into<NextToken>) -> Self { self.next_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
-        /// Maximum results per page. Defaults to 100.
+        /// Maximum results per page.
         pub fn max_results(mut self, value: impl ::std::convert::Into<MaxResults>) -> Self { self.max_results = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model and applies modeled defaults.
         pub fn build(self) -> ListRegionsInput {
@@ -19112,7 +18914,7 @@ mod model {
         /// Available regions returned on this page.
         #[serde(rename = "regions")]
         pub regions: RegionSummaryList,
-        /// Present when there are more results. Absent on the last page.
+        /// Cursor for the next page; absent on the last page.
         #[serde(rename = "nextToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub next_token: ::crucible_client_runtime_rust::__generated::Field<NextToken>,
     }
@@ -19129,7 +18931,7 @@ mod model {
         pub fn builder() -> ListRegionsOutputBuilder { ListRegionsOutputBuilder::default() }
         /// Available regions returned on this page.
         pub fn regions(&self) -> &RegionSummaryList { &self.regions }
-        /// Present when there are more results. Absent on the last page.
+        /// Cursor for the next page; absent on the last page.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn next_token(&self) -> ::std::option::Option<&NextToken> { self.next_token.value() }
     }
@@ -19150,7 +18952,7 @@ mod model {
     impl ListRegionsOutputBuilder {
         /// Available regions returned on this page.
         pub fn regions(mut self, value: impl ::std::convert::Into<RegionSummaryList>) -> Self { self.regions = Some(value.into()); self }
-        /// Present when there are more results. Absent on the last page.
+        /// Cursor for the next page; absent on the last page.
         pub fn next_token(mut self, value: impl ::std::convert::Into<NextToken>) -> Self { self.next_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<ListRegionsOutput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -19165,14 +18967,13 @@ mod model {
     #[serde(crate = "::crucible_client_runtime_rust::__generated::serde")]
     #[non_exhaustive]
     pub struct ListUsageDaysInput {
-        /// The organization whose resources this request addresses.
+        /// The organization that owns the requested resources.
         #[serde(rename = "organizationId")]
         pub organization_id: OrganizationId,
         /// Which month to report. Defaults to the current one.
         #[serde(rename = "month", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub month: ::crucible_client_runtime_rust::__generated::Field<Month>,
-        /// The token from the previous response. Keep other filters unchanged.
-        /// Omit it to start from the first page.
+        /// Continuation token from the previous page. See [NextToken](super::NextToken).
         #[serde(rename = "nextToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub next_token: ::crucible_client_runtime_rust::__generated::Field<NextToken>,
         /// Up to 100 days. Defaults to 100, so one page holds a whole month.
@@ -19192,13 +18993,12 @@ mod model {
     impl ListUsageDaysInput {
         /// Starts a builder with all optional members absent.
         pub fn builder() -> ListUsageDaysInputBuilder { ListUsageDaysInputBuilder::default() }
-        /// The organization whose resources this request addresses.
+        /// The organization that owns the requested resources.
         pub fn organization_id(&self) -> &OrganizationId { &self.organization_id }
         /// Which month to report. Defaults to the current one.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn month(&self) -> ::std::option::Option<&Month> { self.month.value() }
-        /// The token from the previous response. Keep other filters unchanged.
-        /// Omit it to start from the first page.
+        /// Continuation token from the previous page. See [NextToken](super::NextToken).
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn next_token(&self) -> ::std::option::Option<&NextToken> { self.next_token.value() }
         /// Up to 100 days. Defaults to 100, so one page holds a whole month.
@@ -19224,12 +19024,11 @@ mod model {
         }
     }
     impl ListUsageDaysInputBuilder {
-        /// The organization whose resources this request addresses.
+        /// The organization that owns the requested resources.
         pub fn organization_id(mut self, value: impl ::std::convert::Into<OrganizationId>) -> Self { self.organization_id = Some(value.into()); self }
         /// Which month to report. Defaults to the current one.
         pub fn month(mut self, value: impl ::std::convert::Into<Month>) -> Self { self.month = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
-        /// The token from the previous response. Keep other filters unchanged.
-        /// Omit it to start from the first page.
+        /// Continuation token from the previous page. See [NextToken](super::NextToken).
         pub fn next_token(mut self, value: impl ::std::convert::Into<NextToken>) -> Self { self.next_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Up to 100 days. Defaults to 100, so one page holds a whole month.
         pub fn max_results(mut self, value: impl ::std::convert::Into<MaxResults>) -> Self { self.max_results = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
@@ -19248,14 +19047,13 @@ mod model {
     #[serde(crate = "::crucible_client_runtime_rust::__generated::serde")]
     #[non_exhaustive]
     pub struct ListUsageDaysOutput {
-        /// The month reported, echoed so that a defaulted request says what it
-        /// defaulted to.
+        /// The month reported.
         #[serde(rename = "month")]
         pub month: Month,
         /// Oldest first.
         #[serde(rename = "days")]
         pub days: UsageDayList,
-        /// Present when there are more results. Absent on the last page.
+        /// Cursor for the next page; absent on the last page.
         #[serde(rename = "nextToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub next_token: ::crucible_client_runtime_rust::__generated::Field<NextToken>,
     }
@@ -19271,12 +19069,11 @@ mod model {
     impl ListUsageDaysOutput {
         /// Starts a builder with all optional members absent.
         pub fn builder() -> ListUsageDaysOutputBuilder { ListUsageDaysOutputBuilder::default() }
-        /// The month reported, echoed so that a defaulted request says what it
-        /// defaulted to.
+        /// The month reported.
         pub fn month(&self) -> &Month { &self.month }
         /// Oldest first.
         pub fn days(&self) -> &UsageDayList { &self.days }
-        /// Present when there are more results. Absent on the last page.
+        /// Cursor for the next page; absent on the last page.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn next_token(&self) -> ::std::option::Option<&NextToken> { self.next_token.value() }
     }
@@ -19297,12 +19094,11 @@ mod model {
         }
     }
     impl ListUsageDaysOutputBuilder {
-        /// The month reported, echoed so that a defaulted request says what it
-        /// defaulted to.
+        /// The month reported.
         pub fn month(mut self, value: impl ::std::convert::Into<Month>) -> Self { self.month = Some(value.into()); self }
         /// Oldest first.
         pub fn days(mut self, value: impl ::std::convert::Into<UsageDayList>) -> Self { self.days = Some(value.into()); self }
-        /// Present when there are more results. Absent on the last page.
+        /// Cursor for the next page; absent on the last page.
         pub fn next_token(mut self, value: impl ::std::convert::Into<NextToken>) -> Self { self.next_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<ListUsageDaysOutput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -19318,7 +19114,7 @@ mod model {
     #[serde(crate = "::crucible_client_runtime_rust::__generated::serde")]
     #[non_exhaustive]
     pub struct ListUsageLineItemsInput {
-        /// The organization whose resources this request addresses.
+        /// The organization that owns the requested resources.
         #[serde(rename = "organizationId")]
         pub organization_id: OrganizationId,
         /// Which month to report. Defaults to the current one.
@@ -19327,11 +19123,10 @@ mod model {
         /// Only lines for this graph. Omit for every graph.
         #[serde(rename = "graphId", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub graph_id: ::crucible_client_runtime_rust::__generated::Field<GraphId>,
-        /// The token from the previous response. Keep other filters unchanged.
-        /// Omit it to start from the first page.
+        /// Continuation token from the previous page. See [NextToken](super::NextToken).
         #[serde(rename = "nextToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub next_token: ::crucible_client_runtime_rust::__generated::Field<NextToken>,
-        /// Up to 100. Defaults to 100.
+        /// Maximum results per page.
         #[serde(rename = "maxResults", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub max_results: ::crucible_client_runtime_rust::__generated::Field<MaxResults>,
     }
@@ -19349,7 +19144,7 @@ mod model {
     impl ListUsageLineItemsInput {
         /// Starts a builder with all optional members absent.
         pub fn builder() -> ListUsageLineItemsInputBuilder { ListUsageLineItemsInputBuilder::default() }
-        /// The organization whose resources this request addresses.
+        /// The organization that owns the requested resources.
         pub fn organization_id(&self) -> &OrganizationId { &self.organization_id }
         /// Which month to report. Defaults to the current one.
         /// The value when present; inspect the public field to distinguish absent and null.
@@ -19357,11 +19152,10 @@ mod model {
         /// Only lines for this graph. Omit for every graph.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn graph_id(&self) -> ::std::option::Option<&GraphId> { self.graph_id.value() }
-        /// The token from the previous response. Keep other filters unchanged.
-        /// Omit it to start from the first page.
+        /// Continuation token from the previous page. See [NextToken](super::NextToken).
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn next_token(&self) -> ::std::option::Option<&NextToken> { self.next_token.value() }
-        /// Up to 100. Defaults to 100.
+        /// Maximum results per page.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn max_results(&self) -> ::std::option::Option<&MaxResults> { self.max_results.value() }
     }
@@ -19386,16 +19180,15 @@ mod model {
         }
     }
     impl ListUsageLineItemsInputBuilder {
-        /// The organization whose resources this request addresses.
+        /// The organization that owns the requested resources.
         pub fn organization_id(mut self, value: impl ::std::convert::Into<OrganizationId>) -> Self { self.organization_id = Some(value.into()); self }
         /// Which month to report. Defaults to the current one.
         pub fn month(mut self, value: impl ::std::convert::Into<Month>) -> Self { self.month = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Only lines for this graph. Omit for every graph.
         pub fn graph_id(mut self, value: impl ::std::convert::Into<GraphId>) -> Self { self.graph_id = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
-        /// The token from the previous response. Keep other filters unchanged.
-        /// Omit it to start from the first page.
+        /// Continuation token from the previous page. See [NextToken](super::NextToken).
         pub fn next_token(mut self, value: impl ::std::convert::Into<NextToken>) -> Self { self.next_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
-        /// Up to 100. Defaults to 100.
+        /// Maximum results per page.
         pub fn max_results(mut self, value: impl ::std::convert::Into<MaxResults>) -> Self { self.max_results = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<ListUsageLineItemsInput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -19413,14 +19206,13 @@ mod model {
     #[serde(crate = "::crucible_client_runtime_rust::__generated::serde")]
     #[non_exhaustive]
     pub struct ListUsageLineItemsOutput {
-        /// The month reported, echoed so that a defaulted request says what it
-        /// defaulted to.
+        /// The month reported.
         #[serde(rename = "month")]
         pub month: Month,
         /// One entry per graph per day, oldest first.
         #[serde(rename = "lineItems")]
         pub line_items: UsageLineItemList,
-        /// Present when there are more results. Absent on the last page.
+        /// Cursor for the next page; absent on the last page.
         #[serde(rename = "nextToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub next_token: ::crucible_client_runtime_rust::__generated::Field<NextToken>,
     }
@@ -19436,12 +19228,11 @@ mod model {
     impl ListUsageLineItemsOutput {
         /// Starts a builder with all optional members absent.
         pub fn builder() -> ListUsageLineItemsOutputBuilder { ListUsageLineItemsOutputBuilder::default() }
-        /// The month reported, echoed so that a defaulted request says what it
-        /// defaulted to.
+        /// The month reported.
         pub fn month(&self) -> &Month { &self.month }
         /// One entry per graph per day, oldest first.
         pub fn line_items(&self) -> &UsageLineItemList { &self.line_items }
-        /// Present when there are more results. Absent on the last page.
+        /// Cursor for the next page; absent on the last page.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn next_token(&self) -> ::std::option::Option<&NextToken> { self.next_token.value() }
     }
@@ -19462,12 +19253,11 @@ mod model {
         }
     }
     impl ListUsageLineItemsOutputBuilder {
-        /// The month reported, echoed so that a defaulted request says what it
-        /// defaulted to.
+        /// The month reported.
         pub fn month(mut self, value: impl ::std::convert::Into<Month>) -> Self { self.month = Some(value.into()); self }
         /// One entry per graph per day, oldest first.
         pub fn line_items(mut self, value: impl ::std::convert::Into<UsageLineItemList>) -> Self { self.line_items = Some(value.into()); self }
-        /// Present when there are more results. Absent on the last page.
+        /// Cursor for the next page; absent on the last page.
         pub fn next_token(mut self, value: impl ::std::convert::Into<NextToken>) -> Self { self.next_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<ListUsageLineItemsOutput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -19490,38 +19280,8 @@ mod model {
     /// Whether the searchable name and description reflect current graph metadata.
     pub type MetadataCurrent = bool;
 
-    /// Identifies one thing that is measured and billed.
-    ///
-    /// The current meters:
-    ///
-    /// - `storage.data`, `storage.index`: graph data and index bytes held, per
-    ///   GB-month (decimal GB, prorated by the day).
-    /// - `storage.history`: bytes a graph's retained history keeps beyond its
-    ///   current data (what superseded commits released and retention still
-    ///   holds), per GB-month.
-    /// - `query.readRequests`: queries answered and algorithm jobs completed, per
-    ///   million.
-    /// - `query.writeRequests`: writes accepted, synchronous or queued, per
-    ///   million.
-    /// - `query.readUnits`: 4 KiB of graph data examined, per million.
-    /// - `query.writeUnits`: 4 KiB write units per distinct node or relationship
-    ///   a write creates, changes or deletes, rounded up per entity per statement,
-    ///   per million.
-    /// - `algorithm.computeUnits`: blended compute and storage-I/O work of a graph
-    ///   algorithm job (`CALL`), anchored to fixed reference weights, per million.
-    /// - `import.bytes`: source bytes a completed import read, per GB.
-    /// - `export.bytes`: stored bytes of the graph snapshot a completed export
-    ///   read (data and index, as the storage meters measure them), per GB. It
-    ///   does not depend on the format or on the bytes written.
-    /// - `storage.backup`, `storage.backupReplica`: backup bytes retained, per
-    ///   GB-month.
-    /// - `backup.restoreBytes`, `backup.replicationBytes`: bytes restored from a
-    ///   backup and bytes copied to another region, per GB.
-    /// - `transfer.egressBytes`: response bytes sent for graph requests, as sent
-    ///   (after compression), per GB.
-    ///
-    /// The identifier is the stable part of the contract; new meters may be added
-    /// over time without disturbing these.
+    /// Identifies one measured and billed meter. See [LeylineClient::list_rates](super::LeylineClient::list_rates) for active meters
+    /// and pricing units. New meters may be added without affecting existing ones.
     pub type MeterId = ::std::string::String;
 
     /// How much of a meter was used, in thousandths of its `unit`, rounded down
@@ -19770,9 +19530,8 @@ mod model {
         pub write_requests: Count,
         /// Read units metered for interactive queries, reads performed by writes,
         /// and non-algorithm query jobs. Job usage is counted in the period the
-        /// job ended. This includes historical read units from algorithm jobs
-        /// billed before the `algorithm.computeUnits` meter was introduced.
-        /// Current `CALL` algorithm jobs bill on `algorithm.computeUnits`.
+        /// job ended. Includes historical algorithm read units; current `CALL`
+        /// algorithm jobs bill on `algorithm.computeUnits`.
         #[serde(rename = "readUnits")]
         pub read_units: ReadUnits,
         /// Write units billed (4 KiB chunks per changed node or relationship),
@@ -19909,9 +19668,8 @@ mod model {
         pub fn write_requests(&self) -> &Count { &self.write_requests }
         /// Read units metered for interactive queries, reads performed by writes,
         /// and non-algorithm query jobs. Job usage is counted in the period the
-        /// job ended. This includes historical read units from algorithm jobs
-        /// billed before the `algorithm.computeUnits` meter was introduced.
-        /// Current `CALL` algorithm jobs bill on `algorithm.computeUnits`.
+        /// job ended. Includes historical algorithm read units; current `CALL`
+        /// algorithm jobs bill on `algorithm.computeUnits`.
         pub fn read_units(&self) -> &ReadUnits { &self.read_units }
         /// Write units billed (4 KiB chunks per changed node or relationship),
         /// counted when they commit.
@@ -20056,9 +19814,8 @@ mod model {
         pub fn write_requests(mut self, value: impl ::std::convert::Into<Count>) -> Self { self.write_requests = Some(value.into()); self }
         /// Read units metered for interactive queries, reads performed by writes,
         /// and non-algorithm query jobs. Job usage is counted in the period the
-        /// job ended. This includes historical read units from algorithm jobs
-        /// billed before the `algorithm.computeUnits` meter was introduced.
-        /// Current `CALL` algorithm jobs bill on `algorithm.computeUnits`.
+        /// job ended. Includes historical algorithm read units; current `CALL`
+        /// algorithm jobs bill on `algorithm.computeUnits`.
         pub fn read_units(mut self, value: impl ::std::convert::Into<ReadUnits>) -> Self { self.read_units = Some(value.into()); self }
         /// Write units billed (4 KiB chunks per changed node or relationship),
         /// counted when they commit.
@@ -20197,100 +19954,55 @@ mod model {
     #[serde(crate = "::crucible_client_runtime_rust::__generated::serde")]
     #[non_exhaustive]
     pub struct MetricTotals {
-        /// Queries answered successfully, history queries included.
+        /// See `MetricPeriod.readRequests`.
         #[serde(rename = "readRequests")]
         pub read_requests: Count,
-        /// Writes answered successfully: committed, accepted into the queue, or
-        /// the replay of a write that had already committed.
+        /// See `MetricPeriod.writeRequests`.
         #[serde(rename = "writeRequests")]
         pub write_requests: Count,
-        /// Read units metered for interactive queries, reads performed by writes,
-        /// and non-algorithm query jobs. This includes historical read units from
-        /// algorithm jobs billed before the `algorithm.computeUnits` meter was
-        /// introduced. Current `CALL` algorithm jobs bill on `algorithm.computeUnits`.
+        /// See `MetricPeriod.readUnits`.
         #[serde(rename = "readUnits")]
         pub read_units: ReadUnits,
-        /// Write units billed (4 KiB chunks per changed node or relationship),
-        /// counted when they commit.
+        /// See `MetricPeriod.writeUnits`.
         #[serde(rename = "writeUnits")]
         pub write_units: WriteUnits,
-        /// Response bytes sent for the graph's requests, whichever operation, as
-        /// sent: compressed when the caller accepted it.
+        /// See `MetricPeriod.egressBytes`.
         #[serde(rename = "egressBytes")]
         pub egress_bytes: ByteCount,
-        /// Requests answered with a 4xx status other than 401 to 404 and 429, and
-        /// other than a 409 `processingExhausted`: a statement that was rejected,
-        /// a statement stopped by its own limits (which is billed for the work it
-        /// did), or a conflict that a retry resolves.
+        /// See `MetricPeriod.clientErrors`.
         #[serde(rename = "clientErrors")]
         pub client_errors: Count,
-        /// Requests answered with a 5xx status, and synchronous writes refused
-        /// with 409 `processingExhausted`, which the service gave up on with the
-        /// statement not at fault. A request that received no answer at all is
-        /// not counted.
+        /// See `MetricPeriod.serverErrors`.
         #[serde(rename = "serverErrors")]
         pub server_errors: Count,
-        /// Requests refused with HTTP 429 for a rate, concurrency or capacity
-        /// limit; the error's `quotaCode` names it. Wait as directed before
-        /// retrying. For a graph: the refusals made once the request had reached
-        /// the graph. A request refused before that, a graph's write-rate limit
-        /// included, is counted for the organization only.
+        /// See `MetricPeriod.throttledRequests`.
         #[serde(rename = "throttledRequests")]
         pub throttled_requests: Count,
-        /// Requests refused with HTTP 402: the organization reached its spend cap
-        /// or has no balance left. They succeed again once the cap is raised,
-        /// credit is added or the month turns.
+        /// See `MetricPeriod.billingRefusals`.
         #[serde(rename = "billingRefusals")]
         pub billing_refusals: Count,
-        /// Of the requests answered successfully, those that had to open the
-        /// graph from storage before they could run, which is the usual cause of
-        /// a slow request after a quiet spell. Each of those responses says so:
-        /// its `stats.cold` is true.
+        /// See `MetricPeriod.coldStarts`.
         #[serde(rename = "coldStarts")]
         pub cold_starts: Count,
-        /// The limits that refused requests, with how many each refused: the
-        /// requests counted in `throttledRequests` and `billingRefusals`, grouped
-        /// by the `quotaCode` their error named. Only a limit that refused at
-        /// least once is listed, most refusals first, and by `quotaCode` among
-        /// equal counts. A refusal whose code is not one of the limits Leyline
-        /// lists is counted in `throttledRequests` or `billingRefusals` but in no
-        /// entry here, so the entries can add up to less than the two together.
-        /// For a graph: the refusals made once the request had reached the
-        /// graph, as for `throttledRequests`. Empty when nothing was refused.
+        /// See `MetricPeriod.refusalsByLimit`.
         #[serde(rename = "refusalsByLimit")]
         pub refusals_by_limit: LimitRefusalList,
-        /// Statements stopped by a limit of their own, which are counted in
-        /// `clientErrors` and billed for the work they did.
+        /// See `MetricPeriod.stoppedStatements`.
         #[serde(rename = "stoppedStatements")]
         pub stopped_statements: StoppedStatements,
-        /// Queued writes the writer rejected, by the reason `GetWrite` reports
-        /// for them (`rejectionReason`): accepted writes that changed nothing.
-        /// Counted in the period the writer recorded the rejection, which is
-        /// after the period the write was accepted in when it waited. A
-        /// synchronous write that is refused is answered with an error and is
-        /// counted in `clientErrors` or `serverErrors`, not here.
+        /// See `MetricPeriod.rejectedWrites`.
         #[serde(rename = "rejectedWrites")]
         pub rejected_writes: RejectedWrites,
-        /// How long answered queries took. Absent when no query was answered.
+        /// See `MetricPeriod.readLatency`.
         #[serde(rename = "readLatency", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub read_latency: ::crucible_client_runtime_rust::__generated::Field<MetricLatency>,
-        /// How long answered queries took when they had to open the graph from
-        /// storage first: the reads among the requests counted in `coldStarts`.
-        /// Absent when no query opened its graph. `readLatency` covers these
-        /// reads too.
+        /// See `MetricPeriod.coldReadLatency`.
         #[serde(rename = "coldReadLatency", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub cold_read_latency: ::crucible_client_runtime_rust::__generated::Field<MetricLatency>,
-        /// How long answered synchronous writes took, from receiving the request
-        /// to the commit being answered. A queued write is not timed: its answer
-        /// says only that it was accepted. Absent when no synchronous write was
-        /// answered.
+        /// See `MetricPeriod.writeLatency`.
         #[serde(rename = "writeLatency", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub write_latency: ::crucible_client_runtime_rust::__generated::Field<MetricLatency>,
-        /// How long the queued writes that committed waited, from the write
-        /// being accepted to its commit: what a caller polling `GetWrite` sees
-        /// as the time until `succeeded`. Rejected writes are not timed. A
-        /// percentile is approximate, to within a factor of about 1.4 of the
-        /// true value. Absent when no queued write committed.
+        /// See `MetricPeriod.queuedWriteLag`.
         #[serde(rename = "queuedWriteLag", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub queued_write_lag: ::crucible_client_runtime_rust::__generated::Field<MetricLatency>,
         /// The jobs that ended in the window, by kind and outcome, with how long
@@ -20326,87 +20038,42 @@ mod model {
     impl MetricTotals {
         /// Starts a builder with all optional members absent.
         pub fn builder() -> MetricTotalsBuilder { MetricTotalsBuilder::default() }
-        /// Queries answered successfully, history queries included.
+        /// See `MetricPeriod.readRequests`.
         pub fn read_requests(&self) -> &Count { &self.read_requests }
-        /// Writes answered successfully: committed, accepted into the queue, or
-        /// the replay of a write that had already committed.
+        /// See `MetricPeriod.writeRequests`.
         pub fn write_requests(&self) -> &Count { &self.write_requests }
-        /// Read units metered for interactive queries, reads performed by writes,
-        /// and non-algorithm query jobs. This includes historical read units from
-        /// algorithm jobs billed before the `algorithm.computeUnits` meter was
-        /// introduced. Current `CALL` algorithm jobs bill on `algorithm.computeUnits`.
+        /// See `MetricPeriod.readUnits`.
         pub fn read_units(&self) -> &ReadUnits { &self.read_units }
-        /// Write units billed (4 KiB chunks per changed node or relationship),
-        /// counted when they commit.
+        /// See `MetricPeriod.writeUnits`.
         pub fn write_units(&self) -> &WriteUnits { &self.write_units }
-        /// Response bytes sent for the graph's requests, whichever operation, as
-        /// sent: compressed when the caller accepted it.
+        /// See `MetricPeriod.egressBytes`.
         pub fn egress_bytes(&self) -> &ByteCount { &self.egress_bytes }
-        /// Requests answered with a 4xx status other than 401 to 404 and 429, and
-        /// other than a 409 `processingExhausted`: a statement that was rejected,
-        /// a statement stopped by its own limits (which is billed for the work it
-        /// did), or a conflict that a retry resolves.
+        /// See `MetricPeriod.clientErrors`.
         pub fn client_errors(&self) -> &Count { &self.client_errors }
-        /// Requests answered with a 5xx status, and synchronous writes refused
-        /// with 409 `processingExhausted`, which the service gave up on with the
-        /// statement not at fault. A request that received no answer at all is
-        /// not counted.
+        /// See `MetricPeriod.serverErrors`.
         pub fn server_errors(&self) -> &Count { &self.server_errors }
-        /// Requests refused with HTTP 429 for a rate, concurrency or capacity
-        /// limit; the error's `quotaCode` names it. Wait as directed before
-        /// retrying. For a graph: the refusals made once the request had reached
-        /// the graph. A request refused before that, a graph's write-rate limit
-        /// included, is counted for the organization only.
+        /// See `MetricPeriod.throttledRequests`.
         pub fn throttled_requests(&self) -> &Count { &self.throttled_requests }
-        /// Requests refused with HTTP 402: the organization reached its spend cap
-        /// or has no balance left. They succeed again once the cap is raised,
-        /// credit is added or the month turns.
+        /// See `MetricPeriod.billingRefusals`.
         pub fn billing_refusals(&self) -> &Count { &self.billing_refusals }
-        /// Of the requests answered successfully, those that had to open the
-        /// graph from storage before they could run, which is the usual cause of
-        /// a slow request after a quiet spell. Each of those responses says so:
-        /// its `stats.cold` is true.
+        /// See `MetricPeriod.coldStarts`.
         pub fn cold_starts(&self) -> &Count { &self.cold_starts }
-        /// The limits that refused requests, with how many each refused: the
-        /// requests counted in `throttledRequests` and `billingRefusals`, grouped
-        /// by the `quotaCode` their error named. Only a limit that refused at
-        /// least once is listed, most refusals first, and by `quotaCode` among
-        /// equal counts. A refusal whose code is not one of the limits Leyline
-        /// lists is counted in `throttledRequests` or `billingRefusals` but in no
-        /// entry here, so the entries can add up to less than the two together.
-        /// For a graph: the refusals made once the request had reached the
-        /// graph, as for `throttledRequests`. Empty when nothing was refused.
+        /// See `MetricPeriod.refusalsByLimit`.
         pub fn refusals_by_limit(&self) -> &LimitRefusalList { &self.refusals_by_limit }
-        /// Statements stopped by a limit of their own, which are counted in
-        /// `clientErrors` and billed for the work they did.
+        /// See `MetricPeriod.stoppedStatements`.
         pub fn stopped_statements(&self) -> &StoppedStatements { &self.stopped_statements }
-        /// Queued writes the writer rejected, by the reason `GetWrite` reports
-        /// for them (`rejectionReason`): accepted writes that changed nothing.
-        /// Counted in the period the writer recorded the rejection, which is
-        /// after the period the write was accepted in when it waited. A
-        /// synchronous write that is refused is answered with an error and is
-        /// counted in `clientErrors` or `serverErrors`, not here.
+        /// See `MetricPeriod.rejectedWrites`.
         pub fn rejected_writes(&self) -> &RejectedWrites { &self.rejected_writes }
-        /// How long answered queries took. Absent when no query was answered.
+        /// See `MetricPeriod.readLatency`.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn read_latency(&self) -> ::std::option::Option<&MetricLatency> { self.read_latency.value() }
-        /// How long answered queries took when they had to open the graph from
-        /// storage first: the reads among the requests counted in `coldStarts`.
-        /// Absent when no query opened its graph. `readLatency` covers these
-        /// reads too.
+        /// See `MetricPeriod.coldReadLatency`.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn cold_read_latency(&self) -> ::std::option::Option<&MetricLatency> { self.cold_read_latency.value() }
-        /// How long answered synchronous writes took, from receiving the request
-        /// to the commit being answered. A queued write is not timed: its answer
-        /// says only that it was accepted. Absent when no synchronous write was
-        /// answered.
+        /// See `MetricPeriod.writeLatency`.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn write_latency(&self) -> ::std::option::Option<&MetricLatency> { self.write_latency.value() }
-        /// How long the queued writes that committed waited, from the write
-        /// being accepted to its commit: what a caller polling `GetWrite` sees
-        /// as the time until `succeeded`. Rejected writes are not timed. A
-        /// percentile is approximate, to within a factor of about 1.4 of the
-        /// true value. Absent when no queued write committed.
+        /// See `MetricPeriod.queuedWriteLag`.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn queued_write_lag(&self) -> ::std::option::Option<&MetricLatency> { self.queued_write_lag.value() }
         /// The jobs that ended in the window, by kind and outcome, with how long
@@ -20461,84 +20128,39 @@ mod model {
         }
     }
     impl MetricTotalsBuilder {
-        /// Queries answered successfully, history queries included.
+        /// See `MetricPeriod.readRequests`.
         pub fn read_requests(mut self, value: impl ::std::convert::Into<Count>) -> Self { self.read_requests = Some(value.into()); self }
-        /// Writes answered successfully: committed, accepted into the queue, or
-        /// the replay of a write that had already committed.
+        /// See `MetricPeriod.writeRequests`.
         pub fn write_requests(mut self, value: impl ::std::convert::Into<Count>) -> Self { self.write_requests = Some(value.into()); self }
-        /// Read units metered for interactive queries, reads performed by writes,
-        /// and non-algorithm query jobs. This includes historical read units from
-        /// algorithm jobs billed before the `algorithm.computeUnits` meter was
-        /// introduced. Current `CALL` algorithm jobs bill on `algorithm.computeUnits`.
+        /// See `MetricPeriod.readUnits`.
         pub fn read_units(mut self, value: impl ::std::convert::Into<ReadUnits>) -> Self { self.read_units = Some(value.into()); self }
-        /// Write units billed (4 KiB chunks per changed node or relationship),
-        /// counted when they commit.
+        /// See `MetricPeriod.writeUnits`.
         pub fn write_units(mut self, value: impl ::std::convert::Into<WriteUnits>) -> Self { self.write_units = Some(value.into()); self }
-        /// Response bytes sent for the graph's requests, whichever operation, as
-        /// sent: compressed when the caller accepted it.
+        /// See `MetricPeriod.egressBytes`.
         pub fn egress_bytes(mut self, value: impl ::std::convert::Into<ByteCount>) -> Self { self.egress_bytes = Some(value.into()); self }
-        /// Requests answered with a 4xx status other than 401 to 404 and 429, and
-        /// other than a 409 `processingExhausted`: a statement that was rejected,
-        /// a statement stopped by its own limits (which is billed for the work it
-        /// did), or a conflict that a retry resolves.
+        /// See `MetricPeriod.clientErrors`.
         pub fn client_errors(mut self, value: impl ::std::convert::Into<Count>) -> Self { self.client_errors = Some(value.into()); self }
-        /// Requests answered with a 5xx status, and synchronous writes refused
-        /// with 409 `processingExhausted`, which the service gave up on with the
-        /// statement not at fault. A request that received no answer at all is
-        /// not counted.
+        /// See `MetricPeriod.serverErrors`.
         pub fn server_errors(mut self, value: impl ::std::convert::Into<Count>) -> Self { self.server_errors = Some(value.into()); self }
-        /// Requests refused with HTTP 429 for a rate, concurrency or capacity
-        /// limit; the error's `quotaCode` names it. Wait as directed before
-        /// retrying. For a graph: the refusals made once the request had reached
-        /// the graph. A request refused before that, a graph's write-rate limit
-        /// included, is counted for the organization only.
+        /// See `MetricPeriod.throttledRequests`.
         pub fn throttled_requests(mut self, value: impl ::std::convert::Into<Count>) -> Self { self.throttled_requests = Some(value.into()); self }
-        /// Requests refused with HTTP 402: the organization reached its spend cap
-        /// or has no balance left. They succeed again once the cap is raised,
-        /// credit is added or the month turns.
+        /// See `MetricPeriod.billingRefusals`.
         pub fn billing_refusals(mut self, value: impl ::std::convert::Into<Count>) -> Self { self.billing_refusals = Some(value.into()); self }
-        /// Of the requests answered successfully, those that had to open the
-        /// graph from storage before they could run, which is the usual cause of
-        /// a slow request after a quiet spell. Each of those responses says so:
-        /// its `stats.cold` is true.
+        /// See `MetricPeriod.coldStarts`.
         pub fn cold_starts(mut self, value: impl ::std::convert::Into<Count>) -> Self { self.cold_starts = Some(value.into()); self }
-        /// The limits that refused requests, with how many each refused: the
-        /// requests counted in `throttledRequests` and `billingRefusals`, grouped
-        /// by the `quotaCode` their error named. Only a limit that refused at
-        /// least once is listed, most refusals first, and by `quotaCode` among
-        /// equal counts. A refusal whose code is not one of the limits Leyline
-        /// lists is counted in `throttledRequests` or `billingRefusals` but in no
-        /// entry here, so the entries can add up to less than the two together.
-        /// For a graph: the refusals made once the request had reached the
-        /// graph, as for `throttledRequests`. Empty when nothing was refused.
+        /// See `MetricPeriod.refusalsByLimit`.
         pub fn refusals_by_limit(mut self, value: impl ::std::convert::Into<LimitRefusalList>) -> Self { self.refusals_by_limit = Some(value.into()); self }
-        /// Statements stopped by a limit of their own, which are counted in
-        /// `clientErrors` and billed for the work they did.
+        /// See `MetricPeriod.stoppedStatements`.
         pub fn stopped_statements(mut self, value: impl ::std::convert::Into<StoppedStatements>) -> Self { self.stopped_statements = Some(value.into()); self }
-        /// Queued writes the writer rejected, by the reason `GetWrite` reports
-        /// for them (`rejectionReason`): accepted writes that changed nothing.
-        /// Counted in the period the writer recorded the rejection, which is
-        /// after the period the write was accepted in when it waited. A
-        /// synchronous write that is refused is answered with an error and is
-        /// counted in `clientErrors` or `serverErrors`, not here.
+        /// See `MetricPeriod.rejectedWrites`.
         pub fn rejected_writes(mut self, value: impl ::std::convert::Into<RejectedWrites>) -> Self { self.rejected_writes = Some(value.into()); self }
-        /// How long answered queries took. Absent when no query was answered.
+        /// See `MetricPeriod.readLatency`.
         pub fn read_latency(mut self, value: impl ::std::convert::Into<MetricLatency>) -> Self { self.read_latency = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
-        /// How long answered queries took when they had to open the graph from
-        /// storage first: the reads among the requests counted in `coldStarts`.
-        /// Absent when no query opened its graph. `readLatency` covers these
-        /// reads too.
+        /// See `MetricPeriod.coldReadLatency`.
         pub fn cold_read_latency(mut self, value: impl ::std::convert::Into<MetricLatency>) -> Self { self.cold_read_latency = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
-        /// How long answered synchronous writes took, from receiving the request
-        /// to the commit being answered. A queued write is not timed: its answer
-        /// says only that it was accepted. Absent when no synchronous write was
-        /// answered.
+        /// See `MetricPeriod.writeLatency`.
         pub fn write_latency(mut self, value: impl ::std::convert::Into<MetricLatency>) -> Self { self.write_latency = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
-        /// How long the queued writes that committed waited, from the write
-        /// being accepted to its commit: what a caller polling `GetWrite` sees
-        /// as the time until `succeeded`. Rejected writes are not timed. A
-        /// percentile is approximate, to within a factor of about 1.4 of the
-        /// true value. Absent when no queued write committed.
+        /// See `MetricPeriod.queuedWriteLag`.
         pub fn queued_write_lag(mut self, value: impl ::std::convert::Into<MetricLatency>) -> Self { self.queued_write_lag = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// The jobs that ended in the window, by kind and outcome, with how long
         /// they took: the sum of the periods' `jobsFinished`. Only a kind and
@@ -20569,8 +20191,7 @@ mod model {
         }
     }
 
-    /// An amount of money in millionths of a US dollar, so that no amount
-    /// depends on floating-point rounding. Never negative.
+    /// An amount of money in millionths of a US dollar. Never negative.
     /// Sent as a 64-bit integer, exact at every value: read it as an integer,
     /// because a floating-point number loses digits above 9,007,199,254,740,991.
     pub type MicroUsd = i64;
@@ -20900,12 +20521,10 @@ mod model {
         /// The graph's group. Absent if the graph is ungrouped.
         #[serde(rename = "groupId", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub group_id: ::crucible_client_runtime_rust::__generated::Field<GraphGroupId>,
-        /// The current revision returned by a resource read. A stale value returns
-        /// ConflictException. Read again and reconcile before submitting a new request.
+        /// Revision from the last read. A stale value returns `versionMismatch`.
         #[serde(rename = "expectedRevision")]
         pub expected_revision: Revision,
-        /// A token for this logical request. Generated clients supply one when omitted.
-        /// Reuse the same token and inputs when retrying a lost response.
+        /// Token for this logical request. See [ClientToken](super::ClientToken).
         #[serde(rename = "clientToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub client_token: ::crucible_client_runtime_rust::__generated::Field<ClientToken>,
     }
@@ -20930,11 +20549,9 @@ mod model {
         /// The graph's group. Absent if the graph is ungrouped.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn group_id(&self) -> ::std::option::Option<&GraphGroupId> { self.group_id.value() }
-        /// The current revision returned by a resource read. A stale value returns
-        /// ConflictException. Read again and reconcile before submitting a new request.
+        /// Revision from the last read. A stale value returns `versionMismatch`.
         pub fn expected_revision(&self) -> &Revision { &self.expected_revision }
-        /// A token for this logical request. Generated clients supply one when omitted.
-        /// Reuse the same token and inputs when retrying a lost response.
+        /// Token for this logical request. See [ClientToken](super::ClientToken).
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn client_token(&self) -> ::std::option::Option<&ClientToken> { self.client_token.value() }
     }
@@ -20965,11 +20582,9 @@ mod model {
         pub fn graph_id(mut self, value: impl ::std::convert::Into<GraphId>) -> Self { self.graph_id = Some(value.into()); self }
         /// The graph's group. Absent if the graph is ungrouped.
         pub fn group_id(mut self, value: impl ::std::convert::Into<GraphGroupId>) -> Self { self.group_id = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
-        /// The current revision returned by a resource read. A stale value returns
-        /// ConflictException. Read again and reconcile before submitting a new request.
+        /// Revision from the last read. A stale value returns `versionMismatch`.
         pub fn expected_revision(mut self, value: impl ::std::convert::Into<Revision>) -> Self { self.expected_revision = Some(value.into()); self }
-        /// A token for this logical request. Generated clients supply one when omitted.
-        /// Reuse the same token and inputs when retrying a lost response.
+        /// Token for this logical request. See [ClientToken](super::ClientToken).
         pub fn client_token(mut self, value: impl ::std::convert::Into<ClientToken>) -> Self { self.client_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<PutGraphGroupMembershipInput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -21074,8 +20689,7 @@ mod model {
         /// The replacement retention policy.
         #[serde(rename = "policy")]
         pub policy: HistoryPolicy,
-        /// A token for this logical request. Generated clients supply one when omitted.
-        /// Reuse the same token and inputs when retrying a lost response.
+        /// Token for this logical request. See [ClientToken](super::ClientToken).
         #[serde(rename = "clientToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub client_token: ::crucible_client_runtime_rust::__generated::Field<ClientToken>,
     }
@@ -21103,8 +20717,7 @@ mod model {
         pub fn expected_revision(&self) -> &Revision { &self.expected_revision }
         /// The replacement retention policy.
         pub fn policy(&self) -> &HistoryPolicy { &self.policy }
-        /// A token for this logical request. Generated clients supply one when omitted.
-        /// Reuse the same token and inputs when retrying a lost response.
+        /// Token for this logical request. See [ClientToken](super::ClientToken).
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn client_token(&self) -> ::std::option::Option<&ClientToken> { self.client_token.value() }
     }
@@ -21139,8 +20752,7 @@ mod model {
         pub fn expected_revision(mut self, value: impl ::std::convert::Into<Revision>) -> Self { self.expected_revision = Some(value.into()); self }
         /// The replacement retention policy.
         pub fn policy(mut self, value: impl ::std::convert::Into<HistoryPolicy>) -> Self { self.policy = Some(value.into()); self }
-        /// A token for this logical request. Generated clients supply one when omitted.
-        /// Reuse the same token and inputs when retrying a lost response.
+        /// Token for this logical request. See [ClientToken](super::ClientToken).
         pub fn client_token(mut self, value: impl ::std::convert::Into<ClientToken>) -> Self { self.client_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<PutGraphHistoryPolicyInput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -21318,14 +20930,13 @@ mod model {
         #[serde(rename = "summary", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub summary: ::crucible_client_runtime_rust::__generated::Field<QueryJobSummary>,
         /// Read units estimated at submission. Independent of prices, discounts,
-        /// free allowances, and caching. Can be absent on older jobs.
+        /// free allowances, and caching. May be absent if not recorded.
         #[serde(rename = "estimatedReadUnits", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub estimated_read_units: ::crucible_client_runtime_rust::__generated::Field<ReadUnits>,
         /// Read units metered for completed work, whether or not the job
         /// succeeded. Caching and service retries do not increase this value.
         /// Absent until the job ends, for a job stopped by a fault of the
-        /// platform, on compute-unit-billed algorithm jobs, and on older jobs
-        /// that did not record it.
+        /// platform, on compute-unit-billed algorithm jobs, or if not recorded.
         #[serde(rename = "readUnits", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub read_units: ::crucible_client_runtime_rust::__generated::Field<ReadUnits>,
         /// When the job was accepted.
@@ -21337,17 +20948,16 @@ mod model {
         /// How the metered work ended. Present once the job has ended with a
         /// charge, including a job that failed after completing some work.
         /// Absent for a job stopped by a fault of the platform, which is not
-        /// charged, and on older jobs that did not record it.
+        /// charged, or if not recorded.
         #[serde(rename = "usageOutcome", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub usage_outcome: ::crucible_client_runtime_rust::__generated::Field<JobUsageOutcome>,
         /// Compute units metered on `algorithm.computeUnits` for completed
         /// algorithm work. Absent for non-algorithm query jobs, until the job
-        /// ends, for a job stopped by a fault of the platform, and on older jobs
-        /// billed in read units.
+        /// ends, for a job stopped by a fault of the platform, or if not recorded.
         #[serde(rename = "computeUnits", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub compute_units: ::crucible_client_runtime_rust::__generated::Field<ComputeUnits>,
         /// Customer cost ceiling reserved for an algorithm job, in millionths of
-        /// a US dollar. Absent on non-algorithm query jobs and on older jobs.
+        /// a US dollar. Absent on non-algorithm query jobs or if not recorded.
         #[serde(rename = "maxCostMicroUsd", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub max_cost_micro_usd: ::crucible_client_runtime_rust::__generated::Field<AlgorithmJobMaxCostMicroUsd>,
     }
@@ -21392,14 +21002,13 @@ mod model {
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn summary(&self) -> ::std::option::Option<&QueryJobSummary> { self.summary.value() }
         /// Read units estimated at submission. Independent of prices, discounts,
-        /// free allowances, and caching. Can be absent on older jobs.
+        /// free allowances, and caching. May be absent if not recorded.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn estimated_read_units(&self) -> ::std::option::Option<&ReadUnits> { self.estimated_read_units.value() }
         /// Read units metered for completed work, whether or not the job
         /// succeeded. Caching and service retries do not increase this value.
         /// Absent until the job ends, for a job stopped by a fault of the
-        /// platform, on compute-unit-billed algorithm jobs, and on older jobs
-        /// that did not record it.
+        /// platform, on compute-unit-billed algorithm jobs, or if not recorded.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn read_units(&self) -> ::std::option::Option<&ReadUnits> { self.read_units.value() }
         /// When the job was accepted.
@@ -21409,17 +21018,16 @@ mod model {
         /// How the metered work ended. Present once the job has ended with a
         /// charge, including a job that failed after completing some work.
         /// Absent for a job stopped by a fault of the platform, which is not
-        /// charged, and on older jobs that did not record it.
+        /// charged, or if not recorded.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn usage_outcome(&self) -> ::std::option::Option<&JobUsageOutcome> { self.usage_outcome.value() }
         /// Compute units metered on `algorithm.computeUnits` for completed
         /// algorithm work. Absent for non-algorithm query jobs, until the job
-        /// ends, for a job stopped by a fault of the platform, and on older jobs
-        /// billed in read units.
+        /// ends, for a job stopped by a fault of the platform, or if not recorded.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn compute_units(&self) -> ::std::option::Option<&ComputeUnits> { self.compute_units.value() }
         /// Customer cost ceiling reserved for an algorithm job, in millionths of
-        /// a US dollar. Absent on non-algorithm query jobs and on older jobs.
+        /// a US dollar. Absent on non-algorithm query jobs or if not recorded.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn max_cost_micro_usd(&self) -> ::std::option::Option<&AlgorithmJobMaxCostMicroUsd> { self.max_cost_micro_usd.value() }
     }
@@ -21476,13 +21084,12 @@ mod model {
         /// through `result`, rather than included in this summary.
         pub fn summary(mut self, value: impl ::std::convert::Into<QueryJobSummary>) -> Self { self.summary = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Read units estimated at submission. Independent of prices, discounts,
-        /// free allowances, and caching. Can be absent on older jobs.
+        /// free allowances, and caching. May be absent if not recorded.
         pub fn estimated_read_units(mut self, value: impl ::std::convert::Into<ReadUnits>) -> Self { self.estimated_read_units = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Read units metered for completed work, whether or not the job
         /// succeeded. Caching and service retries do not increase this value.
         /// Absent until the job ends, for a job stopped by a fault of the
-        /// platform, on compute-unit-billed algorithm jobs, and on older jobs
-        /// that did not record it.
+        /// platform, on compute-unit-billed algorithm jobs, or if not recorded.
         pub fn read_units(mut self, value: impl ::std::convert::Into<ReadUnits>) -> Self { self.read_units = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// When the job was accepted.
         pub fn created_at(mut self, value: impl ::std::convert::Into<DateTime>) -> Self { self.created_at = Some(value.into()); self }
@@ -21491,15 +21098,14 @@ mod model {
         /// How the metered work ended. Present once the job has ended with a
         /// charge, including a job that failed after completing some work.
         /// Absent for a job stopped by a fault of the platform, which is not
-        /// charged, and on older jobs that did not record it.
+        /// charged, or if not recorded.
         pub fn usage_outcome(mut self, value: impl ::std::convert::Into<JobUsageOutcome>) -> Self { self.usage_outcome = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Compute units metered on `algorithm.computeUnits` for completed
         /// algorithm work. Absent for non-algorithm query jobs, until the job
-        /// ends, for a job stopped by a fault of the platform, and on older jobs
-        /// billed in read units.
+        /// ends, for a job stopped by a fault of the platform, or if not recorded.
         pub fn compute_units(mut self, value: impl ::std::convert::Into<ComputeUnits>) -> Self { self.compute_units = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Customer cost ceiling reserved for an algorithm job, in millionths of
-        /// a US dollar. Absent on non-algorithm query jobs and on older jobs.
+        /// a US dollar. Absent on non-algorithm query jobs or if not recorded.
         pub fn max_cost_micro_usd(mut self, value: impl ::std::convert::Into<AlgorithmJobMaxCostMicroUsd>) -> Self { self.max_cost_micro_usd = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<QueryJobData, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -21542,7 +21148,9 @@ mod model {
         /// The graph could not be prepared for the job. Retry; if it repeats,
         /// contact support.
         PreflightFailed,
-        /// The algorithm did not complete for this snapshot.
+        /// The algorithm did not complete for this snapshot. This includes a
+        /// CALL that exhausted its compute budget before publishing its result,
+        /// whether it returns rows or writes a property.
         AlgorithmFailed,
         /// The read-only statement did not complete for this snapshot.
         QueryFailed,
@@ -21560,8 +21168,9 @@ mod model {
         /// continue itself. The work completed before the stop is metered.
         /// Narrow the job, or split it.
         HopLimitExceeded,
-        /// The statement ran out of its time budget. The work completed before
-        /// the stop is metered. Narrow the statement.
+        /// A read query ran out of its time budget. The work completed before
+        /// the stop is metered. Narrow the query. An algorithm CALL that runs
+        /// out of compute time reports `algorithmFailed`.
         QueryTimeout,
         /// Something on the platform's side. Retry; if it repeats, contact
         /// support with the job id.
@@ -22094,7 +21703,11 @@ mod model {
     /// Node, relationship and path values are refused, including inside lists.
     pub type QueryParameters = ::std::collections::BTreeMap<PropertyName, ::std::option::Option<ResultValue>>;
 
-    /// A Cypher statement.
+    /// A Cypher statement. In `CALL fulltext.search`, use `prefix:true` to match
+    /// the beginning of the last word. A whole spelling ranks first. Type
+    /// more of the word if too many spellings match. Omit fuzzy matching.
+    /// Use `total:'exact'` to count every match, or `total:'window'` to ask
+    /// for proof through one hit past the limit. Both return `textTotal`.
     pub type QueryStatement = ::std::string::String;
 
     /// What one query cost, and how long it took.
@@ -22292,9 +21905,9 @@ mod model {
         /// An organization's backup, backup schedule and restore requests
         /// running at the same time.
         OrganizationBackupRequests,
-        /// Graphs in one organization, across every home region. Reserved and
-        /// retiring graphs, and a restore's reserved target, count until their
-        /// lifecycle completes.
+        /// Graphs in one organization, across every home region. Graphs being
+        /// created, active, or deleted, and pending restore targets, count until
+        /// finished.
         OrganizationGraphs,
         /// Organizations one user holds. Deleting an organization frees its
         /// slot; invited memberships do not count.
@@ -23280,13 +22893,9 @@ mod model {
     /// `/v1/organizations/{organizationId}/graph-backups/{backupId}`.
     pub type ResourceLocation = ::std::string::String;
 
-    /// What kind of thing an error refers to.
+    /// The resource kind an error refers to.
     ///
-    /// Modelled as named values rather than free text so that error handling can
-    /// branch on it safely.
     /// This enum is open: new values can be added, so keep a value you do not know.
-    /// Treat a value you do not know as a thing you do not handle rather than as
-    /// a bug.
     #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
     #[non_exhaustive]
     pub enum ResourceType {
@@ -23487,30 +23096,14 @@ mod model {
     /// A string in a query result.
     pub type ResultString = ::std::string::String;
 
-    /// One value in a query result, as exactly one alternative named for its kind.
+    /// One value in a query result, encoded as a single-key object named for its
+    /// kind. Cypher `null` is a bare JSON `null` (so collections are sparse).
+    /// `integer` and `float` stay distinct; keep any unknown alternative added by
+    /// a later API version.
     ///
-    /// - `boolean`, `string`: a Cypher boolean or string.
-    /// - `integer`: a Cypher integer, exact over the whole signed 64-bit range.
-    /// - `float`: a Cypher float, always finite.
-    /// - `list`: a Cypher list; its elements are result values.
-    /// - `node`, `relationship`: the node or relationship a variable is bound to.
-    /// - `path`: the node keys and relationships of a path, in the order it walks
-    ///   them.
-    ///
-    /// A Cypher `null` is never an alternative: it is a JSON `null` wherever a
-    /// value can appear (a row's column, a list element, a property), so those
-    /// collections are sparse.
-    ///
-    /// An integer and a float are different alternatives, so `1` and `1.0` stay
-    /// distinct. A kind of value this version does not return can appear as a new
-    /// alternative in a later API version: keep a value whose alternative you do
-    /// not recognise instead of failing on it.
-    ///
-    /// Scalar and list values can also be supplied as query parameters. In a
-    /// parameter, write integer zero as `0`: `-0` is refused as an `integer` with
-    /// [ValidationException](super::ValidationException) and reason `cannotParse`. As a `float`, `-0` and
-    /// `-0.0` are accepted and keep their sign. The literal `-0` in query text is
-    /// the integer `0`.
+    /// Scalar and list values can also be passed as query parameters. For
+    /// `integer`, write zero as `0` (`-0` returns `cannotParse`); `float` accepts
+    /// `-0` and `-0.0` with sign preserved.
     #[derive(Clone, PartialEq)]
     #[non_exhaustive]
     pub enum ResultValue {
@@ -23608,7 +23201,7 @@ mod model {
         /// newest commit at or before an instant.
         #[serde(rename = "readView")]
         pub read_view: HistoricalReadView,
-        /// A token for this logical revert. Generated clients supply it when omitted.
+        /// Token for this logical revert. See [ClientToken](super::ClientToken).
         /// Reuse the same token and inputs to retrieve the original write for
         /// 30 days from the first accepted selection.
         #[serde(rename = "clientToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
@@ -23634,7 +23227,7 @@ mod model {
         /// The retained state to publish again: an exact generation, or the
         /// newest commit at or before an instant.
         pub fn read_view(&self) -> &HistoricalReadView { &self.read_view }
-        /// A token for this logical revert. Generated clients supply it when omitted.
+        /// Token for this logical revert. See [ClientToken](super::ClientToken).
         /// Reuse the same token and inputs to retrieve the original write for
         /// 30 days from the first accepted selection.
         /// The value when present; inspect the public field to distinguish absent and null.
@@ -23666,7 +23259,7 @@ mod model {
         /// The retained state to publish again: an exact generation, or the
         /// newest commit at or before an instant.
         pub fn read_view(mut self, value: impl ::std::convert::Into<HistoricalReadView>) -> Self { self.read_view = Some(value.into()); self }
-        /// A token for this logical revert. Generated clients supply it when omitted.
+        /// Token for this logical revert. See [ClientToken](super::ClientToken).
         /// Reuse the same token and inputs to retrieve the original write for
         /// 30 days from the first accepted selection.
         pub fn client_token(mut self, value: impl ::std::convert::Into<ClientToken>) -> Self { self.client_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
@@ -24787,8 +24380,7 @@ mod model {
         /// only event pages and the exact total are needed.
         #[serde(rename = "bucketSizeSeconds", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub bucket_size_seconds: ::crucible_client_runtime_rust::__generated::Field<AuditBucketSizeSeconds>,
-        /// A token for this logical request. Generated clients supply one when omitted.
-        /// Reuse the same token and inputs when retrying a lost response.
+        /// Token for this logical request. See [ClientToken](super::ClientToken).
         #[serde(rename = "clientToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub client_token: ::crucible_client_runtime_rust::__generated::Field<ClientToken>,
     }
@@ -24863,8 +24455,7 @@ mod model {
         /// only event pages and the exact total are needed.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn bucket_size_seconds(&self) -> ::std::option::Option<&AuditBucketSizeSeconds> { self.bucket_size_seconds.value() }
-        /// A token for this logical request. Generated clients supply one when omitted.
-        /// Reuse the same token and inputs when retrying a lost response.
+        /// Token for this logical request. See [ClientToken](super::ClientToken).
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn client_token(&self) -> ::std::option::Option<&ClientToken> { self.client_token.value() }
     }
@@ -24943,8 +24534,7 @@ mod model {
         /// Also calculate filter-consistent timeline buckets. Omit it when
         /// only event pages and the exact total are needed.
         pub fn bucket_size_seconds(mut self, value: impl ::std::convert::Into<AuditBucketSizeSeconds>) -> Self { self.bucket_size_seconds = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
-        /// A token for this logical request. Generated clients supply one when omitted.
-        /// Reuse the same token and inputs when retrying a lost response.
+        /// Token for this logical request. See [ClientToken](super::ClientToken).
         pub fn client_token(mut self, value: impl ::std::convert::Into<ClientToken>) -> Self { self.client_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<StartAuditSearchInput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -24975,10 +24565,10 @@ mod model {
         /// The audit search's current state and expiration.
         #[serde(rename = "search")]
         pub search: AuditSearchData,
-        /// The resource to poll, also returned in the Location header.
+        /// Path to poll for status.
         #[serde(rename = "location")]
         pub location: ResourceLocation,
-        /// Suggested polling delay, in whole seconds. Absent once the work is terminal.
+        /// Suggested polling delay while in progress.
         #[serde(rename = "retryAfterSeconds", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub retry_after_seconds: ::crucible_client_runtime_rust::__generated::Field<RetryAfterSeconds>,
     }
@@ -24996,9 +24586,9 @@ mod model {
         pub fn builder() -> StartAuditSearchOutputBuilder { StartAuditSearchOutputBuilder::default() }
         /// The audit search's current state and expiration.
         pub fn search(&self) -> &AuditSearchData { &self.search }
-        /// The resource to poll, also returned in the Location header.
+        /// Path to poll for status.
         pub fn location(&self) -> &ResourceLocation { &self.location }
-        /// Suggested polling delay, in whole seconds. Absent once the work is terminal.
+        /// Suggested polling delay while in progress.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn retry_after_seconds(&self) -> ::std::option::Option<&RetryAfterSeconds> { self.retry_after_seconds.value() }
     }
@@ -25021,9 +24611,9 @@ mod model {
     impl StartAuditSearchOutputBuilder {
         /// The audit search's current state and expiration.
         pub fn search(mut self, value: impl ::std::convert::Into<AuditSearchData>) -> Self { self.search = Some(value.into()); self }
-        /// The resource to poll, also returned in the Location header.
+        /// Path to poll for status.
         pub fn location(mut self, value: impl ::std::convert::Into<ResourceLocation>) -> Self { self.location = Some(value.into()); self }
-        /// Suggested polling delay, in whole seconds. Absent once the work is terminal.
+        /// Suggested polling delay while in progress.
         pub fn retry_after_seconds(mut self, value: impl ::std::convert::Into<RetryAfterSeconds>) -> Self { self.retry_after_seconds = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<StartAuditSearchOutput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -25048,8 +24638,7 @@ mod model {
         /// The service-assigned export identifier.
         #[serde(rename = "exportId")]
         pub export_id: ExportId,
-        /// Stable token for this start attempt. Generated clients populate it
-        /// when omitted.
+        /// Token for this start attempt. See [ClientToken](super::ClientToken).
         #[serde(rename = "clientToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub client_token: ::crucible_client_runtime_rust::__generated::Field<ClientToken>,
     }
@@ -25072,8 +24661,7 @@ mod model {
         pub fn graph_id(&self) -> &GraphId { &self.graph_id }
         /// The service-assigned export identifier.
         pub fn export_id(&self) -> &ExportId { &self.export_id }
-        /// Stable token for this start attempt. Generated clients populate it
-        /// when omitted.
+        /// Token for this start attempt. See [ClientToken](super::ClientToken).
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn client_token(&self) -> ::std::option::Option<&ClientToken> { self.client_token.value() }
     }
@@ -25102,8 +24690,7 @@ mod model {
         pub fn graph_id(mut self, value: impl ::std::convert::Into<GraphId>) -> Self { self.graph_id = Some(value.into()); self }
         /// The service-assigned export identifier.
         pub fn export_id(mut self, value: impl ::std::convert::Into<ExportId>) -> Self { self.export_id = Some(value.into()); self }
-        /// Stable token for this start attempt. Generated clients populate it
-        /// when omitted.
+        /// Token for this start attempt. See [ClientToken](super::ClientToken).
         pub fn client_token(mut self, value: impl ::std::convert::Into<ClientToken>) -> Self { self.client_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<StartExportInput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -25123,10 +24710,10 @@ mod model {
         /// The export's current state.
         #[serde(rename = "export")]
         pub export: ExportJobData,
-        /// The resource to poll, also returned in the Location header.
+        /// Path to poll for status.
         #[serde(rename = "location")]
         pub location: ResourceLocation,
-        /// Suggested polling delay, in whole seconds. Absent once the work is terminal.
+        /// Suggested polling delay while in progress.
         #[serde(rename = "retryAfterSeconds", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub retry_after_seconds: ::crucible_client_runtime_rust::__generated::Field<RetryAfterSeconds>,
     }
@@ -25144,9 +24731,9 @@ mod model {
         pub fn builder() -> StartExportOutputBuilder { StartExportOutputBuilder::default() }
         /// The export's current state.
         pub fn export(&self) -> &ExportJobData { &self.export }
-        /// The resource to poll, also returned in the Location header.
+        /// Path to poll for status.
         pub fn location(&self) -> &ResourceLocation { &self.location }
-        /// Suggested polling delay, in whole seconds. Absent once the work is terminal.
+        /// Suggested polling delay while in progress.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn retry_after_seconds(&self) -> ::std::option::Option<&RetryAfterSeconds> { self.retry_after_seconds.value() }
     }
@@ -25169,9 +24756,9 @@ mod model {
     impl StartExportOutputBuilder {
         /// The export's current state.
         pub fn export(mut self, value: impl ::std::convert::Into<ExportJobData>) -> Self { self.export = Some(value.into()); self }
-        /// The resource to poll, also returned in the Location header.
+        /// Path to poll for status.
         pub fn location(mut self, value: impl ::std::convert::Into<ResourceLocation>) -> Self { self.location = Some(value.into()); self }
-        /// Suggested polling delay, in whole seconds. Absent once the work is terminal.
+        /// Suggested polling delay while in progress.
         pub fn retry_after_seconds(mut self, value: impl ::std::convert::Into<RetryAfterSeconds>) -> Self { self.retry_after_seconds = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<StartExportOutput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -25317,8 +24904,7 @@ mod model {
         /// The service-assigned import identifier.
         #[serde(rename = "importId")]
         pub import_id: ImportId,
-        /// Stable token for this start attempt. Generated clients populate it
-        /// when omitted.
+        /// Token for this start attempt. See [ClientToken](super::ClientToken).
         #[serde(rename = "clientToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub client_token: ::crucible_client_runtime_rust::__generated::Field<ClientToken>,
     }
@@ -25341,8 +24927,7 @@ mod model {
         pub fn graph_id(&self) -> &GraphId { &self.graph_id }
         /// The service-assigned import identifier.
         pub fn import_id(&self) -> &ImportId { &self.import_id }
-        /// Stable token for this start attempt. Generated clients populate it
-        /// when omitted.
+        /// Token for this start attempt. See [ClientToken](super::ClientToken).
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn client_token(&self) -> ::std::option::Option<&ClientToken> { self.client_token.value() }
     }
@@ -25371,8 +24956,7 @@ mod model {
         pub fn graph_id(mut self, value: impl ::std::convert::Into<GraphId>) -> Self { self.graph_id = Some(value.into()); self }
         /// The service-assigned import identifier.
         pub fn import_id(mut self, value: impl ::std::convert::Into<ImportId>) -> Self { self.import_id = Some(value.into()); self }
-        /// Stable token for this start attempt. Generated clients populate it
-        /// when omitted.
+        /// Token for this start attempt. See [ClientToken](super::ClientToken).
         pub fn client_token(mut self, value: impl ::std::convert::Into<ClientToken>) -> Self { self.client_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<StartImportInput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -25392,10 +24976,10 @@ mod model {
         /// The import's current state and progress.
         #[serde(rename = "import")]
         pub import: ImportJobData,
-        /// The resource to poll, also returned in the Location header.
+        /// Path to poll for status.
         #[serde(rename = "location")]
         pub location: ResourceLocation,
-        /// Suggested polling delay, in whole seconds. Absent once the work is terminal.
+        /// Suggested polling delay while in progress.
         #[serde(rename = "retryAfterSeconds", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub retry_after_seconds: ::crucible_client_runtime_rust::__generated::Field<RetryAfterSeconds>,
     }
@@ -25413,9 +24997,9 @@ mod model {
         pub fn builder() -> StartImportOutputBuilder { StartImportOutputBuilder::default() }
         /// The import's current state and progress.
         pub fn import(&self) -> &ImportJobData { &self.import }
-        /// The resource to poll, also returned in the Location header.
+        /// Path to poll for status.
         pub fn location(&self) -> &ResourceLocation { &self.location }
-        /// Suggested polling delay, in whole seconds. Absent once the work is terminal.
+        /// Suggested polling delay while in progress.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn retry_after_seconds(&self) -> ::std::option::Option<&RetryAfterSeconds> { self.retry_after_seconds.value() }
     }
@@ -25438,9 +25022,9 @@ mod model {
     impl StartImportOutputBuilder {
         /// The import's current state and progress.
         pub fn import(mut self, value: impl ::std::convert::Into<ImportJobData>) -> Self { self.import = Some(value.into()); self }
-        /// The resource to poll, also returned in the Location header.
+        /// Path to poll for status.
         pub fn location(mut self, value: impl ::std::convert::Into<ResourceLocation>) -> Self { self.location = Some(value.into()); self }
-        /// Suggested polling delay, in whole seconds. Absent once the work is terminal.
+        /// Suggested polling delay while in progress.
         pub fn retry_after_seconds(mut self, value: impl ::std::convert::Into<RetryAfterSeconds>) -> Self { self.retry_after_seconds = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<StartImportOutput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -25664,7 +25248,7 @@ mod model {
     #[serde(crate = "::crucible_client_runtime_rust::__generated::serde")]
     #[non_exhaustive]
     pub struct TestImportSourceInput {
-        /// The organization whose resources this request addresses.
+        /// The organization that owns the requested resources.
         #[serde(rename = "organizationId")]
         pub organization_id: OrganizationId,
         /// The S3 bucket, prefix, and role configuration to check.
@@ -25691,7 +25275,7 @@ mod model {
     impl TestImportSourceInput {
         /// Starts a builder with all optional members absent.
         pub fn builder() -> TestImportSourceInputBuilder { TestImportSourceInputBuilder::default() }
-        /// The organization whose resources this request addresses.
+        /// The organization that owns the requested resources.
         pub fn organization_id(&self) -> &OrganizationId { &self.organization_id }
         /// The S3 bucket, prefix, and role configuration to check.
         pub fn s3_source(&self) -> &S3ImportSource { &self.s3_source }
@@ -25722,7 +25306,7 @@ mod model {
         }
     }
     impl TestImportSourceInputBuilder {
-        /// The organization whose resources this request addresses.
+        /// The organization that owns the requested resources.
         pub fn organization_id(mut self, value: impl ::std::convert::Into<OrganizationId>) -> Self { self.organization_id = Some(value.into()); self }
         /// The S3 bucket, prefix, and role configuration to check.
         pub fn s3_source(mut self, value: impl ::std::convert::Into<S3ImportSource>) -> Self { self.s3_source = Some(value.into()); self }
@@ -25855,6 +25439,108 @@ mod model {
         }
     }
 
+    /// Eligible nodes across the whole text search, before the result limit
+    /// or page boundary. Check the relation before displaying the count.
+    #[derive(Clone, PartialEq, ::crucible_client_runtime_rust::__generated::serde::Serialize, ::crucible_client_runtime_rust::__generated::serde::Deserialize)]
+    #[serde(crate = "::crucible_client_runtime_rust::__generated::serde")]
+    #[non_exhaustive]
+    pub struct TextTotal {
+        /// Number of matching nodes proved by the search.
+        #[serde(rename = "count")]
+        pub count: Count,
+        /// Whether this is the complete count or a lower bound.
+        #[serde(rename = "relation")]
+        pub relation: TextTotalRelation,
+    }
+    impl ::std::fmt::Debug for TextTotal {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            let mut debug = f.debug_struct("TextTotal");
+            debug.field("count", &self.count);
+            debug.field("relation", &self.relation);
+            debug.finish()
+        }
+    }
+    impl TextTotal {
+        /// Starts a builder with all optional members absent.
+        pub fn builder() -> TextTotalBuilder { TextTotalBuilder::default() }
+        /// Number of matching nodes proved by the search.
+        pub fn count(&self) -> &Count { &self.count }
+        /// Whether this is the complete count or a lower bound.
+        pub fn relation(&self) -> &TextTotalRelation { &self.relation }
+    }
+    /// Builds TextTotal; build checks required members and applies modeled defaults.
+    #[derive(Clone, Default)]
+    pub struct TextTotalBuilder {
+        count: ::std::option::Option<Count>,
+        relation: ::std::option::Option<TextTotalRelation>,
+    }
+    impl ::std::fmt::Debug for TextTotalBuilder {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            let mut debug = f.debug_struct("TextTotalBuilder");
+            debug.field("count", &self.count);
+            debug.field("relation", &self.relation);
+            debug.finish()
+        }
+    }
+    impl TextTotalBuilder {
+        /// Number of matching nodes proved by the search.
+        pub fn count(mut self, value: impl ::std::convert::Into<Count>) -> Self { self.count = Some(value.into()); self }
+        /// Whether this is the complete count or a lower bound.
+        pub fn relation(mut self, value: impl ::std::convert::Into<TextTotalRelation>) -> Self { self.relation = Some(value.into()); self }
+        /// Builds the model; fails when a required member without a default is unset.
+        pub fn build(self) -> ::std::result::Result<TextTotal, ::crucible_client_runtime_rust::__generated::BuildError> {
+            Ok(TextTotal {
+                count: self.count.ok_or(::crucible_client_runtime_rust::__generated::build_error("TextTotal", "count"))?,
+                relation: self.relation.ok_or(::crucible_client_runtime_rust::__generated::build_error("TextTotal", "relation"))?,
+            })
+        }
+    }
+
+    /// How the full number of matches compares with the reported count.
+    /// This enum is open: new values can be added, so keep a value you do not know.
+    #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+    #[non_exhaustive]
+    pub enum TextTotalRelation {
+        /// Exactly this many nodes matched.
+        Eq,
+        /// At least this many nodes matched. More may exist.
+        Gte,
+        /// A value introduced by a newer service.
+        UnknownValue(::std::string::String),
+    }
+    impl TextTotalRelation {
+        pub fn as_str(&self) -> &str {
+            match self {
+                Self::Eq => "eq",
+                Self::Gte => "gte",
+                Self::UnknownValue(value) => value,
+            }
+        }
+    }
+    impl ::crucible_client_runtime_rust::__generated::open::Enum for TextTotalRelation {
+        fn as_str(&self) -> &str { self.as_str() }
+        fn from_string(value: ::std::string::String) -> Self {
+            match value.as_str() {
+                "eq" => Self::Eq,
+                "gte" => Self::Gte,
+                _ => Self::UnknownValue(value),
+            }
+        }
+    }
+    impl ::crucible_client_runtime_rust::__generated::serde::Serialize for TextTotalRelation {
+        fn serialize<S: ::crucible_client_runtime_rust::__generated::serde::Serializer>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error> {
+            ::crucible_client_runtime_rust::__generated::open::serialize_enum(self, serializer)
+        }
+    }
+    impl<'de> ::crucible_client_runtime_rust::__generated::serde::Deserialize<'de> for TextTotalRelation {
+        fn deserialize<D: ::crucible_client_runtime_rust::__generated::serde::Deserializer<'de>>(deserializer: D) -> ::std::result::Result<Self, D::Error> {
+            ::crucible_client_runtime_rust::__generated::open::deserialize_enum(deserializer)
+        }
+    }
+
+    /// More text matches exist beyond the ranked result window.
+    pub type TextWindowExhausted = bool;
+
     /// A tier's ceiling as a whole number of thousandths of a quoted unit, so
     /// fractional quoted units remain exact. Every quoted unit is a
     /// multiple of a thousand raw units, so no ceiling rounds when priced.
@@ -25878,12 +25564,10 @@ mod model {
         /// The service-assigned backup identifier.
         #[serde(rename = "backupId")]
         pub backup_id: GraphBackupId,
-        /// Stable token for this logical request. Generated clients populate
-        /// it when omitted; reuse it to retry after a lost response.
+        /// Token for this logical request. See [ClientToken](super::ClientToken).
         #[serde(rename = "clientToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub client_token: ::crucible_client_runtime_rust::__generated::Field<ClientToken>,
-        /// The current revision returned by a resource read. A stale value returns
-        /// ConflictException. Read again and reconcile before submitting a new request.
+        /// Revision from the last read. A stale value returns `versionMismatch`.
         #[serde(rename = "expectedRevision")]
         pub expected_revision: Revision,
         /// Choose a new expiration time or remove automatic expiration.
@@ -25908,12 +25592,10 @@ mod model {
         pub fn organization_id(&self) -> &OrganizationId { &self.organization_id }
         /// The service-assigned backup identifier.
         pub fn backup_id(&self) -> &GraphBackupId { &self.backup_id }
-        /// Stable token for this logical request. Generated clients populate
-        /// it when omitted; reuse it to retry after a lost response.
+        /// Token for this logical request. See [ClientToken](super::ClientToken).
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn client_token(&self) -> ::std::option::Option<&ClientToken> { self.client_token.value() }
-        /// The current revision returned by a resource read. A stale value returns
-        /// ConflictException. Read again and reconcile before submitting a new request.
+        /// Revision from the last read. A stale value returns `versionMismatch`.
         pub fn expected_revision(&self) -> &Revision { &self.expected_revision }
         /// Choose a new expiration time or remove automatic expiration.
         pub fn expiration(&self) -> &GraphBackupExpirationChange { &self.expiration }
@@ -25943,11 +25625,9 @@ mod model {
         pub fn organization_id(mut self, value: impl ::std::convert::Into<OrganizationId>) -> Self { self.organization_id = Some(value.into()); self }
         /// The service-assigned backup identifier.
         pub fn backup_id(mut self, value: impl ::std::convert::Into<GraphBackupId>) -> Self { self.backup_id = Some(value.into()); self }
-        /// Stable token for this logical request. Generated clients populate
-        /// it when omitted; reuse it to retry after a lost response.
+        /// Token for this logical request. See [ClientToken](super::ClientToken).
         pub fn client_token(mut self, value: impl ::std::convert::Into<ClientToken>) -> Self { self.client_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
-        /// The current revision returned by a resource read. A stale value returns
-        /// ConflictException. Read again and reconcile before submitting a new request.
+        /// Revision from the last read. A stale value returns `versionMismatch`.
         pub fn expected_revision(mut self, value: impl ::std::convert::Into<Revision>) -> Self { self.expected_revision = Some(value.into()); self }
         /// Choose a new expiration time or remove automatic expiration.
         pub fn expiration(mut self, value: impl ::std::convert::Into<GraphBackupExpirationChange>) -> Self { self.expiration = Some(value.into()); self }
@@ -26039,12 +25719,10 @@ mod model {
         /// The service-assigned schedule identifier.
         #[serde(rename = "scheduleId")]
         pub schedule_id: GraphBackupScheduleId,
-        /// Stable token for this logical request. Generated clients populate
-        /// it when omitted; reuse it to retry after a lost response.
+        /// Token for this logical request. See [ClientToken](super::ClientToken).
         #[serde(rename = "clientToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub client_token: ::crucible_client_runtime_rust::__generated::Field<ClientToken>,
-        /// The current revision returned by a resource read. A stale value returns
-        /// ConflictException. Read again and reconcile before submitting a new request.
+        /// Revision from the last read. A stale value returns `versionMismatch`.
         #[serde(rename = "expectedRevision")]
         pub expected_revision: Revision,
         /// Omit this field to leave it unchanged; send null to clear it.
@@ -26087,12 +25765,10 @@ mod model {
         pub fn organization_id(&self) -> &OrganizationId { &self.organization_id }
         /// The service-assigned schedule identifier.
         pub fn schedule_id(&self) -> &GraphBackupScheduleId { &self.schedule_id }
-        /// Stable token for this logical request. Generated clients populate
-        /// it when omitted; reuse it to retry after a lost response.
+        /// Token for this logical request. See [ClientToken](super::ClientToken).
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn client_token(&self) -> ::std::option::Option<&ClientToken> { self.client_token.value() }
-        /// The current revision returned by a resource read. A stale value returns
-        /// ConflictException. Read again and reconcile before submitting a new request.
+        /// Revision from the last read. A stale value returns `versionMismatch`.
         pub fn expected_revision(&self) -> &Revision { &self.expected_revision }
         /// Omit this field to leave it unchanged; send null to clear it.
         /// The value when present; inspect the public field to distinguish absent and null.
@@ -26143,11 +25819,9 @@ mod model {
         pub fn organization_id(mut self, value: impl ::std::convert::Into<OrganizationId>) -> Self { self.organization_id = Some(value.into()); self }
         /// The service-assigned schedule identifier.
         pub fn schedule_id(mut self, value: impl ::std::convert::Into<GraphBackupScheduleId>) -> Self { self.schedule_id = Some(value.into()); self }
-        /// Stable token for this logical request. Generated clients populate
-        /// it when omitted; reuse it to retry after a lost response.
+        /// Token for this logical request. See [ClientToken](super::ClientToken).
         pub fn client_token(mut self, value: impl ::std::convert::Into<ClientToken>) -> Self { self.client_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
-        /// The current revision returned by a resource read. A stale value returns
-        /// ConflictException. Read again and reconcile before submitting a new request.
+        /// Revision from the last read. A stale value returns `versionMismatch`.
         pub fn expected_revision(mut self, value: impl ::std::convert::Into<Revision>) -> Self { self.expected_revision = Some(value.into()); self }
         /// Omit this field to leave it unchanged; send null to clear it.
         pub fn name(mut self, value: impl ::std::convert::Into<BackupScheduleName>) -> Self { self.name = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
@@ -26261,12 +25935,10 @@ mod model {
         /// Send `null` to clear.
         #[serde(rename = "description", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub description: ::crucible_client_runtime_rust::__generated::Field<GraphDescription>,
-        /// The current revision returned by a resource read. A stale value returns
-        /// ConflictException. Read again and reconcile before submitting a new request.
+        /// Revision from the last read. A stale value returns `versionMismatch`.
         #[serde(rename = "expectedRevision")]
         pub expected_revision: Revision,
-        /// A token for this logical request. Generated clients supply one when omitted.
-        /// Reuse the same token and inputs when retrying a lost response.
+        /// Token for this logical request. See [ClientToken](super::ClientToken).
         #[serde(rename = "clientToken", default, skip_serializing_if = "::crucible_client_runtime_rust::__generated::Field::is_absent")]
         pub client_token: ::crucible_client_runtime_rust::__generated::Field<ClientToken>,
     }
@@ -26295,11 +25967,9 @@ mod model {
         /// Omit this field to leave it unchanged; send null to clear it.
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn member_description(&self) -> ::std::option::Option<&GraphDescription> { self.description.value() }
-        /// The current revision returned by a resource read. A stale value returns
-        /// ConflictException. Read again and reconcile before submitting a new request.
+        /// Revision from the last read. A stale value returns `versionMismatch`.
         pub fn expected_revision(&self) -> &Revision { &self.expected_revision }
-        /// A token for this logical request. Generated clients supply one when omitted.
-        /// Reuse the same token and inputs when retrying a lost response.
+        /// Token for this logical request. See [ClientToken](super::ClientToken).
         /// The value when present; inspect the public field to distinguish absent and null.
         pub fn client_token(&self) -> ::std::option::Option<&ClientToken> { self.client_token.value() }
     }
@@ -26336,11 +26006,9 @@ mod model {
         pub fn description(mut self, value: impl ::std::convert::Into<GraphDescription>) -> Self { self.description = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Clears this member by sending JSON null.
         pub fn clear_description(mut self) -> Self { self.description = ::crucible_client_runtime_rust::__generated::Field::Null; self }
-        /// The current revision returned by a resource read. A stale value returns
-        /// ConflictException. Read again and reconcile before submitting a new request.
+        /// Revision from the last read. A stale value returns `versionMismatch`.
         pub fn expected_revision(mut self, value: impl ::std::convert::Into<Revision>) -> Self { self.expected_revision = Some(value.into()); self }
-        /// A token for this logical request. Generated clients supply one when omitted.
-        /// Reuse the same token and inputs when retrying a lost response.
+        /// Token for this logical request. See [ClientToken](super::ClientToken).
         pub fn client_token(mut self, value: impl ::std::convert::Into<ClientToken>) -> Self { self.client_token = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Builds the model; fails when a required member without a default is unset.
         pub fn build(self) -> ::std::result::Result<UpdateGraphGroupInput, ::crucible_client_runtime_rust::__generated::BuildError> {
@@ -27076,9 +26744,9 @@ mod model {
         pub region: ::crucible_client_runtime_rust::__generated::Field<GraphHomeRegion>,
         /// Base-unit count: bytes for storage, recovery, import and egress; request
         /// counts for request meters; read, write, or compute units for those meters.
-        /// Recovery storage is the day's average bytes held, floored. Costs use
-        /// exact internal quantities before that rounding. Other storage uses
-        /// the held byte count for this day, not a monthly quantity.
+        /// Recovery storage is the day's average bytes held, floored. Costs are
+        /// computed before that rounding. Other storage uses the held byte count
+        /// for this day, not a monthly quantity.
         #[serde(rename = "quantity")]
         pub quantity: Count,
         /// This meter's share of the globally priced day's cost.
@@ -27111,9 +26779,9 @@ mod model {
         pub fn region(&self) -> ::std::option::Option<&GraphHomeRegion> { self.region.value() }
         /// Base-unit count: bytes for storage, recovery, import and egress; request
         /// counts for request meters; read, write, or compute units for those meters.
-        /// Recovery storage is the day's average bytes held, floored. Costs use
-        /// exact internal quantities before that rounding. Other storage uses
-        /// the held byte count for this day, not a monthly quantity.
+        /// Recovery storage is the day's average bytes held, floored. Costs are
+        /// computed before that rounding. Other storage uses the held byte count
+        /// for this day, not a monthly quantity.
         pub fn quantity(&self) -> &Count { &self.quantity }
         /// This meter's share of the globally priced day's cost.
         pub fn cost_micro_usd(&self) -> &MicroUsd { &self.cost_micro_usd }
@@ -27150,9 +26818,9 @@ mod model {
         pub fn region(mut self, value: impl ::std::convert::Into<GraphHomeRegion>) -> Self { self.region = ::crucible_client_runtime_rust::__generated::Field::Value(value.into()); self }
         /// Base-unit count: bytes for storage, recovery, import and egress; request
         /// counts for request meters; read, write, or compute units for those meters.
-        /// Recovery storage is the day's average bytes held, floored. Costs use
-        /// exact internal quantities before that rounding. Other storage uses
-        /// the held byte count for this day, not a monthly quantity.
+        /// Recovery storage is the day's average bytes held, floored. Costs are
+        /// computed before that rounding. Other storage uses the held byte count
+        /// for this day, not a monthly quantity.
         pub fn quantity(mut self, value: impl ::std::convert::Into<Count>) -> Self { self.quantity = Some(value.into()); self }
         /// This meter's share of the globally priced day's cost.
         pub fn cost_micro_usd(mut self, value: impl ::std::convert::Into<MicroUsd>) -> Self { self.cost_micro_usd = Some(value.into()); self }
@@ -27299,10 +26967,9 @@ mod model {
         /// `fieldList` names `query`. Do not automatically repeat the same query.
         QueryTimeout,
         /// A query ran, and its serialized result is larger than a synchronous
-        /// response may carry (5 MiB). `fieldList` names `query`, because the
-        /// remedy is a different statement: add or lower `LIMIT`, or page a
-        /// compatible ordered read with `keyset` pagination. Repeating it
-        /// unchanged fails the same way, so clients should not retry it.
+        /// response may carry (5 MiB). `fieldList` names `query`. Add or lower
+        /// `LIMIT`, or page a compatible ordered read with `keyset` pagination.
+        /// Repeating it unchanged fails the same way, so clients should not retry it.
         ResponseTooLarge,
         /// The request body exceeds 1 MiB, or the synchronous change exceeds
         /// 8 MiB of encoded data or 1,000 touched nodes or relationships.
@@ -27315,10 +26982,9 @@ mod model {
         /// It was refused before the rows were built, or as they passed the
         /// limit, so nothing partial comes back and a write it would have made
         /// was not applied.
-        /// `fieldList` names `query`, because the remedy is a different
-        /// statement: unwind shorter lists, filter or `LIMIT` the rows before an
-        /// `UNWIND`, or aggregate. Repeating it unchanged fails the same way, so
-        /// clients should not retry it.
+        /// `fieldList` names `query`. Unwind shorter lists, filter or `LIMIT` the
+        /// rows before an `UNWIND`, or aggregate. Repeating it unchanged fails the
+        /// same way, so clients should not retry it.
         RowLimitExceeded,
         /// The request names no operation: no method and path the API serves.
         UnknownOperation,
@@ -28522,6 +28188,11 @@ mod model {
                     value.validate(validator);
                 });
             }
+            if let ::crucible_client_runtime_rust::__generated::Field::Value(value) = &self.page_size {
+                validator.at("pageSize", |validator| {
+                    validator.range_integer(i128::from(*value), Some(1i128), Some(100i128));
+                });
+            }
         }
     }
 
@@ -28724,6 +28395,25 @@ mod model {
                 validator.at("scheduleId", |validator| {
                     validator.length(value.chars().count(), Some(36), Some(41));
                     validator.pattern(value, &PATTERN_24, "^gbs[_-]([a-z]{3}[0-9]-)?[0-9a-f]{32}$");
+                });
+            }
+        }
+    }
+
+    impl ::crucible_client_runtime_rust::__generated::validate::Validate for GetGraphByNameInput {
+        fn validate(&self, validator: &mut ::crucible_client_runtime_rust::__generated::validate::Validator) {
+            {
+                let value = &self.organization_id;
+                validator.at("organizationId", |validator| {
+                    validator.length(value.chars().count(), Some(28), Some(28));
+                    validator.pattern(value, &PATTERN_6, "^o_[0-9a-hjkmnp-tv-z]{26}$");
+                });
+            }
+            {
+                let value = &self.name;
+                validator.at("name", |validator| {
+                    validator.length(value.chars().count(), Some(1), Some(64));
+                    validator.pattern(value, &PATTERN_13, "^[^\\s\\x00-\\x1F\\x7F-\\x9F]([^\\x00-\\x1F\\x7F-\\x9F]*[^\\s\\x00-\\x1F\\x7F-\\x9F])?$");
                 });
             }
         }
@@ -30514,7 +30204,7 @@ mod errors {
         false,
         false,
         &[
-            ::crucible_client_runtime_rust::__generated::member_info("requestId", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_405, &[]),
+            ::crucible_client_runtime_rust::__generated::member_info("requestId", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_407, &[]),
             ::crucible_client_runtime_rust::__generated::member_info("message", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_104, &[]),
         ],
     );
@@ -30702,13 +30392,13 @@ mod errors {
         false,
         false,
         &[
-            ::crucible_client_runtime_rust::__generated::member_info("requestId", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_405, &[]),
+            ::crucible_client_runtime_rust::__generated::member_info("requestId", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_407, &[]),
             ::crucible_client_runtime_rust::__generated::member_info("message", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_104, &[]),
             ::crucible_client_runtime_rust::__generated::member_info("reason", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_69, &[]),
-            ::crucible_client_runtime_rust::__generated::member_info("resourceType", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_410, &[]),
-            ::crucible_client_runtime_rust::__generated::member_info("resourceId", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_407, &[]),
-            ::crucible_client_runtime_rust::__generated::member_info("field", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_501, &[]),
-            ::crucible_client_runtime_rust::__generated::member_info("retryAfterSeconds", ::crucible_client_runtime_rust::__generated::operation::Location::Header("retry-after"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_424, &[]),
+            ::crucible_client_runtime_rust::__generated::member_info("resourceType", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_412, &[]),
+            ::crucible_client_runtime_rust::__generated::member_info("resourceId", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_409, &[]),
+            ::crucible_client_runtime_rust::__generated::member_info("field", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_506, &[]),
+            ::crucible_client_runtime_rust::__generated::member_info("retryAfterSeconds", ::crucible_client_runtime_rust::__generated::operation::Location::Header("retry-after"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_426, &[]),
         ],
     ).with_retryable_reasons(::std::option::Option::Some("reason"), &["concurrentModification", "writeOutcomeUnknown"], false);
 
@@ -30825,9 +30515,9 @@ mod errors {
         true,
         false,
         &[
-            ::crucible_client_runtime_rust::__generated::member_info("requestId", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_405, &[]),
+            ::crucible_client_runtime_rust::__generated::member_info("requestId", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_407, &[]),
             ::crucible_client_runtime_rust::__generated::member_info("message", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_104, &[]),
-            ::crucible_client_runtime_rust::__generated::member_info("retryAfterSeconds", ::crucible_client_runtime_rust::__generated::operation::Location::Header("retry-after"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_424, &[]),
+            ::crucible_client_runtime_rust::__generated::member_info("retryAfterSeconds", ::crucible_client_runtime_rust::__generated::operation::Location::Header("retry-after"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_426, &[]),
         ],
     );
 
@@ -30960,10 +30650,10 @@ mod errors {
         false,
         false,
         &[
-            ::crucible_client_runtime_rust::__generated::member_info("requestId", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_405, &[]),
+            ::crucible_client_runtime_rust::__generated::member_info("requestId", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_407, &[]),
             ::crucible_client_runtime_rust::__generated::member_info("message", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_104, &[]),
-            ::crucible_client_runtime_rust::__generated::member_info("resourceType", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_410, &[]),
-            ::crucible_client_runtime_rust::__generated::member_info("resourceId", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_407, &[]),
+            ::crucible_client_runtime_rust::__generated::member_info("resourceType", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_412, &[]),
+            ::crucible_client_runtime_rust::__generated::member_info("resourceId", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_409, &[]),
         ],
     );
 
@@ -30997,22 +30687,13 @@ mod errors {
 
     /// A resource or spending quota has been reached.
     ///
-    /// Use `quotaCode` to choose recovery. Remove an unneeded resource, change
-    /// the applicable limit, or request a quota increase. Daily quotas clear at
-    /// the next UTC day; waiting briefly does not resolve them.
+    /// Use `quotaCode` to choose recovery. Daily quotas clear at the next UTC day.
+    /// For `organization.monthlySpendCap`, raise or remove the cap, or wait for
+    /// the next UTC month (`month` and `monthlyLimitMicroUsd` identify it). For
+    /// `organization.balance`, add credit or wait for active reservations to
+    /// release (see Balance).
     ///
-    /// For `organization.monthlySpendCap`, raise or remove the cap, or wait
-    /// for the next UTC month. `month` and `monthlyLimitMicroUsd` identify
-    /// the affected month and cap.
-    ///
-    /// For `organization.balance`, add credit or reduce the cost reserved by
-    /// active work. Rates play no part in the decision. A personal organization
-    /// created at signup is admitted while no usage has been priced against it in
-    /// the current month.
-    /// Long-running work can be refused when its estimated maximum cost exceeds
-    /// the amount available after existing reservations.
-    ///
-    /// A spending refusal does not delete stored data. Metadata reads and
+    /// Stored data is never deleted on a spending refusal; metadata reads and
     /// permitted cleanup remain available. A spend cap is organization-wide and
     /// approximate: it is judged after usage is recorded, so spending can pass it.
     #[derive(Clone, PartialEq, ::crucible_client_runtime_rust::__generated::serde::Serialize, ::crucible_client_runtime_rust::__generated::serde::Deserialize)]
@@ -31149,13 +30830,13 @@ mod errors {
         false,
         false,
         &[
-            ::crucible_client_runtime_rust::__generated::member_info("requestId", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_405, &[]),
+            ::crucible_client_runtime_rust::__generated::member_info("requestId", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_407, &[]),
             ::crucible_client_runtime_rust::__generated::member_info("message", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_104, &[]),
-            ::crucible_client_runtime_rust::__generated::member_info("quotaCode", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_384, &[]),
-            ::crucible_client_runtime_rust::__generated::member_info("resourceType", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_410, &[]),
-            ::crucible_client_runtime_rust::__generated::member_info("resourceId", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_407, &[]),
-            ::crucible_client_runtime_rust::__generated::member_info("month", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_343, &[]),
-            ::crucible_client_runtime_rust::__generated::member_info("monthlyLimitMicroUsd", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_455, &[]),
+            ::crucible_client_runtime_rust::__generated::member_info("quotaCode", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_386, &[]),
+            ::crucible_client_runtime_rust::__generated::member_info("resourceType", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_412, &[]),
+            ::crucible_client_runtime_rust::__generated::member_info("resourceId", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_409, &[]),
+            ::crucible_client_runtime_rust::__generated::member_info("month", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_345, &[]),
+            ::crucible_client_runtime_rust::__generated::member_info("monthlyLimitMicroUsd", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_457, &[]),
         ],
     );
 
@@ -31275,10 +30956,10 @@ mod errors {
         true,
         false,
         &[
-            ::crucible_client_runtime_rust::__generated::member_info("requestId", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_405, &[]),
+            ::crucible_client_runtime_rust::__generated::member_info("requestId", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_407, &[]),
             ::crucible_client_runtime_rust::__generated::member_info("message", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_104, &[]),
-            ::crucible_client_runtime_rust::__generated::member_info("reason", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_451, &[]),
-            ::crucible_client_runtime_rust::__generated::member_info("retryAfterSeconds", ::crucible_client_runtime_rust::__generated::operation::Location::Header("retry-after"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_424, &[]),
+            ::crucible_client_runtime_rust::__generated::member_info("reason", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_453, &[]),
+            ::crucible_client_runtime_rust::__generated::member_info("retryAfterSeconds", ::crucible_client_runtime_rust::__generated::operation::Location::Header("retry-after"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_426, &[]),
         ],
     );
 
@@ -31406,10 +31087,10 @@ mod errors {
         true,
         true,
         &[
-            ::crucible_client_runtime_rust::__generated::member_info("requestId", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_405, &[]),
+            ::crucible_client_runtime_rust::__generated::member_info("requestId", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_407, &[]),
             ::crucible_client_runtime_rust::__generated::member_info("message", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_104, &[]),
-            ::crucible_client_runtime_rust::__generated::member_info("quotaCode", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_384, &[]),
-            ::crucible_client_runtime_rust::__generated::member_info("retryAfterSeconds", ::crucible_client_runtime_rust::__generated::operation::Location::Header("retry-after"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_424, &[]),
+            ::crucible_client_runtime_rust::__generated::member_info("quotaCode", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_386, &[]),
+            ::crucible_client_runtime_rust::__generated::member_info("retryAfterSeconds", ::crucible_client_runtime_rust::__generated::operation::Location::Header("retry-after"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_426, &[]),
         ],
     );
 
@@ -31561,11 +31242,11 @@ mod errors {
         false,
         false,
         &[
-            ::crucible_client_runtime_rust::__generated::member_info("requestId", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_405, &[]),
+            ::crucible_client_runtime_rust::__generated::member_info("requestId", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_407, &[]),
             ::crucible_client_runtime_rust::__generated::member_info("message", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_104, &[]),
-            ::crucible_client_runtime_rust::__generated::member_info("reason", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_500, &[]),
-            ::crucible_client_runtime_rust::__generated::member_info("fieldList", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_499, &[]),
-            ::crucible_client_runtime_rust::__generated::member_info("writeId", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_503, &[]),
+            ::crucible_client_runtime_rust::__generated::member_info("reason", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_505, &[]),
+            ::crucible_client_runtime_rust::__generated::member_info("fieldList", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_504, &[]),
+            ::crucible_client_runtime_rust::__generated::member_info("writeId", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_508, &[]),
         ],
     );
 
@@ -31603,40 +31284,40 @@ mod errors {
 pub use errors::{AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ServiceUnavailableException, ThrottlingException, ValidationException};
 #[doc(inline)]
 #[allow(unused_imports, deprecated)]
-pub use model::{ActiveExportSlot, ActiveExportSlotList, ActiveImportSummaryList, Actor, AdditionalBackupRegions, AlgorithmJobMaxCostMicroUsd, AuditAction, AuditActionList, AuditActor, AuditActorId, AuditActorKind, AuditActorType, AuditBucketSizeSeconds, AuditConfigurationData, AuditCredentialKind, AuditEventCategory, AuditEventData, AuditEventId, AuditEventList, AuditOutcome, AuditOutcomeList, AuditPermission, AuditRequest, AuditResource, AuditResourceId, AuditResourceType, AuditSearchData, AuditSearchExclusion, AuditSearchExclusionList, AuditSearchFailureReason, AuditSearchId, AuditSearchStatus, AuditText, AuditTimelineBucket, AuditTimelineBucketList, AwsErrorCode, AwsRegion, BackupRestoreSource, BackupRetentionSeconds, BackupScheduleName, BackupScheduleRetentionInputSeconds, BalanceData, BalanceMicroUsd, BatchGetGraphFailure, BatchGetGraphFailureCode, BatchGetGraphFailures, BatchGetGraphInput, BatchGetGraphOutput, BatchGraphIds, BusiestGraph, BusiestGraphList, BusiestGraphMaxResults, BusiestGraphSortKey, ByteCount, CancelExportInput, CancelExportOutput, CancelImportInput, CancelImportOutput, CancelQueryJobInput, CancelQueryJobOutput, Carried, ClientToken, ColdOpen, ColumnList, CompleteImportFileUploadInput, CompleteImportFileUploadOutput, ComputeUnits, ConflictExceptionReason, Count, CreateExportInput, CreateExportOutput, CreateGraphBackupInput, CreateGraphBackupOutput, CreateGraphBackupScheduleInput, CreateGraphBackupScheduleOutput, CreateGraphGroupInput, CreateGraphGroupOutput, CreateGraphInput, CreateGraphOutput, CreateGraphRestoreJobInput, CreateGraphRestoreJobOutput, CreateImportInput, CreateImportOutput, CreateIndexInput, CreateIndexOutput, CreateQueryJobInput, CreateQueryJobOutput, CsvCharacter, CsvOptions, CustomerS3ExportDestination, Date, DateTime, DeleteGraphBackupInput, DeleteGraphBackupScheduleInput, DeleteGraphGroupInput, DeleteGraphGroupOutput, DeleteGraphHistoryInput, DeleteGraphInput, DeleteIndexInput, DeleteIndexOutput, Enabled, ErrorCode, ErrorMessage, EstimateQueryInput, EstimateQueryOutput, ExecuteQueryInput, ExecuteQueryOutput, ExportCounts, ExportDestination, ExportDestinationAccessible, ExportDestinationTestFailureReason, ExportDestinationTestStep, ExportFailureDetail, ExportFailureReason, ExportFormat, ExportId, ExportJobData, ExportResult, ExportSnapshotCounts, ExportStatus, ExportStatuses, ExportSummary, ExportSummaryList, FilterFlag, GetAuditConfigurationInput, GetAuditConfigurationOutput, GetAuditSearchInput, GetAuditSearchOutput, GetBalanceInput, GetBalanceOutput, GetExportConnectorInput, GetExportConnectorOutput, GetExportInput, GetExportOutput, GetGraphBackupInput, GetGraphBackupOutput, GetGraphBackupScheduleInput, GetGraphBackupScheduleOutput, GetGraphGroupInput, GetGraphGroupOutput, GetGraphHistoryInput, GetGraphHistoryOutput, GetGraphHistoryPolicyInput, GetGraphHistoryPolicyOutput, GetGraphInput, GetGraphMetricsInput, GetGraphMetricsOutput, GetGraphOutput, GetGraphRestoreJobInput, GetGraphRestoreJobOutput, GetImportConnectorInput, GetImportConnectorOutput, GetImportInput, GetImportOutput, GetIndexInput, GetIndexOutput, GetOrganizationMetricsInput, GetOrganizationMetricsOutput, GetQueryJobInput, GetQueryJobOutput, GetSpendCapInput, GetSpendCapOutput, GetUsageInput, GetUsageOutput, GetWriteInput, GetWriteOutput, GraphBackupData, GraphBackupDisableReason, GraphBackupExpirationChange, GraphBackupFrequency, GraphBackupId, GraphBackupOrigin, GraphBackupPhase, GraphBackupProgress, GraphBackupRegionalCopies, GraphBackupRegionalCopy, GraphBackupRegionalCopyStatus, GraphBackupScheduleActivation, GraphBackupScheduleData, GraphBackupScheduleId, GraphBackupScheduleOrigin, GraphBackupScheduleStatus, GraphBackupScheduleStatuses, GraphBackupScheduleSummary, GraphBackupScheduleSummaryList, GraphBackupStatus, GraphBackupStatuses, GraphBackupSummary, GraphBackupSummaryList, GraphData, GraphDescription, GraphGeneration, GraphGroupData, GraphGroupId, GraphGroupList, GraphHistoryData, GraphHistoryId, GraphHistoryPolicyData, GraphHistoryStatus, GraphHistoryStatuses, GraphHistorySummary, GraphHistorySummaryList, GraphHomeRegion, GraphId, GraphImportSummary, GraphList, GraphName, GraphReadView, GraphRestoreJobData, GraphRestoreJobId, GraphRestoreJobStatus, GraphRestoreJobStatuses, GraphRestoreJobSummary, GraphRestoreJobSummaryList, GraphRestorePhase, GraphRestoreProgress, GraphRestoreResult, GraphRestoreSource, GraphSchemaPreview, GraphSearchCoverage, GraphSearchLabel, GraphSearchLabels, GraphSearchMetadata, GraphSearchStatus, GraphStatus, GraphSummary, GraphSummaryList, HistoricalReadView, HistoryIntervalData, HistoryIntervalId, HistoryIntervalList, HistoryPolicy, HistoryPolicyApplicationStatus, HistoryPolicyFailureReason, HistoryRestoreSource, HistoryRetention, HistoryRetentionSeconds, HttpStatusCode, IamPolicyJson, IamRoleArn, ImportAttention, ImportCounts, ImportDiscovery, ImportFailureReason, ImportFileList, ImportFileName, ImportFileSize, ImportFileSpec, ImportFileState, ImportFileStateList, ImportFileStatus, ImportFormat, ImportHeaderLine, ImportId, ImportJobData, ImportMapping, ImportMappingGlob, ImportMappingList, ImportPart, ImportPartList, ImportPhase, ImportSampleKeys, ImportSource, ImportSourceFailureReason, ImportSourceObjectProbeStatus, ImportSourceState, ImportStatus, ImportSummary, ImportSummaryStatus, ImportUpload, IndexBuildPhase, IndexData, IndexFailureReason, IndexId, IndexList, IndexOrder, IndexSortDirection, IndexSortKey, IndexStatus, IndexType, IndexUsage, IndexUsageList, JobKind, JobOutcome, JobUsageOutcome, JobsFinished, JobsFinishedList, LabelName, LimitRefusalList, LimitRefusals, ListActiveExportsInput, ListActiveExportsOutput, ListBusiestGraphsInput, ListBusiestGraphsOutput, ListExportsInput, ListExportsOutput, ListGraphBackupSchedulesInput, ListGraphBackupSchedulesOutput, ListGraphBackupsInput, ListGraphBackupsOutput, ListGraphGroupsInput, ListGraphGroupsOutput, ListGraphHistoriesInput, ListGraphHistoriesOutput, ListGraphHistoryIntervalsInput, ListGraphHistoryIntervalsOutput, ListGraphRestoreJobsInput, ListGraphRestoreJobsOutput, ListGraphsInput, ListGraphsOutput, ListIndexesInput, ListIndexesOutput, ListQueryJobResultsInput, ListQueryJobResultsOutput, ListQueryJobsInput, ListQueryJobsOutput, ListRatesInput, ListRatesOutput, ListRegionsInput, ListRegionsOutput, ListUsageDaysInput, ListUsageDaysOutput, ListUsageLineItemsInput, ListUsageLineItemsOutput, MaxResults, MetadataCurrent, MeterId, MeterMilliUnits, MeterTotal, MeterTotalList, MeterUnit, MetricLatency, MetricMaxResults, MetricPeriod, MetricPeriodList, MetricPeriodSeconds, MetricTotals, MicroUsd, Microseconds, Milliseconds, Month, NameList, NeedsAttention, NextToken, NodeKey, NodeLabelData, NodeLabelList, NodeLabelSet, NodeLabels, NodeValue, OrganizationId, PathNodes, PathRelationships, PathValue, PrincipalId, PrincipalType, ProbeImportSourceObject, PropertyName, PutGraphGroupMembershipInput, PutGraphGroupMembershipOutput, PutGraphHistoryPolicyInput, PutGraphHistoryPolicyOutput, QueryEstimateExecutionClass, QueryExecutionMode, QueryJobData, QueryJobFailureReason, QueryJobId, QueryJobList, QueryJobNodePropertyResult, QueryJobNotice, QueryJobResult, QueryJobResultValueType, QueryJobRowsResult, QueryJobStatus, QueryJobStatuses, QueryJobSummary, QueryPageSize, QueryPaginationMode, QueryParameters, QueryStatement, QueryStats, QuotaCode, RankingExact, Rate, RateList, RateSource, RateTier, RateTierList, ReadUnits, RecordedLabel, RecoveryCount, RecoveryFailureReason, Refreshing, RegionCapability, RegionCapabilityList, RegionDisplayName, RegionStatus, RegionSummary, RegionSummaryList, RejectedWrites, RelationshipValue, Replayed, RequestId, ResolvedGraphReadView, ResourceId, ResourceLocation, ResourceType, RestoreCarried, ResultBoolean, ResultColumnName, ResultFloat, ResultInteger, ResultLabel, ResultProperties, ResultPropertyName, ResultRelationshipLabel, ResultRow, ResultString, ResultValue, ResultValues, RetryAfterSeconds, RevertGraphInput, RevertGraphOutput, Revision, Role, RoleScopeType, RowList, S3BucketName, S3ImportSource, S3ImportSourceState, S3KeyPrefix, S3ObjectKey, SampleDataset, SchemaCompleteness, SchemaName, SchemaPreviewCoverage, SchemaPreviewEdge, SchemaPreviewEdgeList, SchemaPreviewFreshness, SchemaPreviewNode, SchemaPreviewNodeId, SchemaPreviewNodeList, SchemaPreviewStatus, SchemaVocabulary, SearchText, ServiceUnavailableReason, SkipFirstLine, SourceAccessible, SpendCapData, SpendCapMicroUsd, SpendCapReached, StartAuditSearchInput, StartAuditSearchOutput, StartExportInput, StartExportOutput, StartImportFileUploadInput, StartImportFileUploadOutput, StartImportInput, StartImportOutput, StoppedStatements, TestExportDestinationInput, TestExportDestinationOutput, TestImportSourceInput, TestImportSourceOutput, TierCeilingMilliUnits, TierPool, Truncated, UpdateGraphBackupInput, UpdateGraphBackupOutput, UpdateGraphBackupScheduleInput, UpdateGraphBackupScheduleOutput, UpdateGraphGroupInput, UpdateGraphGroupOutput, UpdateGraphInput, UpdateGraphOutput, UploadImportSource, UploadImportSourceState, UploadPartNumber, UploadUrl, UploadedPartNumberList, UsageDay, UsageDayList, UsageDayMeter, UsageDayMeterList, UsageEstimate, UsageLineItem, UsageLineItemList, UsageLineMeter, UsageLineMeterList, UsageStatus, ValidationExceptionField, ValidationExceptionFieldList, ValidationExceptionReason, ValidationFieldName, WriteData, WriteId, WriteRejectionReason, WriteStatus, WriteUnits};
+pub use model::{ActiveExportSlot, ActiveExportSlotList, ActiveImportSummaryList, Actor, AdditionalBackupRegions, AlgorithmJobMaxCostMicroUsd, AuditAction, AuditActionList, AuditActor, AuditActorId, AuditActorKind, AuditActorType, AuditBucketSizeSeconds, AuditConfigurationData, AuditCredentialKind, AuditEventCategory, AuditEventData, AuditEventId, AuditEventList, AuditOutcome, AuditOutcomeList, AuditPermission, AuditRequest, AuditResource, AuditResourceId, AuditResourceType, AuditSearchData, AuditSearchExclusion, AuditSearchExclusionList, AuditSearchFailureReason, AuditSearchId, AuditSearchStatus, AuditText, AuditTimelineBucket, AuditTimelineBucketList, AwsErrorCode, AwsRegion, BackupRestoreSource, BackupRetentionSeconds, BackupScheduleName, BackupScheduleRetentionInputSeconds, BalanceData, BalanceMicroUsd, BatchGetGraphFailure, BatchGetGraphFailureCode, BatchGetGraphFailures, BatchGetGraphInput, BatchGetGraphOutput, BatchGraphIds, BusiestGraph, BusiestGraphList, BusiestGraphMaxResults, BusiestGraphSortKey, ByteCount, CancelExportInput, CancelExportOutput, CancelImportInput, CancelImportOutput, CancelQueryJobInput, CancelQueryJobOutput, Carried, ClientToken, ColdOpen, ColumnList, CompleteImportFileUploadInput, CompleteImportFileUploadOutput, ComputeUnits, ConflictExceptionReason, Count, CreateExportInput, CreateExportOutput, CreateGraphBackupInput, CreateGraphBackupOutput, CreateGraphBackupScheduleInput, CreateGraphBackupScheduleOutput, CreateGraphGroupInput, CreateGraphGroupOutput, CreateGraphInput, CreateGraphOutput, CreateGraphRestoreJobInput, CreateGraphRestoreJobOutput, CreateImportInput, CreateImportOutput, CreateIndexInput, CreateIndexOutput, CreateQueryJobInput, CreateQueryJobOutput, CsvCharacter, CsvOptions, CustomerS3ExportDestination, Date, DateTime, DeleteGraphBackupInput, DeleteGraphBackupScheduleInput, DeleteGraphGroupInput, DeleteGraphGroupOutput, DeleteGraphHistoryInput, DeleteGraphInput, DeleteIndexInput, DeleteIndexOutput, Enabled, ErrorCode, ErrorMessage, EstimateQueryInput, EstimateQueryOutput, ExecuteQueryInput, ExecuteQueryOutput, ExportCounts, ExportDestination, ExportDestinationAccessible, ExportDestinationTestFailureReason, ExportDestinationTestStep, ExportFailureDetail, ExportFailureReason, ExportFormat, ExportId, ExportJobData, ExportResult, ExportSnapshotCounts, ExportStatus, ExportStatuses, ExportSummary, ExportSummaryList, FilterFlag, GetAuditConfigurationInput, GetAuditConfigurationOutput, GetAuditSearchInput, GetAuditSearchOutput, GetBalanceInput, GetBalanceOutput, GetExportConnectorInput, GetExportConnectorOutput, GetExportInput, GetExportOutput, GetGraphBackupInput, GetGraphBackupOutput, GetGraphBackupScheduleInput, GetGraphBackupScheduleOutput, GetGraphByNameInput, GetGraphByNameOutput, GetGraphGroupInput, GetGraphGroupOutput, GetGraphHistoryInput, GetGraphHistoryOutput, GetGraphHistoryPolicyInput, GetGraphHistoryPolicyOutput, GetGraphInput, GetGraphMetricsInput, GetGraphMetricsOutput, GetGraphOutput, GetGraphRestoreJobInput, GetGraphRestoreJobOutput, GetImportConnectorInput, GetImportConnectorOutput, GetImportInput, GetImportOutput, GetIndexInput, GetIndexOutput, GetOrganizationMetricsInput, GetOrganizationMetricsOutput, GetQueryJobInput, GetQueryJobOutput, GetSpendCapInput, GetSpendCapOutput, GetUsageInput, GetUsageOutput, GetWriteInput, GetWriteOutput, GraphBackupData, GraphBackupDisableReason, GraphBackupExpirationChange, GraphBackupFrequency, GraphBackupId, GraphBackupOrigin, GraphBackupPhase, GraphBackupProgress, GraphBackupRegionalCopies, GraphBackupRegionalCopy, GraphBackupRegionalCopyStatus, GraphBackupScheduleActivation, GraphBackupScheduleData, GraphBackupScheduleId, GraphBackupScheduleOrigin, GraphBackupScheduleStatus, GraphBackupScheduleStatuses, GraphBackupScheduleSummary, GraphBackupScheduleSummaryList, GraphBackupStatus, GraphBackupStatuses, GraphBackupSummary, GraphBackupSummaryList, GraphData, GraphDescription, GraphGeneration, GraphGroupData, GraphGroupId, GraphGroupList, GraphHistoryData, GraphHistoryId, GraphHistoryPolicyData, GraphHistoryStatus, GraphHistoryStatuses, GraphHistorySummary, GraphHistorySummaryList, GraphHomeRegion, GraphId, GraphImportSummary, GraphList, GraphName, GraphReadView, GraphRestoreJobData, GraphRestoreJobId, GraphRestoreJobStatus, GraphRestoreJobStatuses, GraphRestoreJobSummary, GraphRestoreJobSummaryList, GraphRestorePhase, GraphRestoreProgress, GraphRestoreResult, GraphRestoreSource, GraphSchemaPreview, GraphSearchCoverage, GraphSearchLabel, GraphSearchLabels, GraphSearchMetadata, GraphSearchStatus, GraphStatus, GraphSummary, GraphSummaryList, HistoricalReadView, HistoryIntervalData, HistoryIntervalId, HistoryIntervalList, HistoryPolicy, HistoryPolicyApplicationStatus, HistoryPolicyFailureReason, HistoryRestoreSource, HistoryRetention, HistoryRetentionSeconds, HttpStatusCode, IamPolicyJson, IamRoleArn, ImportAttention, ImportCounts, ImportDiscovery, ImportFailureReason, ImportFileList, ImportFileName, ImportFileSize, ImportFileSpec, ImportFileState, ImportFileStateList, ImportFileStatus, ImportFormat, ImportHeaderLine, ImportId, ImportJobData, ImportMapping, ImportMappingGlob, ImportMappingList, ImportPart, ImportPartList, ImportPhase, ImportSampleKeys, ImportSource, ImportSourceFailureReason, ImportSourceObjectProbeStatus, ImportSourceState, ImportStatus, ImportSummary, ImportSummaryStatus, ImportUpload, IndexBuildPhase, IndexData, IndexFailureReason, IndexId, IndexList, IndexOrder, IndexSortDirection, IndexSortKey, IndexStatus, IndexType, IndexUsage, IndexUsageList, JobKind, JobOutcome, JobUsageOutcome, JobsFinished, JobsFinishedList, LabelName, LimitRefusalList, LimitRefusals, ListActiveExportsInput, ListActiveExportsOutput, ListBusiestGraphsInput, ListBusiestGraphsOutput, ListExportsInput, ListExportsOutput, ListGraphBackupSchedulesInput, ListGraphBackupSchedulesOutput, ListGraphBackupsInput, ListGraphBackupsOutput, ListGraphGroupsInput, ListGraphGroupsOutput, ListGraphHistoriesInput, ListGraphHistoriesOutput, ListGraphHistoryIntervalsInput, ListGraphHistoryIntervalsOutput, ListGraphRestoreJobsInput, ListGraphRestoreJobsOutput, ListGraphsInput, ListGraphsOutput, ListIndexesInput, ListIndexesOutput, ListQueryJobResultsInput, ListQueryJobResultsOutput, ListQueryJobsInput, ListQueryJobsOutput, ListRatesInput, ListRatesOutput, ListRegionsInput, ListRegionsOutput, ListUsageDaysInput, ListUsageDaysOutput, ListUsageLineItemsInput, ListUsageLineItemsOutput, MaxResults, MetadataCurrent, MeterId, MeterMilliUnits, MeterTotal, MeterTotalList, MeterUnit, MetricLatency, MetricMaxResults, MetricPeriod, MetricPeriodList, MetricPeriodSeconds, MetricTotals, MicroUsd, Microseconds, Milliseconds, Month, NameList, NeedsAttention, NextToken, NodeKey, NodeLabelData, NodeLabelList, NodeLabelSet, NodeLabels, NodeValue, OrganizationId, PathNodes, PathRelationships, PathValue, PrincipalId, PrincipalType, ProbeImportSourceObject, PropertyName, PutGraphGroupMembershipInput, PutGraphGroupMembershipOutput, PutGraphHistoryPolicyInput, PutGraphHistoryPolicyOutput, QueryEstimateExecutionClass, QueryExecutionMode, QueryJobData, QueryJobFailureReason, QueryJobId, QueryJobList, QueryJobNodePropertyResult, QueryJobNotice, QueryJobResult, QueryJobResultValueType, QueryJobRowsResult, QueryJobStatus, QueryJobStatuses, QueryJobSummary, QueryPageSize, QueryPaginationMode, QueryParameters, QueryStatement, QueryStats, QuotaCode, RankingExact, Rate, RateList, RateSource, RateTier, RateTierList, ReadUnits, RecordedLabel, RecoveryCount, RecoveryFailureReason, Refreshing, RegionCapability, RegionCapabilityList, RegionDisplayName, RegionStatus, RegionSummary, RegionSummaryList, RejectedWrites, RelationshipValue, Replayed, RequestId, ResolvedGraphReadView, ResourceId, ResourceLocation, ResourceType, RestoreCarried, ResultBoolean, ResultColumnName, ResultFloat, ResultInteger, ResultLabel, ResultProperties, ResultPropertyName, ResultRelationshipLabel, ResultRow, ResultString, ResultValue, ResultValues, RetryAfterSeconds, RevertGraphInput, RevertGraphOutput, Revision, Role, RoleScopeType, RowList, S3BucketName, S3ImportSource, S3ImportSourceState, S3KeyPrefix, S3ObjectKey, SampleDataset, SchemaCompleteness, SchemaName, SchemaPreviewCoverage, SchemaPreviewEdge, SchemaPreviewEdgeList, SchemaPreviewFreshness, SchemaPreviewNode, SchemaPreviewNodeId, SchemaPreviewNodeList, SchemaPreviewStatus, SchemaVocabulary, SearchText, ServiceUnavailableReason, SkipFirstLine, SourceAccessible, SpendCapData, SpendCapMicroUsd, SpendCapReached, StartAuditSearchInput, StartAuditSearchOutput, StartExportInput, StartExportOutput, StartImportFileUploadInput, StartImportFileUploadOutput, StartImportInput, StartImportOutput, StoppedStatements, TestExportDestinationInput, TestExportDestinationOutput, TestImportSourceInput, TestImportSourceOutput, TextTotal, TextTotalRelation, TextWindowExhausted, TierCeilingMilliUnits, TierPool, Truncated, UpdateGraphBackupInput, UpdateGraphBackupOutput, UpdateGraphBackupScheduleInput, UpdateGraphBackupScheduleOutput, UpdateGraphGroupInput, UpdateGraphGroupOutput, UpdateGraphInput, UpdateGraphOutput, UploadImportSource, UploadImportSourceState, UploadPartNumber, UploadUrl, UploadedPartNumberList, UsageDay, UsageDayList, UsageDayMeter, UsageDayMeterList, UsageEstimate, UsageLineItem, UsageLineItemList, UsageLineMeter, UsageLineMeterList, UsageStatus, ValidationExceptionField, ValidationExceptionFieldList, ValidationExceptionReason, ValidationFieldName, WriteData, WriteId, WriteRejectionReason, WriteStatus, WriteUnits};
 
 #[allow(dead_code, unused_imports)]
 mod __redaction {
     use ::crucible_client_runtime_rust::__generated::operation::Redaction;
-    pub(super) static R_0: Redaction = Redaction::Structure(&[("requestId", &R_405), ("message", &R_104)]);
-    pub(super) static R_1: Redaction = Redaction::Structure(&[("graphId", &R_205), ("exportId", &R_117)]);
+    pub(super) static R_0: Redaction = Redaction::Structure(&[("requestId", &R_407), ("message", &R_104)]);
+    pub(super) static R_1: Redaction = Redaction::Structure(&[("graphId", &R_207), ("exportId", &R_117)]);
     pub(super) static R_2: Redaction = Redaction::List(&R_1);
-    pub(super) static R_3: Redaction = Redaction::List(&R_269);
-    pub(super) static R_4: Redaction = Redaction::Structure(&[("actorType", &R_358), ("actorId", &R_357), ("label", &R_392)]);
-    pub(super) static R_5: Redaction = Redaction::List(&R_204);
+    pub(super) static R_3: Redaction = Redaction::List(&R_271);
+    pub(super) static R_4: Redaction = Redaction::Structure(&[("actorType", &R_360), ("actorId", &R_359), ("label", &R_394)]);
+    pub(super) static R_5: Redaction = Redaction::List(&R_206);
     pub(super) static R_6: Redaction = Redaction::Public;
     pub(super) static R_7: Redaction = Redaction::Public;
     pub(super) static R_8: Redaction = Redaction::List(&R_7);
-    pub(super) static R_9: Redaction = Redaction::Structure(&[("actorType", &R_11), ("actorId", &R_10), ("label", &R_392)]);
+    pub(super) static R_9: Redaction = Redaction::Structure(&[("actorType", &R_11), ("actorId", &R_10), ("label", &R_394)]);
     pub(super) static R_10: Redaction = Redaction::Public;
     pub(super) static R_11: Redaction = Redaction::Public;
     pub(super) static R_12: Redaction = Redaction::Public;
     pub(super) static R_13: Redaction = Redaction::Public;
-    pub(super) static R_14: Redaction = Redaction::Structure(&[("metadataReads", &R_102), ("dataAccess", &R_102), ("updatedAt", &R_93), ("updatedBy", &R_357)]);
+    pub(super) static R_14: Redaction = Redaction::Structure(&[("metadataReads", &R_102), ("dataAccess", &R_102), ("updatedAt", &R_93), ("updatedBy", &R_359)]);
     pub(super) static R_15: Redaction = Redaction::Public;
     pub(super) static R_16: Redaction = Redaction::Public;
-    pub(super) static R_17: Redaction = Redaction::Structure(&[("id", &R_18), ("occurredAt", &R_93), ("requestId", &R_405), ("actor", &R_9), ("action", &R_7), ("category", &R_16), ("permission", &R_22), ("scope", &R_24), ("outcome", &R_20), ("statusCode", &R_239), ("errorCode", &R_103), ("durationMilliseconds", &R_342), ("meteredReadUnits", &R_391), ("request", &R_23), ("target", &R_24), ("credentialType", &R_15), ("credentialId", &R_10)]);
+    pub(super) static R_17: Redaction = Redaction::Structure(&[("id", &R_18), ("occurredAt", &R_93), ("requestId", &R_407), ("actor", &R_9), ("action", &R_7), ("category", &R_16), ("permission", &R_22), ("scope", &R_24), ("outcome", &R_20), ("statusCode", &R_241), ("errorCode", &R_103), ("durationMilliseconds", &R_344), ("meteredReadUnits", &R_393), ("request", &R_23), ("target", &R_24), ("credentialType", &R_15), ("credentialId", &R_10)]);
     pub(super) static R_18: Redaction = Redaction::Public;
     pub(super) static R_19: Redaction = Redaction::List(&R_17);
     pub(super) static R_20: Redaction = Redaction::Public;
     pub(super) static R_21: Redaction = Redaction::List(&R_20);
     pub(super) static R_22: Redaction = Redaction::Public;
     pub(super) static R_23: Redaction = Redaction::Public;
-    pub(super) static R_24: Redaction = Redaction::Structure(&[("resourceType", &R_26), ("resourceId", &R_407), ("label", &R_392)]);
+    pub(super) static R_24: Redaction = Redaction::Structure(&[("resourceType", &R_26), ("resourceId", &R_409), ("label", &R_394)]);
     pub(super) static R_25: Redaction = Redaction::Public;
     pub(super) static R_26: Redaction = Redaction::Public;
     pub(super) static R_27: Redaction = Redaction::Structure(&[("id", &R_31), ("status", &R_32), ("createdAt", &R_93), ("expiresAt", &R_93), ("failureReason", &R_30), ("completedAt", &R_93), ("deadlineAt", &R_93), ("occurredAfter", &R_93), ("occurredBefore", &R_93)]);
-    pub(super) static R_28: Redaction = Redaction::Structure(&[("actorType", &R_12), ("actorId", &R_10), ("actorText", &R_33), ("actions", &R_8), ("resourceType", &R_410), ("resourceId", &R_25), ("resourceText", &R_33), ("outcomes", &R_21), ("requestId", &R_405)]);
+    pub(super) static R_28: Redaction = Redaction::Structure(&[("actorType", &R_12), ("actorId", &R_10), ("actorText", &R_33), ("actions", &R_8), ("resourceType", &R_412), ("resourceId", &R_25), ("resourceText", &R_33), ("outcomes", &R_21), ("requestId", &R_407)]);
     pub(super) static R_29: Redaction = Redaction::List(&R_28);
     pub(super) static R_30: Redaction = Redaction::Public;
     pub(super) static R_31: Redaction = Redaction::Public;
@@ -31646,77 +31327,77 @@ mod __redaction {
     pub(super) static R_35: Redaction = Redaction::List(&R_34);
     pub(super) static R_36: Redaction = Redaction::Public;
     pub(super) static R_37: Redaction = Redaction::Public;
-    pub(super) static R_38: Redaction = Redaction::Structure(&[("backupId", &R_172)]);
+    pub(super) static R_38: Redaction = Redaction::Structure(&[("backupId", &R_174)]);
     pub(super) static R_39: Redaction = Redaction::Public;
     pub(super) static R_40: Redaction = Redaction::Public;
     pub(super) static R_41: Redaction = Redaction::Public;
-    pub(super) static R_42: Redaction = Redaction::Structure(&[("balanceMicroUsd", &R_43), ("creditLimitMicroUsd", &R_340), ("creditLimitExpiresAt", &R_93), ("heldMicroUsd", &R_340), ("availableMicroUsd", &R_43)]);
+    pub(super) static R_42: Redaction = Redaction::Structure(&[("balanceMicroUsd", &R_43), ("creditLimitMicroUsd", &R_342), ("creditLimitExpiresAt", &R_93), ("heldMicroUsd", &R_342), ("availableMicroUsd", &R_43)]);
     pub(super) static R_43: Redaction = Redaction::Public;
-    pub(super) static R_44: Redaction = Redaction::Structure(&[("graphId", &R_205), ("code", &R_45), ("message", &R_104)]);
+    pub(super) static R_44: Redaction = Redaction::Structure(&[("graphId", &R_207), ("code", &R_45), ("message", &R_104)]);
     pub(super) static R_45: Redaction = Redaction::Public;
     pub(super) static R_46: Redaction = Redaction::List(&R_44);
-    pub(super) static R_47: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("graphIds", &R_49)]);
-    pub(super) static R_48: Redaction = Redaction::Structure(&[("graphs", &R_228), ("errors", &R_46)]);
-    pub(super) static R_49: Redaction = Redaction::List(&R_205);
-    pub(super) static R_50: Redaction = Redaction::Structure(&[("graphId", &R_205), ("totals", &R_339)]);
+    pub(super) static R_47: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("graphIds", &R_49)]);
+    pub(super) static R_48: Redaction = Redaction::Structure(&[("graphs", &R_230), ("errors", &R_46)]);
+    pub(super) static R_49: Redaction = Redaction::List(&R_207);
+    pub(super) static R_50: Redaction = Redaction::Structure(&[("graphId", &R_207), ("totals", &R_341)]);
     pub(super) static R_51: Redaction = Redaction::List(&R_50);
     pub(super) static R_52: Redaction = Redaction::Public;
     pub(super) static R_53: Redaction = Redaction::Public;
     pub(super) static R_54: Redaction = Redaction::Public;
-    pub(super) static R_55: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("graphId", &R_205), ("exportId", &R_117)]);
+    pub(super) static R_55: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("graphId", &R_207), ("exportId", &R_117)]);
     pub(super) static R_56: Redaction = Redaction::Structure(&[("export", &R_118)]);
-    pub(super) static R_57: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("graphId", &R_205), ("importId", &R_255)]);
-    pub(super) static R_58: Redaction = Redaction::Structure(&[("import", &R_256)]);
-    pub(super) static R_59: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("graphId", &R_205), ("jobId", &R_369)]);
-    pub(super) static R_60: Redaction = Redaction::Structure(&[("job", &R_367)]);
+    pub(super) static R_57: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("graphId", &R_207), ("importId", &R_257)]);
+    pub(super) static R_58: Redaction = Redaction::Structure(&[("import", &R_258)]);
+    pub(super) static R_59: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("graphId", &R_207), ("jobId", &R_371)]);
+    pub(super) static R_60: Redaction = Redaction::Structure(&[("job", &R_369)]);
     pub(super) static R_61: Redaction = Redaction::Public;
     pub(super) static R_62: Redaction = Redaction::Public;
     pub(super) static R_63: Redaction = Redaction::Public;
-    pub(super) static R_64: Redaction = Redaction::List(&R_413);
-    pub(super) static R_65: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("graphId", &R_205), ("importId", &R_255), ("fileName", &R_247)]);
-    pub(super) static R_66: Redaction = Redaction::Structure(&[("import", &R_256)]);
+    pub(super) static R_64: Redaction = Redaction::List(&R_415);
+    pub(super) static R_65: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("graphId", &R_207), ("importId", &R_257), ("fileName", &R_249)]);
+    pub(super) static R_66: Redaction = Redaction::Structure(&[("import", &R_258)]);
     pub(super) static R_67: Redaction = Redaction::Public;
-    pub(super) static R_68: Redaction = Redaction::Structure(&[("requestId", &R_405), ("message", &R_104), ("reason", &R_69), ("resourceType", &R_410), ("resourceId", &R_407), ("field", &R_501), ("retryAfterSeconds", &R_424)]);
+    pub(super) static R_68: Redaction = Redaction::Structure(&[("requestId", &R_407), ("message", &R_104), ("reason", &R_69), ("resourceType", &R_412), ("resourceId", &R_409), ("field", &R_506), ("retryAfterSeconds", &R_426)]);
     pub(super) static R_69: Redaction = Redaction::Public;
     pub(super) static R_70: Redaction = Redaction::Public;
-    pub(super) static R_71: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("graphId", &R_205), ("format", &R_116), ("destination", &R_110), ("clientToken", &R_62)]);
+    pub(super) static R_71: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("graphId", &R_207), ("format", &R_116), ("destination", &R_110), ("clientToken", &R_62)]);
     pub(super) static R_72: Redaction = Redaction::Structure(&[("export", &R_118)]);
-    pub(super) static R_73: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("clientToken", &R_62), ("sourceGraphId", &R_205), ("expiresAt", &R_93), ("additionalRegions", &R_5)]);
-    pub(super) static R_74: Redaction = Redaction::Structure(&[("backup", &R_168), ("location", &R_408), ("retryAfterSeconds", &R_424)]);
-    pub(super) static R_75: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("clientToken", &R_62), ("sourceGraphId", &R_205), ("name", &R_40), ("status", &R_179), ("frequency", &R_171), ("retentionSeconds", &R_41), ("additionalRegions", &R_5)]);
-    pub(super) static R_76: Redaction = Redaction::Structure(&[("schedule", &R_180), ("location", &R_408)]);
-    pub(super) static R_77: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("name", &R_208), ("description", &R_192), ("clientToken", &R_62)]);
-    pub(super) static R_78: Redaction = Redaction::Structure(&[("group", &R_194)]);
-    pub(super) static R_79: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("name", &R_208), ("description", &R_192), ("groupId", &R_195), ("clientToken", &R_62), ("homeRegion", &R_204), ("sample", &R_436), ("historyPolicy", &R_233)]);
-    pub(super) static R_80: Redaction = Redaction::Structure(&[("graph", &R_191)]);
-    pub(super) static R_81: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("clientToken", &R_62), ("source", &R_219), ("targetGraphName", &R_208), ("targetHomeRegion", &R_204), ("description", &R_192)]);
-    pub(super) static R_82: Redaction = Redaction::Structure(&[("job", &R_210), ("location", &R_408), ("retryAfterSeconds", &R_424)]);
-    pub(super) static R_83: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("graphId", &R_205), ("format", &R_253), ("csv", &R_90), ("mappings", &R_259), ("source", &R_264), ("clientToken", &R_62)]);
-    pub(super) static R_84: Redaction = Redaction::Structure(&[("import", &R_256)]);
-    pub(super) static R_85: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("graphId", &R_205), ("indexId", &R_275), ("indexType", &R_281), ("property", &R_360), ("order", &R_277), ("label", &R_290)]);
-    pub(super) static R_86: Redaction = Redaction::Structure(&[("index", &R_273)]);
-    pub(super) static R_87: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("graphId", &R_205), ("query", &R_382), ("readView", &R_209), ("clientToken", &R_62), ("maxCostMicroUsd", &R_6)]);
-    pub(super) static R_88: Redaction = Redaction::Structure(&[("job", &R_367), ("location", &R_408), ("retryAfterSeconds", &R_424)]);
+    pub(super) static R_73: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("clientToken", &R_62), ("sourceGraphId", &R_207), ("expiresAt", &R_93), ("additionalRegions", &R_5)]);
+    pub(super) static R_74: Redaction = Redaction::Structure(&[("backup", &R_170), ("location", &R_410), ("retryAfterSeconds", &R_426)]);
+    pub(super) static R_75: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("clientToken", &R_62), ("sourceGraphId", &R_207), ("name", &R_40), ("status", &R_181), ("frequency", &R_173), ("retentionSeconds", &R_41), ("additionalRegions", &R_5)]);
+    pub(super) static R_76: Redaction = Redaction::Structure(&[("schedule", &R_182), ("location", &R_410)]);
+    pub(super) static R_77: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("name", &R_210), ("description", &R_194), ("clientToken", &R_62)]);
+    pub(super) static R_78: Redaction = Redaction::Structure(&[("group", &R_196)]);
+    pub(super) static R_79: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("name", &R_210), ("description", &R_194), ("groupId", &R_197), ("clientToken", &R_62), ("homeRegion", &R_206), ("sample", &R_438), ("historyPolicy", &R_235)]);
+    pub(super) static R_80: Redaction = Redaction::Structure(&[("graph", &R_193)]);
+    pub(super) static R_81: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("clientToken", &R_62), ("source", &R_221), ("targetGraphName", &R_210), ("targetHomeRegion", &R_206), ("description", &R_194)]);
+    pub(super) static R_82: Redaction = Redaction::Structure(&[("job", &R_212), ("location", &R_410), ("retryAfterSeconds", &R_426)]);
+    pub(super) static R_83: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("graphId", &R_207), ("format", &R_255), ("csv", &R_90), ("mappings", &R_261), ("source", &R_266), ("clientToken", &R_62)]);
+    pub(super) static R_84: Redaction = Redaction::Structure(&[("import", &R_258)]);
+    pub(super) static R_85: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("graphId", &R_207), ("indexId", &R_277), ("indexType", &R_283), ("property", &R_362), ("order", &R_279), ("label", &R_292)]);
+    pub(super) static R_86: Redaction = Redaction::Structure(&[("index", &R_275)]);
+    pub(super) static R_87: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("graphId", &R_207), ("query", &R_384), ("readView", &R_211), ("clientToken", &R_62), ("maxCostMicroUsd", &R_6)]);
+    pub(super) static R_88: Redaction = Redaction::Structure(&[("job", &R_369), ("location", &R_410), ("retryAfterSeconds", &R_426)]);
     pub(super) static R_89: Redaction = Redaction::Public;
     pub(super) static R_90: Redaction = Redaction::Structure(&[("delimiter", &R_89), ("quote", &R_89)]);
-    pub(super) static R_91: Redaction = Redaction::Structure(&[("roleArn", &R_241), ("bucket", &R_431), ("prefix", &R_434), ("region", &R_37)]);
+    pub(super) static R_91: Redaction = Redaction::Structure(&[("roleArn", &R_243), ("bucket", &R_433), ("prefix", &R_436), ("region", &R_37)]);
     pub(super) static R_92: Redaction = Redaction::Public;
     pub(super) static R_93: Redaction = Redaction::Public;
-    pub(super) static R_94: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("backupId", &R_172), ("expectedRevision", &R_427)]);
-    pub(super) static R_95: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("scheduleId", &R_181), ("expectedRevision", &R_427)]);
-    pub(super) static R_96: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("groupId", &R_195), ("expectedRevision", &R_427)]);
+    pub(super) static R_94: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("backupId", &R_174), ("expectedRevision", &R_429)]);
+    pub(super) static R_95: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("scheduleId", &R_183), ("expectedRevision", &R_429)]);
+    pub(super) static R_96: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("groupId", &R_197), ("expectedRevision", &R_429)]);
     pub(super) static R_97: Redaction = Redaction::Structure(&[]);
-    pub(super) static R_98: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("historyId", &R_198)]);
-    pub(super) static R_99: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("graphId", &R_205)]);
-    pub(super) static R_100: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("graphId", &R_205), ("indexId", &R_275)]);
-    pub(super) static R_101: Redaction = Redaction::Structure(&[("generation", &R_193)]);
+    pub(super) static R_98: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("historyId", &R_200)]);
+    pub(super) static R_99: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("graphId", &R_207)]);
+    pub(super) static R_100: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("graphId", &R_207), ("indexId", &R_277)]);
+    pub(super) static R_101: Redaction = Redaction::Structure(&[("generation", &R_195)]);
     pub(super) static R_102: Redaction = Redaction::Public;
     pub(super) static R_103: Redaction = Redaction::Public;
     pub(super) static R_104: Redaction = Redaction::Public;
-    pub(super) static R_105: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("graphId", &R_205), ("query", &R_382), ("parameters", &R_381), ("readView", &R_209)]);
-    pub(super) static R_106: Redaction = Redaction::Structure(&[("readView", &R_406), ("estimatedReadUnits", &R_391), ("executionClass", &R_365), ("generation", &R_193)]);
-    pub(super) static R_107: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("graphId", &R_205), ("query", &R_382), ("parameters", &R_381), ("readView", &R_209), ("executionMode", &R_366), ("paginationMode", &R_380), ("nextToken", &R_346), ("clientToken", &R_62), ("pageSize", &R_379)]);
-    pub(super) static R_108: Redaction = Redaction::Structure(&[("readView", &R_406), ("columns", &R_64), ("rows", &R_430), ("stats", &R_383), ("executionMode", &R_366), ("nextToken", &R_346), ("writeId", &R_503), ("replayed", &R_404), ("generation", &R_193)]);
+    pub(super) static R_105: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("graphId", &R_207), ("query", &R_384), ("parameters", &R_383), ("readView", &R_211), ("paginationMode", &R_382), ("pageSize", &R_381)]);
+    pub(super) static R_106: Redaction = Redaction::Structure(&[("readView", &R_408), ("estimatedReadUnits", &R_393), ("executionClass", &R_367), ("generation", &R_195)]);
+    pub(super) static R_107: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("graphId", &R_207), ("query", &R_384), ("parameters", &R_383), ("readView", &R_211), ("executionMode", &R_368), ("paginationMode", &R_382), ("nextToken", &R_348), ("clientToken", &R_62), ("pageSize", &R_381)]);
+    pub(super) static R_108: Redaction = Redaction::Structure(&[("readView", &R_408), ("columns", &R_64), ("rows", &R_432), ("stats", &R_385), ("executionMode", &R_368), ("nextToken", &R_348), ("writeId", &R_508), ("replayed", &R_406), ("generation", &R_195), ("textWindowExhausted", &R_474), ("textTotal", &R_472)]);
     pub(super) static R_109: Redaction = Redaction::Structure(&[("nodes", &R_70), ("edges", &R_70)]);
     pub(super) static R_110: Redaction = Redaction::Structure(&[("s3", &R_91)]);
     pub(super) static R_111: Redaction = Redaction::Public;
@@ -31727,395 +31408,400 @@ mod __redaction {
     pub(super) static R_116: Redaction = Redaction::Public;
     pub(super) static R_117: Redaction = Redaction::Public;
     pub(super) static R_118: Redaction = Redaction::Structure(&[("id", &R_117), ("status", &R_121), ("format", &R_116), ("destination", &R_110), ("progress", &R_109), ("snapshotCounts", &R_120), ("failureReason", &R_115), ("failureDetail", &R_114), ("billedBytes", &R_54), ("result", &R_119), ("createdAt", &R_93), ("updatedAt", &R_93)]);
-    pub(super) static R_119: Redaction = Redaction::Structure(&[("manifestKey", &R_435), ("generation", &R_193), ("nodes", &R_70), ("edges", &R_70), ("bytesWritten", &R_54)]);
+    pub(super) static R_119: Redaction = Redaction::Structure(&[("manifestKey", &R_437), ("generation", &R_195), ("nodes", &R_70), ("edges", &R_70), ("bytesWritten", &R_54)]);
     pub(super) static R_120: Redaction = Redaction::Structure(&[("nodes", &R_70), ("edges", &R_70)]);
     pub(super) static R_121: Redaction = Redaction::Public;
     pub(super) static R_122: Redaction = Redaction::List(&R_121);
     pub(super) static R_123: Redaction = Redaction::Structure(&[("id", &R_117), ("status", &R_121), ("failureReason", &R_115), ("createdAt", &R_93), ("updatedAt", &R_93)]);
     pub(super) static R_124: Redaction = Redaction::List(&R_123);
     pub(super) static R_125: Redaction = Redaction::Public;
-    pub(super) static R_126: Redaction = Redaction::Structure(&[("organizationId", &R_353)]);
+    pub(super) static R_126: Redaction = Redaction::Structure(&[("organizationId", &R_355)]);
     pub(super) static R_127: Redaction = Redaction::Structure(&[("configuration", &R_14)]);
-    pub(super) static R_128: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("auditSearchId", &R_31), ("nextToken", &R_346), ("maxResults", &R_327)]);
-    pub(super) static R_129: Redaction = Redaction::Structure(&[("search", &R_27), ("events", &R_19), ("totalMatches", &R_70), ("bucketSizeSeconds", &R_13), ("buckets", &R_35), ("nextToken", &R_346), ("retryAfterSeconds", &R_424)]);
-    pub(super) static R_130: Redaction = Redaction::Structure(&[("organizationId", &R_353)]);
+    pub(super) static R_128: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("auditSearchId", &R_31), ("nextToken", &R_348), ("maxResults", &R_329)]);
+    pub(super) static R_129: Redaction = Redaction::Structure(&[("search", &R_27), ("events", &R_19), ("totalMatches", &R_70), ("bucketSizeSeconds", &R_13), ("buckets", &R_35), ("nextToken", &R_348), ("retryAfterSeconds", &R_426)]);
+    pub(super) static R_130: Redaction = Redaction::Structure(&[("organizationId", &R_355)]);
     pub(super) static R_131: Redaction = Redaction::Structure(&[("balance", &R_42)]);
-    pub(super) static R_132: Redaction = Redaction::Structure(&[("organizationId", &R_353)]);
-    pub(super) static R_133: Redaction = Redaction::Structure(&[("principalArn", &R_241), ("externalId", &R_353), ("trustPolicy", &R_240), ("writePolicy", &R_240)]);
-    pub(super) static R_134: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("graphId", &R_205), ("exportId", &R_117)]);
-    pub(super) static R_135: Redaction = Redaction::Structure(&[("export", &R_118), ("retryAfterSeconds", &R_424)]);
-    pub(super) static R_136: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("backupId", &R_172)]);
-    pub(super) static R_137: Redaction = Redaction::Structure(&[("backup", &R_168), ("retryAfterSeconds", &R_424)]);
-    pub(super) static R_138: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("scheduleId", &R_181)]);
-    pub(super) static R_139: Redaction = Redaction::Structure(&[("schedule", &R_180)]);
-    pub(super) static R_140: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("groupId", &R_195)]);
-    pub(super) static R_141: Redaction = Redaction::Structure(&[("group", &R_194)]);
-    pub(super) static R_142: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("historyId", &R_198)]);
-    pub(super) static R_143: Redaction = Redaction::Structure(&[("history", &R_197)]);
-    pub(super) static R_144: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("graphId", &R_205)]);
-    pub(super) static R_145: Redaction = Redaction::Structure(&[("policy", &R_199)]);
-    pub(super) static R_146: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("graphId", &R_205)]);
-    pub(super) static R_147: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("graphId", &R_205), ("startsAfter", &R_93), ("startsBefore", &R_93), ("periodSeconds", &R_338), ("nextToken", &R_346), ("maxResults", &R_335)]);
-    pub(super) static R_148: Redaction = Redaction::Structure(&[("periodSeconds", &R_338), ("startsAfter", &R_93), ("startsBefore", &R_93), ("completeBefore", &R_93), ("summary", &R_339), ("previousSummary", &R_339), ("periods", &R_337), ("nextToken", &R_346)]);
-    pub(super) static R_149: Redaction = Redaction::Structure(&[("graph", &R_191)]);
-    pub(super) static R_150: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("jobId", &R_211)]);
-    pub(super) static R_151: Redaction = Redaction::Structure(&[("job", &R_210), ("retryAfterSeconds", &R_424)]);
-    pub(super) static R_152: Redaction = Redaction::Structure(&[("organizationId", &R_353)]);
-    pub(super) static R_153: Redaction = Redaction::Structure(&[("principalArn", &R_241), ("externalId", &R_353), ("trustPolicy", &R_240), ("readPolicy", &R_240)]);
-    pub(super) static R_154: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("graphId", &R_205), ("importId", &R_255)]);
-    pub(super) static R_155: Redaction = Redaction::Structure(&[("import", &R_256), ("retryAfterSeconds", &R_424)]);
-    pub(super) static R_156: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("graphId", &R_205), ("indexId", &R_275)]);
-    pub(super) static R_157: Redaction = Redaction::Structure(&[("index", &R_273)]);
-    pub(super) static R_158: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("startsAfter", &R_93), ("startsBefore", &R_93), ("periodSeconds", &R_338), ("nextToken", &R_346), ("maxResults", &R_335)]);
-    pub(super) static R_159: Redaction = Redaction::Structure(&[("periodSeconds", &R_338), ("startsAfter", &R_93), ("startsBefore", &R_93), ("completeBefore", &R_93), ("summary", &R_339), ("previousSummary", &R_339), ("periods", &R_337), ("nextToken", &R_346)]);
-    pub(super) static R_160: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("graphId", &R_205), ("jobId", &R_369)]);
-    pub(super) static R_161: Redaction = Redaction::Structure(&[("job", &R_367), ("retryAfterSeconds", &R_424)]);
-    pub(super) static R_162: Redaction = Redaction::Structure(&[("organizationId", &R_353)]);
-    pub(super) static R_163: Redaction = Redaction::Structure(&[("spendCap", &R_454)]);
-    pub(super) static R_164: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("month", &R_343)]);
-    pub(super) static R_165: Redaction = Redaction::Structure(&[("month", &R_343), ("meters", &R_332), ("totalMicroUsd", &R_340), ("estimate", &R_491)]);
-    pub(super) static R_166: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("graphId", &R_205), ("writeId", &R_503)]);
-    pub(super) static R_167: Redaction = Redaction::Structure(&[("write", &R_502)]);
-    pub(super) static R_168: Redaction = Redaction::Structure(&[("id", &R_172), ("organizationId", &R_353), ("sourceGraphId", &R_205), ("sourceRegion", &R_204), ("additionalRegions", &R_5), ("regionalCopies", &R_176), ("sourceGraphName", &R_208), ("origin", &R_173), ("status", &R_187), ("revision", &R_427), ("createdAt", &R_93), ("updatedAt", &R_93), ("createdBy", &R_4), ("schedule", &R_182), ("capturedAt", &R_93), ("completedAt", &R_93), ("expiresAt", &R_93), ("sizeBytes", &R_393), ("nodeCount", &R_393), ("edgeCount", &R_393), ("progress", &R_175), ("failureReason", &R_394), ("generation", &R_393)]);
-    pub(super) static R_169: Redaction = Redaction::Public;
-    pub(super) static R_170: Redaction = Redaction::Structure(&[("expiresAt", &R_93), ("never", &R_507)]);
+    pub(super) static R_132: Redaction = Redaction::Structure(&[("organizationId", &R_355)]);
+    pub(super) static R_133: Redaction = Redaction::Structure(&[("principalArn", &R_243), ("externalId", &R_355), ("trustPolicy", &R_242), ("writePolicy", &R_242)]);
+    pub(super) static R_134: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("graphId", &R_207), ("exportId", &R_117)]);
+    pub(super) static R_135: Redaction = Redaction::Structure(&[("export", &R_118), ("retryAfterSeconds", &R_426)]);
+    pub(super) static R_136: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("backupId", &R_174)]);
+    pub(super) static R_137: Redaction = Redaction::Structure(&[("backup", &R_170), ("retryAfterSeconds", &R_426)]);
+    pub(super) static R_138: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("scheduleId", &R_183)]);
+    pub(super) static R_139: Redaction = Redaction::Structure(&[("schedule", &R_182)]);
+    pub(super) static R_140: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("name", &R_210)]);
+    pub(super) static R_141: Redaction = Redaction::Structure(&[("graph", &R_193)]);
+    pub(super) static R_142: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("groupId", &R_197)]);
+    pub(super) static R_143: Redaction = Redaction::Structure(&[("group", &R_196)]);
+    pub(super) static R_144: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("historyId", &R_200)]);
+    pub(super) static R_145: Redaction = Redaction::Structure(&[("history", &R_199)]);
+    pub(super) static R_146: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("graphId", &R_207)]);
+    pub(super) static R_147: Redaction = Redaction::Structure(&[("policy", &R_201)]);
+    pub(super) static R_148: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("graphId", &R_207)]);
+    pub(super) static R_149: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("graphId", &R_207), ("startsAfter", &R_93), ("startsBefore", &R_93), ("periodSeconds", &R_340), ("nextToken", &R_348), ("maxResults", &R_337)]);
+    pub(super) static R_150: Redaction = Redaction::Structure(&[("periodSeconds", &R_340), ("startsAfter", &R_93), ("startsBefore", &R_93), ("completeBefore", &R_93), ("summary", &R_341), ("previousSummary", &R_341), ("periods", &R_339), ("nextToken", &R_348)]);
+    pub(super) static R_151: Redaction = Redaction::Structure(&[("graph", &R_193)]);
+    pub(super) static R_152: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("jobId", &R_213)]);
+    pub(super) static R_153: Redaction = Redaction::Structure(&[("job", &R_212), ("retryAfterSeconds", &R_426)]);
+    pub(super) static R_154: Redaction = Redaction::Structure(&[("organizationId", &R_355)]);
+    pub(super) static R_155: Redaction = Redaction::Structure(&[("principalArn", &R_243), ("externalId", &R_355), ("trustPolicy", &R_242), ("readPolicy", &R_242)]);
+    pub(super) static R_156: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("graphId", &R_207), ("importId", &R_257)]);
+    pub(super) static R_157: Redaction = Redaction::Structure(&[("import", &R_258), ("retryAfterSeconds", &R_426)]);
+    pub(super) static R_158: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("graphId", &R_207), ("indexId", &R_277)]);
+    pub(super) static R_159: Redaction = Redaction::Structure(&[("index", &R_275)]);
+    pub(super) static R_160: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("startsAfter", &R_93), ("startsBefore", &R_93), ("periodSeconds", &R_340), ("nextToken", &R_348), ("maxResults", &R_337)]);
+    pub(super) static R_161: Redaction = Redaction::Structure(&[("periodSeconds", &R_340), ("startsAfter", &R_93), ("startsBefore", &R_93), ("completeBefore", &R_93), ("summary", &R_341), ("previousSummary", &R_341), ("periods", &R_339), ("nextToken", &R_348)]);
+    pub(super) static R_162: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("graphId", &R_207), ("jobId", &R_371)]);
+    pub(super) static R_163: Redaction = Redaction::Structure(&[("job", &R_369), ("retryAfterSeconds", &R_426)]);
+    pub(super) static R_164: Redaction = Redaction::Structure(&[("organizationId", &R_355)]);
+    pub(super) static R_165: Redaction = Redaction::Structure(&[("spendCap", &R_456)]);
+    pub(super) static R_166: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("month", &R_345)]);
+    pub(super) static R_167: Redaction = Redaction::Structure(&[("month", &R_345), ("meters", &R_334), ("totalMicroUsd", &R_342), ("estimate", &R_496)]);
+    pub(super) static R_168: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("graphId", &R_207), ("writeId", &R_508)]);
+    pub(super) static R_169: Redaction = Redaction::Structure(&[("write", &R_507)]);
+    pub(super) static R_170: Redaction = Redaction::Structure(&[("id", &R_174), ("organizationId", &R_355), ("sourceGraphId", &R_207), ("sourceRegion", &R_206), ("additionalRegions", &R_5), ("regionalCopies", &R_178), ("sourceGraphName", &R_210), ("origin", &R_175), ("status", &R_189), ("revision", &R_429), ("createdAt", &R_93), ("updatedAt", &R_93), ("createdBy", &R_4), ("schedule", &R_184), ("capturedAt", &R_93), ("completedAt", &R_93), ("expiresAt", &R_93), ("sizeBytes", &R_395), ("nodeCount", &R_395), ("edgeCount", &R_395), ("progress", &R_177), ("failureReason", &R_396), ("generation", &R_395)]);
     pub(super) static R_171: Redaction = Redaction::Public;
-    pub(super) static R_172: Redaction = Redaction::Public;
+    pub(super) static R_172: Redaction = Redaction::Structure(&[("expiresAt", &R_93), ("never", &R_512)]);
     pub(super) static R_173: Redaction = Redaction::Public;
     pub(super) static R_174: Redaction = Redaction::Public;
-    pub(super) static R_175: Redaction = Redaction::Structure(&[("phase", &R_174), ("processedBytes", &R_393), ("totalBytes", &R_393)]);
-    pub(super) static R_176: Redaction = Redaction::List(&R_177);
-    pub(super) static R_177: Redaction = Redaction::Structure(&[("region", &R_204), ("status", &R_178), ("lastFailedAt", &R_93)]);
-    pub(super) static R_178: Redaction = Redaction::Public;
-    pub(super) static R_179: Redaction = Redaction::Public;
-    pub(super) static R_180: Redaction = Redaction::Structure(&[("id", &R_181), ("organizationId", &R_353), ("sourceGraphId", &R_205), ("sourceRegion", &R_204), ("additionalRegions", &R_5), ("name", &R_40), ("status", &R_183), ("revision", &R_427), ("frequency", &R_171), ("retentionSeconds", &R_39), ("createdAt", &R_93), ("updatedAt", &R_93), ("configurationUpdatedAt", &R_93), ("createdBy", &R_4), ("updatedBy", &R_4), ("nextBackupAt", &R_93), ("disableReason", &R_169), ("lastAttemptAt", &R_93), ("lastBackupId", &R_172), ("lastSuccessfulBackupId", &R_172), ("lastSuccessfulCapturedAt", &R_93), ("lastFailureReason", &R_394)]);
+    pub(super) static R_175: Redaction = Redaction::Public;
+    pub(super) static R_176: Redaction = Redaction::Public;
+    pub(super) static R_177: Redaction = Redaction::Structure(&[("phase", &R_176), ("processedBytes", &R_395), ("totalBytes", &R_395)]);
+    pub(super) static R_178: Redaction = Redaction::List(&R_179);
+    pub(super) static R_179: Redaction = Redaction::Structure(&[("region", &R_206), ("status", &R_180), ("lastFailedAt", &R_93)]);
+    pub(super) static R_180: Redaction = Redaction::Public;
     pub(super) static R_181: Redaction = Redaction::Public;
-    pub(super) static R_182: Redaction = Redaction::Structure(&[("id", &R_181), ("revision", &R_427), ("scheduledAt", &R_93), ("retentionSeconds", &R_39)]);
+    pub(super) static R_182: Redaction = Redaction::Structure(&[("id", &R_183), ("organizationId", &R_355), ("sourceGraphId", &R_207), ("sourceRegion", &R_206), ("additionalRegions", &R_5), ("name", &R_40), ("status", &R_185), ("revision", &R_429), ("frequency", &R_173), ("retentionSeconds", &R_39), ("createdAt", &R_93), ("updatedAt", &R_93), ("configurationUpdatedAt", &R_93), ("createdBy", &R_4), ("updatedBy", &R_4), ("nextBackupAt", &R_93), ("disableReason", &R_171), ("lastAttemptAt", &R_93), ("lastBackupId", &R_174), ("lastSuccessfulBackupId", &R_174), ("lastSuccessfulCapturedAt", &R_93), ("lastFailureReason", &R_396)]);
     pub(super) static R_183: Redaction = Redaction::Public;
-    pub(super) static R_184: Redaction = Redaction::List(&R_183);
-    pub(super) static R_185: Redaction = Redaction::Structure(&[("id", &R_181), ("organizationId", &R_353), ("sourceGraphId", &R_205), ("sourceRegion", &R_204), ("additionalRegions", &R_5), ("name", &R_40), ("status", &R_183), ("revision", &R_427), ("frequency", &R_171), ("retentionSeconds", &R_39), ("createdAt", &R_93), ("updatedAt", &R_93), ("configurationUpdatedAt", &R_93), ("createdBy", &R_4), ("updatedBy", &R_4), ("nextBackupAt", &R_93), ("disableReason", &R_169), ("lastAttemptAt", &R_93), ("lastBackupId", &R_172), ("lastSuccessfulBackupId", &R_172), ("lastSuccessfulCapturedAt", &R_93)]);
+    pub(super) static R_184: Redaction = Redaction::Structure(&[("id", &R_183), ("revision", &R_429), ("scheduledAt", &R_93), ("retentionSeconds", &R_39)]);
+    pub(super) static R_185: Redaction = Redaction::Public;
     pub(super) static R_186: Redaction = Redaction::List(&R_185);
-    pub(super) static R_187: Redaction = Redaction::Public;
+    pub(super) static R_187: Redaction = Redaction::Structure(&[("id", &R_183), ("organizationId", &R_355), ("sourceGraphId", &R_207), ("sourceRegion", &R_206), ("additionalRegions", &R_5), ("name", &R_40), ("status", &R_185), ("revision", &R_429), ("frequency", &R_173), ("retentionSeconds", &R_39), ("createdAt", &R_93), ("updatedAt", &R_93), ("configurationUpdatedAt", &R_93), ("createdBy", &R_4), ("updatedBy", &R_4), ("nextBackupAt", &R_93), ("disableReason", &R_171), ("lastAttemptAt", &R_93), ("lastBackupId", &R_174), ("lastSuccessfulBackupId", &R_174), ("lastSuccessfulCapturedAt", &R_93)]);
     pub(super) static R_188: Redaction = Redaction::List(&R_187);
-    pub(super) static R_189: Redaction = Redaction::Structure(&[("id", &R_172), ("organizationId", &R_353), ("sourceGraphId", &R_205), ("sourceRegion", &R_204), ("additionalRegions", &R_5), ("regionalCopies", &R_176), ("sourceGraphName", &R_208), ("origin", &R_173), ("status", &R_187), ("revision", &R_427), ("createdAt", &R_93), ("updatedAt", &R_93), ("createdBy", &R_4), ("schedule", &R_182), ("capturedAt", &R_93), ("completedAt", &R_93), ("expiresAt", &R_93), ("sizeBytes", &R_393), ("nodeCount", &R_393), ("edgeCount", &R_393), ("failureReason", &R_394), ("generation", &R_393)]);
+    pub(super) static R_189: Redaction = Redaction::Public;
     pub(super) static R_190: Redaction = Redaction::List(&R_189);
-    pub(super) static R_191: Redaction = Redaction::Structure(&[("id", &R_205), ("homeRegion", &R_204), ("groupId", &R_195), ("membershipRevision", &R_427), ("name", &R_208), ("description", &R_192), ("createdAt", &R_93), ("updatedAt", &R_93), ("generation", &R_193), ("nodeCount", &R_70), ("edgeCount", &R_70), ("sizeBytes", &R_54), ("indexBytes", &R_54), ("importSummary", &R_206), ("schemaPreview", &R_220), ("searchMetadata", &R_224), ("historyId", &R_198)]);
-    pub(super) static R_192: Redaction = Redaction::Public;
-    pub(super) static R_193: Redaction = Redaction::Public;
-    pub(super) static R_194: Redaction = Redaction::Structure(&[("id", &R_195), ("organizationId", &R_353), ("name", &R_208), ("description", &R_192), ("revision", &R_427), ("memberCount", &R_70), ("createdAt", &R_93), ("updatedAt", &R_93)]);
+    pub(super) static R_191: Redaction = Redaction::Structure(&[("id", &R_174), ("organizationId", &R_355), ("sourceGraphId", &R_207), ("sourceRegion", &R_206), ("additionalRegions", &R_5), ("regionalCopies", &R_178), ("sourceGraphName", &R_210), ("origin", &R_175), ("status", &R_189), ("revision", &R_429), ("createdAt", &R_93), ("updatedAt", &R_93), ("createdBy", &R_4), ("schedule", &R_184), ("capturedAt", &R_93), ("completedAt", &R_93), ("expiresAt", &R_93), ("sizeBytes", &R_395), ("nodeCount", &R_395), ("edgeCount", &R_395), ("failureReason", &R_396), ("generation", &R_395)]);
+    pub(super) static R_192: Redaction = Redaction::List(&R_191);
+    pub(super) static R_193: Redaction = Redaction::Structure(&[("id", &R_207), ("homeRegion", &R_206), ("groupId", &R_197), ("membershipRevision", &R_429), ("name", &R_210), ("description", &R_194), ("createdAt", &R_93), ("updatedAt", &R_93), ("generation", &R_195), ("nodeCount", &R_70), ("edgeCount", &R_70), ("sizeBytes", &R_54), ("indexBytes", &R_54), ("importSummary", &R_208), ("schemaPreview", &R_222), ("searchMetadata", &R_226), ("historyId", &R_200)]);
+    pub(super) static R_194: Redaction = Redaction::Public;
     pub(super) static R_195: Redaction = Redaction::Public;
-    pub(super) static R_196: Redaction = Redaction::List(&R_194);
-    pub(super) static R_197: Redaction = Redaction::Structure(&[("id", &R_198), ("organizationId", &R_353), ("sourceGraphId", &R_205), ("sourceGraphName", &R_208), ("homeRegion", &R_204), ("createdAt", &R_93), ("status", &R_200), ("retentionSeconds", &R_238), ("earliestReadableAt", &R_93), ("latestReadableAt", &R_93), ("retiredAt", &R_93), ("expiresAt", &R_93)]);
-    pub(super) static R_198: Redaction = Redaction::Public;
-    pub(super) static R_199: Redaction = Redaction::Structure(&[("revision", &R_427), ("configuration", &R_233), ("status", &R_234), ("effectiveRetentionSeconds", &R_238), ("historyId", &R_198), ("requestedAt", &R_93), ("updatedAt", &R_93), ("failureReason", &R_235)]);
+    pub(super) static R_196: Redaction = Redaction::Structure(&[("id", &R_197), ("organizationId", &R_355), ("name", &R_210), ("description", &R_194), ("revision", &R_429), ("memberCount", &R_70), ("createdAt", &R_93), ("updatedAt", &R_93)]);
+    pub(super) static R_197: Redaction = Redaction::Public;
+    pub(super) static R_198: Redaction = Redaction::List(&R_196);
+    pub(super) static R_199: Redaction = Redaction::Structure(&[("id", &R_200), ("organizationId", &R_355), ("sourceGraphId", &R_207), ("sourceGraphName", &R_210), ("homeRegion", &R_206), ("createdAt", &R_93), ("status", &R_202), ("retentionSeconds", &R_240), ("earliestReadableAt", &R_93), ("latestReadableAt", &R_93), ("retiredAt", &R_93), ("expiresAt", &R_93)]);
     pub(super) static R_200: Redaction = Redaction::Public;
-    pub(super) static R_201: Redaction = Redaction::List(&R_200);
-    pub(super) static R_202: Redaction = Redaction::Structure(&[("id", &R_198), ("organizationId", &R_353), ("sourceGraphId", &R_205), ("sourceGraphName", &R_208), ("homeRegion", &R_204), ("createdAt", &R_93), ("status", &R_200), ("retentionSeconds", &R_238), ("earliestReadableAt", &R_93), ("latestReadableAt", &R_93), ("retiredAt", &R_93), ("expiresAt", &R_93)]);
+    pub(super) static R_201: Redaction = Redaction::Structure(&[("revision", &R_429), ("configuration", &R_235), ("status", &R_236), ("effectiveRetentionSeconds", &R_240), ("historyId", &R_200), ("requestedAt", &R_93), ("updatedAt", &R_93), ("failureReason", &R_237)]);
+    pub(super) static R_202: Redaction = Redaction::Public;
     pub(super) static R_203: Redaction = Redaction::List(&R_202);
-    pub(super) static R_204: Redaction = Redaction::Public;
-    pub(super) static R_205: Redaction = Redaction::Public;
-    pub(super) static R_206: Redaction = Redaction::Structure(&[("status", &R_270), ("observedAt", &R_93), ("active", &R_3), ("moreActive", &R_473), ("latestTerminal", &R_269), ("attentionImport", &R_269)]);
-    pub(super) static R_207: Redaction = Redaction::List(&R_191);
-    pub(super) static R_208: Redaction = Redaction::Public;
-    pub(super) static R_209: Redaction = Redaction::Structure(&[("latest", &R_507), ("atLeastGeneration", &R_193), ("generation", &R_193), ("timestamp", &R_93)]);
-    pub(super) static R_210: Redaction = Redaction::Structure(&[("id", &R_211), ("organizationId", &R_353), ("source", &R_219), ("resolvedReadView", &R_406), ("targetGraphName", &R_208), ("targetHomeRegion", &R_204), ("status", &R_212), ("createdAt", &R_93), ("updatedAt", &R_93), ("createdBy", &R_4), ("completedAt", &R_93), ("restoredBytes", &R_393), ("result", &R_218), ("progress", &R_217), ("failureReason", &R_394), ("targetGraphId", &R_205)]);
-    pub(super) static R_211: Redaction = Redaction::Public;
-    pub(super) static R_212: Redaction = Redaction::Public;
-    pub(super) static R_213: Redaction = Redaction::List(&R_212);
-    pub(super) static R_214: Redaction = Redaction::Structure(&[("id", &R_211), ("organizationId", &R_353), ("source", &R_219), ("resolvedReadView", &R_406), ("targetGraphName", &R_208), ("targetHomeRegion", &R_204), ("status", &R_212), ("createdAt", &R_93), ("updatedAt", &R_93), ("createdBy", &R_4), ("completedAt", &R_93), ("restoredBytes", &R_393), ("result", &R_218), ("failureReason", &R_394), ("targetGraphId", &R_205)]);
+    pub(super) static R_204: Redaction = Redaction::Structure(&[("id", &R_200), ("organizationId", &R_355), ("sourceGraphId", &R_207), ("sourceGraphName", &R_210), ("homeRegion", &R_206), ("createdAt", &R_93), ("status", &R_202), ("retentionSeconds", &R_240), ("earliestReadableAt", &R_93), ("latestReadableAt", &R_93), ("retiredAt", &R_93), ("expiresAt", &R_93)]);
+    pub(super) static R_205: Redaction = Redaction::List(&R_204);
+    pub(super) static R_206: Redaction = Redaction::Public;
+    pub(super) static R_207: Redaction = Redaction::Public;
+    pub(super) static R_208: Redaction = Redaction::Structure(&[("status", &R_272), ("observedAt", &R_93), ("active", &R_3), ("moreActive", &R_478), ("latestTerminal", &R_271), ("attentionImport", &R_271)]);
+    pub(super) static R_209: Redaction = Redaction::List(&R_193);
+    pub(super) static R_210: Redaction = Redaction::Public;
+    pub(super) static R_211: Redaction = Redaction::Structure(&[("latest", &R_512), ("atLeastGeneration", &R_195), ("generation", &R_195), ("timestamp", &R_93)]);
+    pub(super) static R_212: Redaction = Redaction::Structure(&[("id", &R_213), ("organizationId", &R_355), ("source", &R_221), ("resolvedReadView", &R_408), ("targetGraphName", &R_210), ("targetHomeRegion", &R_206), ("status", &R_214), ("createdAt", &R_93), ("updatedAt", &R_93), ("createdBy", &R_4), ("completedAt", &R_93), ("restoredBytes", &R_395), ("result", &R_220), ("progress", &R_219), ("failureReason", &R_396), ("targetGraphId", &R_207)]);
+    pub(super) static R_213: Redaction = Redaction::Public;
+    pub(super) static R_214: Redaction = Redaction::Public;
     pub(super) static R_215: Redaction = Redaction::List(&R_214);
-    pub(super) static R_216: Redaction = Redaction::Public;
-    pub(super) static R_217: Redaction = Redaction::Structure(&[("phase", &R_216), ("processedBytes", &R_393), ("totalBytes", &R_393)]);
-    pub(super) static R_218: Redaction = Redaction::Structure(&[("graphId", &R_205), ("graphCreatedAt", &R_93), ("historyPolicy", &R_233), ("carried", &R_411), ("generation", &R_193)]);
-    pub(super) static R_219: Redaction = Redaction::Structure(&[("backup", &R_38), ("history", &R_236)]);
-    pub(super) static R_220: Redaction = Redaction::Structure(&[("status", &R_446), ("refreshing", &R_395), ("freshness", &R_442), ("computedAt", &R_93), ("coverage", &R_439), ("truncated", &R_473), ("nodes", &R_445), ("edges", &R_441), ("vocabulary", &R_447), ("generation", &R_193)]);
-    pub(super) static R_221: Redaction = Redaction::Public;
-    pub(super) static R_222: Redaction = Redaction::Public;
-    pub(super) static R_223: Redaction = Redaction::List(&R_222);
-    pub(super) static R_224: Redaction = Redaction::Structure(&[("status", &R_225), ("indexedAt", &R_93), ("metadataCurrent", &R_328), ("observedNodeLabels", &R_223), ("labelsObservedAt", &R_93), ("labelCoverage", &R_221), ("labelsTruncated", &R_473), ("labelsGeneration", &R_193)]);
-    pub(super) static R_225: Redaction = Redaction::Public;
-    pub(super) static R_226: Redaction = Redaction::Public;
-    pub(super) static R_227: Redaction = Redaction::Structure(&[("id", &R_205), ("name", &R_208), ("homeRegion", &R_204), ("groupId", &R_195)]);
-    pub(super) static R_228: Redaction = Redaction::List(&R_227);
-    pub(super) static R_229: Redaction = Redaction::Structure(&[("generation", &R_193), ("timestamp", &R_93)]);
-    pub(super) static R_230: Redaction = Redaction::Structure(&[("id", &R_231), ("startsAt", &R_93), ("baselineGeneration", &R_193), ("endsAt", &R_93), ("earliestReadableAt", &R_93), ("latestReadableAt", &R_93), ("retentionSeconds", &R_238)]);
-    pub(super) static R_231: Redaction = Redaction::Public;
-    pub(super) static R_232: Redaction = Redaction::List(&R_230);
-    pub(super) static R_233: Redaction = Redaction::Structure(&[("disabled", &R_507), ("enabled", &R_237)]);
-    pub(super) static R_234: Redaction = Redaction::Public;
-    pub(super) static R_235: Redaction = Redaction::Public;
-    pub(super) static R_236: Redaction = Redaction::Structure(&[("historyId", &R_198), ("readView", &R_229)]);
-    pub(super) static R_237: Redaction = Redaction::Structure(&[("retentionSeconds", &R_238)]);
-    pub(super) static R_238: Redaction = Redaction::Public;
-    pub(super) static R_239: Redaction = Redaction::Public;
+    pub(super) static R_216: Redaction = Redaction::Structure(&[("id", &R_213), ("organizationId", &R_355), ("source", &R_221), ("resolvedReadView", &R_408), ("targetGraphName", &R_210), ("targetHomeRegion", &R_206), ("status", &R_214), ("createdAt", &R_93), ("updatedAt", &R_93), ("createdBy", &R_4), ("completedAt", &R_93), ("restoredBytes", &R_395), ("result", &R_220), ("failureReason", &R_396), ("targetGraphId", &R_207)]);
+    pub(super) static R_217: Redaction = Redaction::List(&R_216);
+    pub(super) static R_218: Redaction = Redaction::Public;
+    pub(super) static R_219: Redaction = Redaction::Structure(&[("phase", &R_218), ("processedBytes", &R_395), ("totalBytes", &R_395)]);
+    pub(super) static R_220: Redaction = Redaction::Structure(&[("graphId", &R_207), ("graphCreatedAt", &R_93), ("historyPolicy", &R_235), ("carried", &R_413), ("generation", &R_195)]);
+    pub(super) static R_221: Redaction = Redaction::Structure(&[("backup", &R_38), ("history", &R_238)]);
+    pub(super) static R_222: Redaction = Redaction::Structure(&[("status", &R_448), ("refreshing", &R_397), ("freshness", &R_444), ("computedAt", &R_93), ("coverage", &R_441), ("truncated", &R_478), ("nodes", &R_447), ("edges", &R_443), ("vocabulary", &R_449), ("generation", &R_195)]);
+    pub(super) static R_223: Redaction = Redaction::Public;
+    pub(super) static R_224: Redaction = Redaction::Public;
+    pub(super) static R_225: Redaction = Redaction::List(&R_224);
+    pub(super) static R_226: Redaction = Redaction::Structure(&[("status", &R_227), ("indexedAt", &R_93), ("metadataCurrent", &R_330), ("observedNodeLabels", &R_225), ("labelsObservedAt", &R_93), ("labelCoverage", &R_223), ("labelsTruncated", &R_478), ("labelsGeneration", &R_195)]);
+    pub(super) static R_227: Redaction = Redaction::Public;
+    pub(super) static R_228: Redaction = Redaction::Public;
+    pub(super) static R_229: Redaction = Redaction::Structure(&[("id", &R_207), ("name", &R_210), ("homeRegion", &R_206), ("groupId", &R_197)]);
+    pub(super) static R_230: Redaction = Redaction::List(&R_229);
+    pub(super) static R_231: Redaction = Redaction::Structure(&[("generation", &R_195), ("timestamp", &R_93)]);
+    pub(super) static R_232: Redaction = Redaction::Structure(&[("id", &R_233), ("startsAt", &R_93), ("baselineGeneration", &R_195), ("endsAt", &R_93), ("earliestReadableAt", &R_93), ("latestReadableAt", &R_93), ("retentionSeconds", &R_240)]);
+    pub(super) static R_233: Redaction = Redaction::Public;
+    pub(super) static R_234: Redaction = Redaction::List(&R_232);
+    pub(super) static R_235: Redaction = Redaction::Structure(&[("disabled", &R_512), ("enabled", &R_239)]);
+    pub(super) static R_236: Redaction = Redaction::Public;
+    pub(super) static R_237: Redaction = Redaction::Public;
+    pub(super) static R_238: Redaction = Redaction::Structure(&[("historyId", &R_200), ("readView", &R_231)]);
+    pub(super) static R_239: Redaction = Redaction::Structure(&[("retentionSeconds", &R_240)]);
     pub(super) static R_240: Redaction = Redaction::Public;
     pub(super) static R_241: Redaction = Redaction::Public;
     pub(super) static R_242: Redaction = Redaction::Public;
-    pub(super) static R_243: Redaction = Redaction::Structure(&[("rowsRead", &R_70), ("rowsRefused", &R_70), ("nodes", &R_70), ("edges", &R_70)]);
-    pub(super) static R_244: Redaction = Redaction::Structure(&[("objects", &R_70), ("bytes", &R_54)]);
-    pub(super) static R_245: Redaction = Redaction::Public;
-    pub(super) static R_246: Redaction = Redaction::List(&R_249);
+    pub(super) static R_243: Redaction = Redaction::Public;
+    pub(super) static R_244: Redaction = Redaction::Public;
+    pub(super) static R_245: Redaction = Redaction::Structure(&[("rowsRead", &R_70), ("rowsRefused", &R_70), ("nodes", &R_70), ("edges", &R_70)]);
+    pub(super) static R_246: Redaction = Redaction::Structure(&[("objects", &R_70), ("bytes", &R_54)]);
     pub(super) static R_247: Redaction = Redaction::Public;
-    pub(super) static R_248: Redaction = Redaction::Public;
-    pub(super) static R_249: Redaction = Redaction::Structure(&[("name", &R_247), ("sizeBytes", &R_248)]);
-    pub(super) static R_250: Redaction = Redaction::Structure(&[("name", &R_247), ("sizeBytes", &R_54), ("status", &R_252)]);
-    pub(super) static R_251: Redaction = Redaction::List(&R_250);
-    pub(super) static R_252: Redaction = Redaction::Public;
-    pub(super) static R_253: Redaction = Redaction::Public;
+    pub(super) static R_248: Redaction = Redaction::List(&R_251);
+    pub(super) static R_249: Redaction = Redaction::Public;
+    pub(super) static R_250: Redaction = Redaction::Public;
+    pub(super) static R_251: Redaction = Redaction::Structure(&[("name", &R_249), ("sizeBytes", &R_250)]);
+    pub(super) static R_252: Redaction = Redaction::Structure(&[("name", &R_249), ("sizeBytes", &R_54), ("status", &R_254)]);
+    pub(super) static R_253: Redaction = Redaction::List(&R_252);
     pub(super) static R_254: Redaction = Redaction::Public;
     pub(super) static R_255: Redaction = Redaction::Public;
-    pub(super) static R_256: Redaction = Redaction::Structure(&[("id", &R_255), ("status", &R_268), ("format", &R_253), ("csv", &R_90), ("mappings", &R_259), ("phase", &R_262), ("counts", &R_243), ("failureReason", &R_245), ("source", &R_267), ("createdAt", &R_93), ("updatedAt", &R_93), ("usageOutcome", &R_287), ("billedSourceBytes", &R_54), ("generation", &R_193)]);
-    pub(super) static R_257: Redaction = Redaction::Structure(&[("pattern", &R_258), ("header", &R_254), ("skipFirstLine", &R_452), ("labels", &R_350), ("edgeType", &R_290)]);
-    pub(super) static R_258: Redaction = Redaction::Public;
-    pub(super) static R_259: Redaction = Redaction::List(&R_257);
-    pub(super) static R_260: Redaction = Redaction::Structure(&[("partNumber", &R_484), ("url", &R_485)]);
-    pub(super) static R_261: Redaction = Redaction::List(&R_260);
-    pub(super) static R_262: Redaction = Redaction::Public;
-    pub(super) static R_263: Redaction = Redaction::List(&R_435);
-    pub(super) static R_264: Redaction = Redaction::Structure(&[("upload", &R_482), ("s3", &R_432)]);
-    pub(super) static R_265: Redaction = Redaction::Public;
-    pub(super) static R_266: Redaction = Redaction::Public;
-    pub(super) static R_267: Redaction = Redaction::Structure(&[("upload", &R_483), ("s3", &R_433)]);
+    pub(super) static R_256: Redaction = Redaction::Public;
+    pub(super) static R_257: Redaction = Redaction::Public;
+    pub(super) static R_258: Redaction = Redaction::Structure(&[("id", &R_257), ("status", &R_270), ("format", &R_255), ("csv", &R_90), ("mappings", &R_261), ("phase", &R_264), ("counts", &R_245), ("failureReason", &R_247), ("source", &R_269), ("createdAt", &R_93), ("updatedAt", &R_93), ("usageOutcome", &R_289), ("billedSourceBytes", &R_54), ("generation", &R_195)]);
+    pub(super) static R_259: Redaction = Redaction::Structure(&[("pattern", &R_260), ("header", &R_256), ("skipFirstLine", &R_454), ("labels", &R_352), ("edgeType", &R_292)]);
+    pub(super) static R_260: Redaction = Redaction::Public;
+    pub(super) static R_261: Redaction = Redaction::List(&R_259);
+    pub(super) static R_262: Redaction = Redaction::Structure(&[("partNumber", &R_489), ("url", &R_490)]);
+    pub(super) static R_263: Redaction = Redaction::List(&R_262);
+    pub(super) static R_264: Redaction = Redaction::Public;
+    pub(super) static R_265: Redaction = Redaction::List(&R_437);
+    pub(super) static R_266: Redaction = Redaction::Structure(&[("upload", &R_487), ("s3", &R_434)]);
+    pub(super) static R_267: Redaction = Redaction::Public;
     pub(super) static R_268: Redaction = Redaction::Public;
-    pub(super) static R_269: Redaction = Redaction::Structure(&[("id", &R_255), ("graphId", &R_205), ("status", &R_268), ("phase", &R_262), ("failureReason", &R_245), ("attention", &R_345), ("attentionReason", &R_242), ("createdAt", &R_93), ("updatedAt", &R_93)]);
+    pub(super) static R_269: Redaction = Redaction::Structure(&[("upload", &R_488), ("s3", &R_435)]);
     pub(super) static R_270: Redaction = Redaction::Public;
-    pub(super) static R_271: Redaction = Redaction::Structure(&[("name", &R_247), ("url", &R_485), ("parts", &R_261), ("partSizeBytes", &R_54), ("expiresAt", &R_93), ("uploadedPartNumbers", &R_486)]);
+    pub(super) static R_271: Redaction = Redaction::Structure(&[("id", &R_257), ("graphId", &R_207), ("status", &R_270), ("phase", &R_264), ("failureReason", &R_247), ("attention", &R_347), ("attentionReason", &R_244), ("createdAt", &R_93), ("updatedAt", &R_93)]);
     pub(super) static R_272: Redaction = Redaction::Public;
-    pub(super) static R_273: Redaction = Redaction::Structure(&[("indexType", &R_281), ("id", &R_275), ("property", &R_360), ("order", &R_277), ("label", &R_290), ("status", &R_280), ("createdAt", &R_93), ("updatedAt", &R_93), ("failureReason", &R_274), ("sizeBytes", &R_54), ("buildPhase", &R_272), ("slicesCompleted", &R_70), ("slicesTotal", &R_70), ("generation", &R_193)]);
+    pub(super) static R_273: Redaction = Redaction::Structure(&[("name", &R_249), ("url", &R_490), ("parts", &R_263), ("partSizeBytes", &R_54), ("expiresAt", &R_93), ("uploadedPartNumbers", &R_491)]);
     pub(super) static R_274: Redaction = Redaction::Public;
-    pub(super) static R_275: Redaction = Redaction::Public;
-    pub(super) static R_276: Redaction = Redaction::List(&R_273);
-    pub(super) static R_277: Redaction = Redaction::List(&R_279);
-    pub(super) static R_278: Redaction = Redaction::Public;
-    pub(super) static R_279: Redaction = Redaction::Structure(&[("property", &R_360), ("direction", &R_278)]);
+    pub(super) static R_275: Redaction = Redaction::Structure(&[("indexType", &R_283), ("id", &R_277), ("property", &R_362), ("order", &R_279), ("label", &R_292), ("status", &R_282), ("createdAt", &R_93), ("updatedAt", &R_93), ("failureReason", &R_276), ("sizeBytes", &R_54), ("buildPhase", &R_274), ("slicesCompleted", &R_70), ("slicesTotal", &R_70), ("generation", &R_195)]);
+    pub(super) static R_276: Redaction = Redaction::Public;
+    pub(super) static R_277: Redaction = Redaction::Public;
+    pub(super) static R_278: Redaction = Redaction::List(&R_275);
+    pub(super) static R_279: Redaction = Redaction::List(&R_281);
     pub(super) static R_280: Redaction = Redaction::Public;
-    pub(super) static R_281: Redaction = Redaction::Public;
-    pub(super) static R_282: Redaction = Redaction::Structure(&[("id", &R_275), ("sizeBytes", &R_54)]);
-    pub(super) static R_283: Redaction = Redaction::List(&R_282);
-    pub(super) static R_284: Redaction = Redaction::Structure(&[("requestId", &R_405), ("message", &R_104), ("retryAfterSeconds", &R_424)]);
-    pub(super) static R_285: Redaction = Redaction::Public;
-    pub(super) static R_286: Redaction = Redaction::Public;
+    pub(super) static R_281: Redaction = Redaction::Structure(&[("property", &R_362), ("direction", &R_280)]);
+    pub(super) static R_282: Redaction = Redaction::Public;
+    pub(super) static R_283: Redaction = Redaction::Public;
+    pub(super) static R_284: Redaction = Redaction::Structure(&[("id", &R_277), ("sizeBytes", &R_54)]);
+    pub(super) static R_285: Redaction = Redaction::List(&R_284);
+    pub(super) static R_286: Redaction = Redaction::Structure(&[("requestId", &R_407), ("message", &R_104), ("retryAfterSeconds", &R_426)]);
     pub(super) static R_287: Redaction = Redaction::Public;
-    pub(super) static R_288: Redaction = Redaction::Structure(&[("kind", &R_285), ("outcome", &R_286), ("count", &R_70), ("totalSeconds", &R_70)]);
-    pub(super) static R_289: Redaction = Redaction::List(&R_288);
-    pub(super) static R_290: Redaction = Redaction::Public;
-    pub(super) static R_291: Redaction = Redaction::List(&R_292);
-    pub(super) static R_292: Redaction = Redaction::Structure(&[("quotaCode", &R_384), ("count", &R_70)]);
-    pub(super) static R_293: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("homeRegion", &R_204), ("nextToken", &R_346), ("maxResults", &R_327)]);
-    pub(super) static R_294: Redaction = Redaction::Structure(&[("exports", &R_2), ("nextToken", &R_346)]);
-    pub(super) static R_295: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("startsAfter", &R_93), ("startsBefore", &R_93), ("sortBy", &R_53), ("maxResults", &R_52)]);
-    pub(super) static R_296: Redaction = Redaction::Structure(&[("startsAfter", &R_93), ("startsBefore", &R_93), ("completeBefore", &R_93), ("graphs", &R_51), ("rankingExact", &R_385)]);
-    pub(super) static R_297: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("graphId", &R_205), ("status", &R_122), ("nextToken", &R_346), ("maxResults", &R_327)]);
-    pub(super) static R_298: Redaction = Redaction::Structure(&[("exports", &R_124), ("nextToken", &R_346)]);
-    pub(super) static R_299: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("sourceGraphId", &R_205), ("status", &R_184), ("createdAfter", &R_93), ("createdBefore", &R_93), ("nextToken", &R_346), ("maxResults", &R_327)]);
-    pub(super) static R_300: Redaction = Redaction::Structure(&[("schedules", &R_186), ("nextToken", &R_346)]);
-    pub(super) static R_301: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("sourceGraphId", &R_205), ("scheduleId", &R_181), ("origin", &R_173), ("status", &R_188), ("createdAfter", &R_93), ("createdBefore", &R_93), ("nextToken", &R_346), ("maxResults", &R_327)]);
-    pub(super) static R_302: Redaction = Redaction::Structure(&[("backups", &R_190), ("nextToken", &R_346)]);
-    pub(super) static R_303: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("nextToken", &R_346), ("maxResults", &R_327)]);
-    pub(super) static R_304: Redaction = Redaction::Structure(&[("groups", &R_196), ("nextToken", &R_346)]);
-    pub(super) static R_305: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("sourceGraphId", &R_205), ("status", &R_201), ("maxResults", &R_327), ("nextToken", &R_346)]);
-    pub(super) static R_306: Redaction = Redaction::Structure(&[("histories", &R_203), ("nextToken", &R_346)]);
-    pub(super) static R_307: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("historyId", &R_198), ("maxResults", &R_327), ("nextToken", &R_346)]);
-    pub(super) static R_308: Redaction = Redaction::Structure(&[("intervals", &R_232), ("nextToken", &R_346)]);
-    pub(super) static R_309: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("backupId", &R_172), ("historyId", &R_198), ("targetGraphName", &R_208), ("status", &R_213), ("createdAfter", &R_93), ("createdBefore", &R_93), ("nextToken", &R_346), ("maxResults", &R_327)]);
-    pub(super) static R_310: Redaction = Redaction::Structure(&[("jobs", &R_215), ("nextToken", &R_346)]);
-    pub(super) static R_311: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("groupId", &R_195), ("ungroupedOnly", &R_125), ("search", &R_448), ("pinnedOnly", &R_125), ("nextToken", &R_346), ("maxResults", &R_327)]);
-    pub(super) static R_312: Redaction = Redaction::Structure(&[("graphs", &R_207), ("nextToken", &R_346)]);
-    pub(super) static R_313: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("graphId", &R_205), ("nextToken", &R_346), ("maxResults", &R_327)]);
-    pub(super) static R_314: Redaction = Redaction::Structure(&[("indexes", &R_276), ("nextToken", &R_346)]);
-    pub(super) static R_315: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("graphId", &R_205), ("jobId", &R_369), ("maxResults", &R_327), ("nextToken", &R_346)]);
-    pub(super) static R_316: Redaction = Redaction::Structure(&[("columns", &R_64), ("rows", &R_430), ("readView", &R_406), ("nextToken", &R_346)]);
-    pub(super) static R_317: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("graphId", &R_205), ("status", &R_377), ("nextToken", &R_346), ("maxResults", &R_327)]);
-    pub(super) static R_318: Redaction = Redaction::Structure(&[("jobs", &R_370), ("nextToken", &R_346)]);
-    pub(super) static R_319: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("nextToken", &R_346), ("maxResults", &R_327)]);
-    pub(super) static R_320: Redaction = Redaction::Structure(&[("rates", &R_387), ("nextToken", &R_346)]);
-    pub(super) static R_321: Redaction = Redaction::Structure(&[("nextToken", &R_346), ("maxResults", &R_327)]);
-    pub(super) static R_322: Redaction = Redaction::Structure(&[("regions", &R_401), ("nextToken", &R_346)]);
-    pub(super) static R_323: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("month", &R_343), ("nextToken", &R_346), ("maxResults", &R_327)]);
-    pub(super) static R_324: Redaction = Redaction::Structure(&[("month", &R_343), ("days", &R_488), ("nextToken", &R_346)]);
-    pub(super) static R_325: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("month", &R_343), ("graphId", &R_205), ("nextToken", &R_346), ("maxResults", &R_327)]);
-    pub(super) static R_326: Redaction = Redaction::Structure(&[("month", &R_343), ("lineItems", &R_493), ("nextToken", &R_346)]);
-    pub(super) static R_327: Redaction = Redaction::Public;
-    pub(super) static R_328: Redaction = Redaction::Public;
+    pub(super) static R_288: Redaction = Redaction::Public;
+    pub(super) static R_289: Redaction = Redaction::Public;
+    pub(super) static R_290: Redaction = Redaction::Structure(&[("kind", &R_287), ("outcome", &R_288), ("count", &R_70), ("totalSeconds", &R_70)]);
+    pub(super) static R_291: Redaction = Redaction::List(&R_290);
+    pub(super) static R_292: Redaction = Redaction::Public;
+    pub(super) static R_293: Redaction = Redaction::List(&R_294);
+    pub(super) static R_294: Redaction = Redaction::Structure(&[("quotaCode", &R_386), ("count", &R_70)]);
+    pub(super) static R_295: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("homeRegion", &R_206), ("nextToken", &R_348), ("maxResults", &R_329)]);
+    pub(super) static R_296: Redaction = Redaction::Structure(&[("exports", &R_2), ("nextToken", &R_348)]);
+    pub(super) static R_297: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("startsAfter", &R_93), ("startsBefore", &R_93), ("sortBy", &R_53), ("maxResults", &R_52)]);
+    pub(super) static R_298: Redaction = Redaction::Structure(&[("startsAfter", &R_93), ("startsBefore", &R_93), ("completeBefore", &R_93), ("graphs", &R_51), ("rankingExact", &R_387)]);
+    pub(super) static R_299: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("graphId", &R_207), ("status", &R_122), ("nextToken", &R_348), ("maxResults", &R_329)]);
+    pub(super) static R_300: Redaction = Redaction::Structure(&[("exports", &R_124), ("nextToken", &R_348)]);
+    pub(super) static R_301: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("sourceGraphId", &R_207), ("status", &R_186), ("createdAfter", &R_93), ("createdBefore", &R_93), ("nextToken", &R_348), ("maxResults", &R_329)]);
+    pub(super) static R_302: Redaction = Redaction::Structure(&[("schedules", &R_188), ("nextToken", &R_348)]);
+    pub(super) static R_303: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("sourceGraphId", &R_207), ("scheduleId", &R_183), ("origin", &R_175), ("status", &R_190), ("createdAfter", &R_93), ("createdBefore", &R_93), ("nextToken", &R_348), ("maxResults", &R_329)]);
+    pub(super) static R_304: Redaction = Redaction::Structure(&[("backups", &R_192), ("nextToken", &R_348)]);
+    pub(super) static R_305: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("nextToken", &R_348), ("maxResults", &R_329)]);
+    pub(super) static R_306: Redaction = Redaction::Structure(&[("groups", &R_198), ("nextToken", &R_348)]);
+    pub(super) static R_307: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("sourceGraphId", &R_207), ("status", &R_203), ("maxResults", &R_329), ("nextToken", &R_348)]);
+    pub(super) static R_308: Redaction = Redaction::Structure(&[("histories", &R_205), ("nextToken", &R_348)]);
+    pub(super) static R_309: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("historyId", &R_200), ("maxResults", &R_329), ("nextToken", &R_348)]);
+    pub(super) static R_310: Redaction = Redaction::Structure(&[("intervals", &R_234), ("nextToken", &R_348)]);
+    pub(super) static R_311: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("backupId", &R_174), ("historyId", &R_200), ("targetGraphName", &R_210), ("status", &R_215), ("createdAfter", &R_93), ("createdBefore", &R_93), ("nextToken", &R_348), ("maxResults", &R_329)]);
+    pub(super) static R_312: Redaction = Redaction::Structure(&[("jobs", &R_217), ("nextToken", &R_348)]);
+    pub(super) static R_313: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("groupId", &R_197), ("ungroupedOnly", &R_125), ("search", &R_450), ("pinnedOnly", &R_125), ("nextToken", &R_348), ("maxResults", &R_329)]);
+    pub(super) static R_314: Redaction = Redaction::Structure(&[("graphs", &R_209), ("nextToken", &R_348)]);
+    pub(super) static R_315: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("graphId", &R_207), ("nextToken", &R_348), ("maxResults", &R_329)]);
+    pub(super) static R_316: Redaction = Redaction::Structure(&[("indexes", &R_278), ("nextToken", &R_348)]);
+    pub(super) static R_317: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("graphId", &R_207), ("jobId", &R_371), ("maxResults", &R_329), ("nextToken", &R_348)]);
+    pub(super) static R_318: Redaction = Redaction::Structure(&[("columns", &R_64), ("rows", &R_432), ("readView", &R_408), ("nextToken", &R_348)]);
+    pub(super) static R_319: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("graphId", &R_207), ("status", &R_379), ("nextToken", &R_348), ("maxResults", &R_329)]);
+    pub(super) static R_320: Redaction = Redaction::Structure(&[("jobs", &R_372), ("nextToken", &R_348)]);
+    pub(super) static R_321: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("nextToken", &R_348), ("maxResults", &R_329)]);
+    pub(super) static R_322: Redaction = Redaction::Structure(&[("rates", &R_389), ("nextToken", &R_348)]);
+    pub(super) static R_323: Redaction = Redaction::Structure(&[("nextToken", &R_348), ("maxResults", &R_329)]);
+    pub(super) static R_324: Redaction = Redaction::Structure(&[("regions", &R_403), ("nextToken", &R_348)]);
+    pub(super) static R_325: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("month", &R_345), ("nextToken", &R_348), ("maxResults", &R_329)]);
+    pub(super) static R_326: Redaction = Redaction::Structure(&[("month", &R_345), ("days", &R_493), ("nextToken", &R_348)]);
+    pub(super) static R_327: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("month", &R_345), ("graphId", &R_207), ("nextToken", &R_348), ("maxResults", &R_329)]);
+    pub(super) static R_328: Redaction = Redaction::Structure(&[("month", &R_345), ("lineItems", &R_498), ("nextToken", &R_348)]);
     pub(super) static R_329: Redaction = Redaction::Public;
     pub(super) static R_330: Redaction = Redaction::Public;
-    pub(super) static R_331: Redaction = Redaction::Structure(&[("meterId", &R_329), ("unit", &R_333), ("usageMilliUnits", &R_330), ("costMicroUsd", &R_340), ("settledThrough", &R_92), ("quantity", &R_70)]);
-    pub(super) static R_332: Redaction = Redaction::List(&R_331);
-    pub(super) static R_333: Redaction = Redaction::Public;
-    pub(super) static R_334: Redaction = Redaction::Structure(&[("p50Microseconds", &R_341), ("p95Microseconds", &R_341), ("p99Microseconds", &R_341)]);
+    pub(super) static R_331: Redaction = Redaction::Public;
+    pub(super) static R_332: Redaction = Redaction::Public;
+    pub(super) static R_333: Redaction = Redaction::Structure(&[("meterId", &R_331), ("unit", &R_335), ("usageMilliUnits", &R_332), ("costMicroUsd", &R_342), ("settledThrough", &R_92), ("quantity", &R_70)]);
+    pub(super) static R_334: Redaction = Redaction::List(&R_333);
     pub(super) static R_335: Redaction = Redaction::Public;
-    pub(super) static R_336: Redaction = Redaction::Structure(&[("readRequests", &R_70), ("writeRequests", &R_70), ("readUnits", &R_391), ("writeUnits", &R_506), ("egressBytes", &R_54), ("clientErrors", &R_70), ("serverErrors", &R_70), ("throttledRequests", &R_70), ("billingRefusals", &R_70), ("coldStarts", &R_70), ("refusalsByLimit", &R_291), ("stoppedStatements", &R_465), ("rejectedWrites", &R_402), ("startsAt", &R_93), ("readLatency", &R_334), ("coldReadLatency", &R_334), ("writeLatency", &R_334), ("queuedWriteLag", &R_334), ("jobsFinished", &R_289)]);
-    pub(super) static R_337: Redaction = Redaction::List(&R_336);
-    pub(super) static R_338: Redaction = Redaction::Public;
-    pub(super) static R_339: Redaction = Redaction::Structure(&[("readRequests", &R_70), ("writeRequests", &R_70), ("readUnits", &R_391), ("writeUnits", &R_506), ("egressBytes", &R_54), ("clientErrors", &R_70), ("serverErrors", &R_70), ("throttledRequests", &R_70), ("billingRefusals", &R_70), ("coldStarts", &R_70), ("refusalsByLimit", &R_291), ("stoppedStatements", &R_465), ("rejectedWrites", &R_402), ("readLatency", &R_334), ("coldReadLatency", &R_334), ("writeLatency", &R_334), ("queuedWriteLag", &R_334), ("jobsFinished", &R_289)]);
+    pub(super) static R_336: Redaction = Redaction::Structure(&[("p50Microseconds", &R_343), ("p95Microseconds", &R_343), ("p99Microseconds", &R_343)]);
+    pub(super) static R_337: Redaction = Redaction::Public;
+    pub(super) static R_338: Redaction = Redaction::Structure(&[("readRequests", &R_70), ("writeRequests", &R_70), ("readUnits", &R_393), ("writeUnits", &R_511), ("egressBytes", &R_54), ("clientErrors", &R_70), ("serverErrors", &R_70), ("throttledRequests", &R_70), ("billingRefusals", &R_70), ("coldStarts", &R_70), ("refusalsByLimit", &R_293), ("stoppedStatements", &R_467), ("rejectedWrites", &R_404), ("startsAt", &R_93), ("readLatency", &R_336), ("coldReadLatency", &R_336), ("writeLatency", &R_336), ("queuedWriteLag", &R_336), ("jobsFinished", &R_291)]);
+    pub(super) static R_339: Redaction = Redaction::List(&R_338);
     pub(super) static R_340: Redaction = Redaction::Public;
-    pub(super) static R_341: Redaction = Redaction::Public;
+    pub(super) static R_341: Redaction = Redaction::Structure(&[("readRequests", &R_70), ("writeRequests", &R_70), ("readUnits", &R_393), ("writeUnits", &R_511), ("egressBytes", &R_54), ("clientErrors", &R_70), ("serverErrors", &R_70), ("throttledRequests", &R_70), ("billingRefusals", &R_70), ("coldStarts", &R_70), ("refusalsByLimit", &R_293), ("stoppedStatements", &R_467), ("rejectedWrites", &R_404), ("readLatency", &R_336), ("coldReadLatency", &R_336), ("writeLatency", &R_336), ("queuedWriteLag", &R_336), ("jobsFinished", &R_291)]);
     pub(super) static R_342: Redaction = Redaction::Public;
     pub(super) static R_343: Redaction = Redaction::Public;
-    pub(super) static R_344: Redaction = Redaction::List(&R_438);
+    pub(super) static R_344: Redaction = Redaction::Public;
     pub(super) static R_345: Redaction = Redaction::Public;
-    pub(super) static R_346: Redaction = Redaction::Public;
+    pub(super) static R_346: Redaction = Redaction::List(&R_440);
     pub(super) static R_347: Redaction = Redaction::Public;
-    pub(super) static R_348: Redaction = Redaction::Structure(&[("name", &R_438), ("properties", &R_344)]);
-    pub(super) static R_349: Redaction = Redaction::List(&R_348);
-    pub(super) static R_350: Redaction = Redaction::List(&R_290);
-    pub(super) static R_351: Redaction = Redaction::List(&R_416);
-    pub(super) static R_352: Redaction = Redaction::Structure(&[("key", &R_347), ("labels", &R_351), ("props", &R_417)]);
-    pub(super) static R_353: Redaction = Redaction::Public;
-    pub(super) static R_354: Redaction = Redaction::List(&R_347);
-    pub(super) static R_355: Redaction = Redaction::List(&R_403);
-    pub(super) static R_356: Redaction = Redaction::Structure(&[("nodes", &R_354), ("relationships", &R_355)]);
-    pub(super) static R_357: Redaction = Redaction::Public;
-    pub(super) static R_358: Redaction = Redaction::Public;
+    pub(super) static R_348: Redaction = Redaction::Public;
+    pub(super) static R_349: Redaction = Redaction::Public;
+    pub(super) static R_350: Redaction = Redaction::Structure(&[("name", &R_440), ("properties", &R_346)]);
+    pub(super) static R_351: Redaction = Redaction::List(&R_350);
+    pub(super) static R_352: Redaction = Redaction::List(&R_292);
+    pub(super) static R_353: Redaction = Redaction::List(&R_418);
+    pub(super) static R_354: Redaction = Redaction::Structure(&[("key", &R_349), ("labels", &R_353), ("props", &R_419)]);
+    pub(super) static R_355: Redaction = Redaction::Public;
+    pub(super) static R_356: Redaction = Redaction::List(&R_349);
+    pub(super) static R_357: Redaction = Redaction::List(&R_405);
+    pub(super) static R_358: Redaction = Redaction::Structure(&[("nodes", &R_356), ("relationships", &R_357)]);
     pub(super) static R_359: Redaction = Redaction::Public;
     pub(super) static R_360: Redaction = Redaction::Public;
-    pub(super) static R_361: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("graphId", &R_205), ("groupId", &R_195), ("expectedRevision", &R_427), ("clientToken", &R_62)]);
-    pub(super) static R_362: Redaction = Redaction::Structure(&[("graphId", &R_205), ("groupId", &R_195), ("membershipRevision", &R_427)]);
-    pub(super) static R_363: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("graphId", &R_205), ("expectedRevision", &R_427), ("policy", &R_233), ("clientToken", &R_62)]);
-    pub(super) static R_364: Redaction = Redaction::Structure(&[("policy", &R_199)]);
-    pub(super) static R_365: Redaction = Redaction::Public;
-    pub(super) static R_366: Redaction = Redaction::Public;
-    pub(super) static R_367: Redaction = Redaction::Structure(&[("id", &R_369), ("query", &R_382), ("status", &R_376), ("failureReason", &R_368), ("result", &R_373), ("summary", &R_378), ("estimatedReadUnits", &R_391), ("readUnits", &R_391), ("createdAt", &R_93), ("updatedAt", &R_93), ("usageOutcome", &R_287), ("computeUnits", &R_67), ("maxCostMicroUsd", &R_6)]);
+    pub(super) static R_361: Redaction = Redaction::Public;
+    pub(super) static R_362: Redaction = Redaction::Public;
+    pub(super) static R_363: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("graphId", &R_207), ("groupId", &R_197), ("expectedRevision", &R_429), ("clientToken", &R_62)]);
+    pub(super) static R_364: Redaction = Redaction::Structure(&[("graphId", &R_207), ("groupId", &R_197), ("membershipRevision", &R_429)]);
+    pub(super) static R_365: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("graphId", &R_207), ("expectedRevision", &R_429), ("policy", &R_235), ("clientToken", &R_62)]);
+    pub(super) static R_366: Redaction = Redaction::Structure(&[("policy", &R_201)]);
+    pub(super) static R_367: Redaction = Redaction::Public;
     pub(super) static R_368: Redaction = Redaction::Public;
-    pub(super) static R_369: Redaction = Redaction::Public;
-    pub(super) static R_370: Redaction = Redaction::List(&R_367);
-    pub(super) static R_371: Redaction = Redaction::Structure(&[("property", &R_360), ("valueType", &R_374), ("computedFromGeneration", &R_193), ("generation", &R_193), ("nodesWritten", &R_70)]);
-    pub(super) static R_372: Redaction = Redaction::Public;
-    pub(super) static R_373: Redaction = Redaction::Structure(&[("nodeProperty", &R_371), ("rows", &R_375)]);
+    pub(super) static R_369: Redaction = Redaction::Structure(&[("id", &R_371), ("query", &R_384), ("status", &R_378), ("failureReason", &R_370), ("result", &R_375), ("summary", &R_380), ("estimatedReadUnits", &R_393), ("readUnits", &R_393), ("createdAt", &R_93), ("updatedAt", &R_93), ("usageOutcome", &R_289), ("computeUnits", &R_67), ("maxCostMicroUsd", &R_6)]);
+    pub(super) static R_370: Redaction = Redaction::Public;
+    pub(super) static R_371: Redaction = Redaction::Public;
+    pub(super) static R_372: Redaction = Redaction::List(&R_369);
+    pub(super) static R_373: Redaction = Redaction::Structure(&[("property", &R_362), ("valueType", &R_376), ("computedFromGeneration", &R_195), ("generation", &R_195), ("nodesWritten", &R_70)]);
     pub(super) static R_374: Redaction = Redaction::Public;
-    pub(super) static R_375: Redaction = Redaction::Structure(&[("columns", &R_64), ("rowCount", &R_70), ("readView", &R_406), ("expiresAt", &R_93)]);
+    pub(super) static R_375: Redaction = Redaction::Structure(&[("nodeProperty", &R_373), ("rows", &R_377)]);
     pub(super) static R_376: Redaction = Redaction::Public;
-    pub(super) static R_377: Redaction = Redaction::List(&R_376);
-    pub(super) static R_378: Redaction = Redaction::Structure(&[("completedIterations", &R_70), ("componentCount", &R_70), ("triangleCount", &R_70), ("notice", &R_372)]);
-    pub(super) static R_379: Redaction = Redaction::Public;
-    pub(super) static R_380: Redaction = Redaction::Public;
-    pub(super) static R_381: Redaction = Redaction::Map(&R_422);
+    pub(super) static R_377: Redaction = Redaction::Structure(&[("columns", &R_64), ("rowCount", &R_70), ("readView", &R_408), ("expiresAt", &R_93)]);
+    pub(super) static R_378: Redaction = Redaction::Public;
+    pub(super) static R_379: Redaction = Redaction::List(&R_378);
+    pub(super) static R_380: Redaction = Redaction::Structure(&[("completedIterations", &R_70), ("componentCount", &R_70), ("triangleCount", &R_70), ("notice", &R_374)]);
+    pub(super) static R_381: Redaction = Redaction::Public;
     pub(super) static R_382: Redaction = Redaction::Public;
-    pub(super) static R_383: Redaction = Redaction::Structure(&[("executionTimeMicroseconds", &R_341), ("graphOpenTimeMicroseconds", &R_341), ("readUnits", &R_391), ("cold", &R_63)]);
+    pub(super) static R_383: Redaction = Redaction::Map(&R_424);
     pub(super) static R_384: Redaction = Redaction::Public;
-    pub(super) static R_385: Redaction = Redaction::Public;
-    pub(super) static R_386: Redaction = Redaction::Structure(&[("meterId", &R_329), ("unit", &R_333), ("source", &R_388), ("effectiveFrom", &R_92), ("tiers", &R_390), ("tierPool", &R_472)]);
-    pub(super) static R_387: Redaction = Redaction::List(&R_386);
-    pub(super) static R_388: Redaction = Redaction::Public;
-    pub(super) static R_389: Redaction = Redaction::Structure(&[("upToMilliUnits", &R_471), ("priceMicroUsdPerUnit", &R_340)]);
-    pub(super) static R_390: Redaction = Redaction::List(&R_389);
-    pub(super) static R_391: Redaction = Redaction::Public;
-    pub(super) static R_392: Redaction = Redaction::Public;
+    pub(super) static R_385: Redaction = Redaction::Structure(&[("executionTimeMicroseconds", &R_343), ("graphOpenTimeMicroseconds", &R_343), ("readUnits", &R_393), ("cold", &R_63)]);
+    pub(super) static R_386: Redaction = Redaction::Public;
+    pub(super) static R_387: Redaction = Redaction::Public;
+    pub(super) static R_388: Redaction = Redaction::Structure(&[("meterId", &R_331), ("unit", &R_335), ("source", &R_390), ("effectiveFrom", &R_92), ("tiers", &R_392), ("tierPool", &R_477)]);
+    pub(super) static R_389: Redaction = Redaction::List(&R_388);
+    pub(super) static R_390: Redaction = Redaction::Public;
+    pub(super) static R_391: Redaction = Redaction::Structure(&[("upToMilliUnits", &R_476), ("priceMicroUsdPerUnit", &R_342)]);
+    pub(super) static R_392: Redaction = Redaction::List(&R_391);
     pub(super) static R_393: Redaction = Redaction::Public;
     pub(super) static R_394: Redaction = Redaction::Public;
     pub(super) static R_395: Redaction = Redaction::Public;
     pub(super) static R_396: Redaction = Redaction::Public;
-    pub(super) static R_397: Redaction = Redaction::List(&R_396);
+    pub(super) static R_397: Redaction = Redaction::Public;
     pub(super) static R_398: Redaction = Redaction::Public;
-    pub(super) static R_399: Redaction = Redaction::Public;
-    pub(super) static R_400: Redaction = Redaction::Structure(&[("region", &R_204), ("displayName", &R_398), ("status", &R_399), ("capabilities", &R_397)]);
-    pub(super) static R_401: Redaction = Redaction::List(&R_400);
-    pub(super) static R_402: Redaction = Redaction::Structure(&[("statementRefused", &R_70), ("inputUnavailable", &R_70), ("processingExhausted", &R_70), ("clientTokenReused", &R_70)]);
-    pub(super) static R_403: Redaction = Redaction::Structure(&[("src", &R_347), ("label", &R_419), ("dst", &R_347), ("props", &R_417)]);
-    pub(super) static R_404: Redaction = Redaction::Public;
-    pub(super) static R_405: Redaction = Redaction::Public;
-    pub(super) static R_406: Redaction = Redaction::Structure(&[("historyId", &R_198), ("generation", &R_193), ("committedAt", &R_93)]);
+    pub(super) static R_399: Redaction = Redaction::List(&R_398);
+    pub(super) static R_400: Redaction = Redaction::Public;
+    pub(super) static R_401: Redaction = Redaction::Public;
+    pub(super) static R_402: Redaction = Redaction::Structure(&[("region", &R_206), ("displayName", &R_400), ("status", &R_401), ("capabilities", &R_399)]);
+    pub(super) static R_403: Redaction = Redaction::List(&R_402);
+    pub(super) static R_404: Redaction = Redaction::Structure(&[("statementRefused", &R_70), ("inputUnavailable", &R_70), ("processingExhausted", &R_70), ("clientTokenReused", &R_70)]);
+    pub(super) static R_405: Redaction = Redaction::Structure(&[("src", &R_349), ("label", &R_421), ("dst", &R_349), ("props", &R_419)]);
+    pub(super) static R_406: Redaction = Redaction::Public;
     pub(super) static R_407: Redaction = Redaction::Public;
-    pub(super) static R_408: Redaction = Redaction::Public;
-    pub(super) static R_409: Redaction = Redaction::Structure(&[("requestId", &R_405), ("message", &R_104), ("resourceType", &R_410), ("resourceId", &R_407)]);
+    pub(super) static R_408: Redaction = Redaction::Structure(&[("historyId", &R_200), ("generation", &R_195), ("committedAt", &R_93)]);
+    pub(super) static R_409: Redaction = Redaction::Public;
     pub(super) static R_410: Redaction = Redaction::Public;
-    pub(super) static R_411: Redaction = Redaction::Structure(&[("policy", &R_61)]);
+    pub(super) static R_411: Redaction = Redaction::Structure(&[("requestId", &R_407), ("message", &R_104), ("resourceType", &R_412), ("resourceId", &R_409)]);
     pub(super) static R_412: Redaction = Redaction::Public;
-    pub(super) static R_413: Redaction = Redaction::Public;
+    pub(super) static R_413: Redaction = Redaction::Structure(&[("policy", &R_61)]);
     pub(super) static R_414: Redaction = Redaction::Public;
     pub(super) static R_415: Redaction = Redaction::Public;
     pub(super) static R_416: Redaction = Redaction::Public;
-    pub(super) static R_417: Redaction = Redaction::Map(&R_422);
+    pub(super) static R_417: Redaction = Redaction::Public;
     pub(super) static R_418: Redaction = Redaction::Public;
-    pub(super) static R_419: Redaction = Redaction::Public;
-    pub(super) static R_420: Redaction = Redaction::List(&R_422);
+    pub(super) static R_419: Redaction = Redaction::Map(&R_424);
+    pub(super) static R_420: Redaction = Redaction::Public;
     pub(super) static R_421: Redaction = Redaction::Public;
-    pub(super) static R_422: Redaction = Redaction::Structure(&[("boolean", &R_412), ("string", &R_421), ("integer", &R_415), ("float", &R_414), ("list", &R_423), ("node", &R_352), ("relationship", &R_403), ("path", &R_356)]);
-    pub(super) static R_423: Redaction = Redaction::List(&R_422);
-    pub(super) static R_424: Redaction = Redaction::Public;
-    pub(super) static R_425: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("graphId", &R_205), ("readView", &R_229), ("clientToken", &R_62)]);
-    pub(super) static R_426: Redaction = Redaction::Structure(&[("write", &R_502), ("readView", &R_406)]);
-    pub(super) static R_427: Redaction = Redaction::Public;
-    pub(super) static R_428: Redaction = Redaction::Public;
+    pub(super) static R_422: Redaction = Redaction::List(&R_424);
+    pub(super) static R_423: Redaction = Redaction::Public;
+    pub(super) static R_424: Redaction = Redaction::Structure(&[("boolean", &R_414), ("string", &R_423), ("integer", &R_417), ("float", &R_416), ("list", &R_425), ("node", &R_354), ("relationship", &R_405), ("path", &R_358)]);
+    pub(super) static R_425: Redaction = Redaction::List(&R_424);
+    pub(super) static R_426: Redaction = Redaction::Public;
+    pub(super) static R_427: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("graphId", &R_207), ("readView", &R_231), ("clientToken", &R_62)]);
+    pub(super) static R_428: Redaction = Redaction::Structure(&[("write", &R_507), ("readView", &R_408)]);
     pub(super) static R_429: Redaction = Redaction::Public;
-    pub(super) static R_430: Redaction = Redaction::List(&R_420);
+    pub(super) static R_430: Redaction = Redaction::Public;
     pub(super) static R_431: Redaction = Redaction::Public;
-    pub(super) static R_432: Redaction = Redaction::Structure(&[("roleArn", &R_241), ("bucket", &R_431), ("prefix", &R_434), ("region", &R_37)]);
-    pub(super) static R_433: Redaction = Redaction::Structure(&[("roleArn", &R_241), ("bucket", &R_431), ("prefix", &R_434), ("region", &R_37), ("discovered", &R_244)]);
-    pub(super) static R_434: Redaction = Redaction::Public;
-    pub(super) static R_435: Redaction = Redaction::Public;
+    pub(super) static R_432: Redaction = Redaction::List(&R_422);
+    pub(super) static R_433: Redaction = Redaction::Public;
+    pub(super) static R_434: Redaction = Redaction::Structure(&[("roleArn", &R_243), ("bucket", &R_433), ("prefix", &R_436), ("region", &R_37)]);
+    pub(super) static R_435: Redaction = Redaction::Structure(&[("roleArn", &R_243), ("bucket", &R_433), ("prefix", &R_436), ("region", &R_37), ("discovered", &R_246)]);
     pub(super) static R_436: Redaction = Redaction::Public;
     pub(super) static R_437: Redaction = Redaction::Public;
     pub(super) static R_438: Redaction = Redaction::Public;
     pub(super) static R_439: Redaction = Redaction::Public;
-    pub(super) static R_440: Redaction = Redaction::Structure(&[("source", &R_444), ("type", &R_438), ("target", &R_444)]);
-    pub(super) static R_441: Redaction = Redaction::List(&R_440);
-    pub(super) static R_442: Redaction = Redaction::Public;
-    pub(super) static R_443: Redaction = Redaction::Structure(&[("id", &R_444), ("label", &R_438)]);
+    pub(super) static R_440: Redaction = Redaction::Public;
+    pub(super) static R_441: Redaction = Redaction::Public;
+    pub(super) static R_442: Redaction = Redaction::Structure(&[("source", &R_446), ("type", &R_440), ("target", &R_446)]);
+    pub(super) static R_443: Redaction = Redaction::List(&R_442);
     pub(super) static R_444: Redaction = Redaction::Public;
-    pub(super) static R_445: Redaction = Redaction::List(&R_443);
+    pub(super) static R_445: Redaction = Redaction::Structure(&[("id", &R_446), ("label", &R_440)]);
     pub(super) static R_446: Redaction = Redaction::Public;
-    pub(super) static R_447: Redaction = Redaction::Structure(&[("nodeLabels", &R_349), ("edgeTypes", &R_344), ("properties", &R_344), ("edgeProperties", &R_344), ("completeness", &R_437)]);
+    pub(super) static R_447: Redaction = Redaction::List(&R_445);
     pub(super) static R_448: Redaction = Redaction::Public;
-    pub(super) static R_449: Redaction = Redaction::Structure(&[("requestId", &R_405), ("message", &R_104), ("quotaCode", &R_384), ("resourceType", &R_410), ("resourceId", &R_407), ("month", &R_343), ("monthlyLimitMicroUsd", &R_455)]);
-    pub(super) static R_450: Redaction = Redaction::Structure(&[("requestId", &R_405), ("message", &R_104), ("reason", &R_451), ("retryAfterSeconds", &R_424)]);
-    pub(super) static R_451: Redaction = Redaction::Public;
-    pub(super) static R_452: Redaction = Redaction::Public;
+    pub(super) static R_449: Redaction = Redaction::Structure(&[("nodeLabels", &R_351), ("edgeTypes", &R_346), ("properties", &R_346), ("edgeProperties", &R_346), ("completeness", &R_439)]);
+    pub(super) static R_450: Redaction = Redaction::Public;
+    pub(super) static R_451: Redaction = Redaction::Structure(&[("requestId", &R_407), ("message", &R_104), ("quotaCode", &R_386), ("resourceType", &R_412), ("resourceId", &R_409), ("month", &R_345), ("monthlyLimitMicroUsd", &R_457)]);
+    pub(super) static R_452: Redaction = Redaction::Structure(&[("requestId", &R_407), ("message", &R_104), ("reason", &R_453), ("retryAfterSeconds", &R_426)]);
     pub(super) static R_453: Redaction = Redaction::Public;
-    pub(super) static R_454: Redaction = Redaction::Structure(&[("monthlyLimitMicroUsd", &R_455), ("reached", &R_456), ("updatedAt", &R_93), ("updatedBy", &R_357)]);
+    pub(super) static R_454: Redaction = Redaction::Public;
     pub(super) static R_455: Redaction = Redaction::Public;
-    pub(super) static R_456: Redaction = Redaction::Public;
-    pub(super) static R_457: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("occurredAfter", &R_93), ("occurredBefore", &R_93), ("actorType", &R_12), ("actorId", &R_10), ("actorText", &R_33), ("actions", &R_8), ("resourceType", &R_410), ("resourceId", &R_25), ("resourceText", &R_33), ("outcomes", &R_21), ("exclude", &R_29), ("requestId", &R_405), ("bucketSizeSeconds", &R_13), ("clientToken", &R_62)]);
-    pub(super) static R_458: Redaction = Redaction::Structure(&[("search", &R_27), ("location", &R_408), ("retryAfterSeconds", &R_424)]);
-    pub(super) static R_459: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("graphId", &R_205), ("exportId", &R_117), ("clientToken", &R_62)]);
-    pub(super) static R_460: Redaction = Redaction::Structure(&[("export", &R_118), ("location", &R_408), ("retryAfterSeconds", &R_424)]);
-    pub(super) static R_461: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("graphId", &R_205), ("importId", &R_255), ("fileName", &R_247)]);
-    pub(super) static R_462: Redaction = Redaction::Structure(&[("upload", &R_271)]);
-    pub(super) static R_463: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("graphId", &R_205), ("importId", &R_255), ("clientToken", &R_62)]);
-    pub(super) static R_464: Redaction = Redaction::Structure(&[("import", &R_256), ("location", &R_408), ("retryAfterSeconds", &R_424)]);
-    pub(super) static R_465: Redaction = Redaction::Structure(&[("timedOut", &R_70), ("exceeded", &R_70)]);
-    pub(super) static R_466: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("graphId", &R_205), ("destination", &R_110)]);
-    pub(super) static R_467: Redaction = Redaction::Structure(&[("accessible", &R_111), ("failedStep", &R_113), ("failureReason", &R_112), ("awsErrorCode", &R_36)]);
-    pub(super) static R_468: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("s3Source", &R_432), ("graphId", &R_205), ("probeObject", &R_359)]);
-    pub(super) static R_469: Redaction = Redaction::Structure(&[("accessible", &R_453), ("discovered", &R_244), ("sampleKeys", &R_263), ("failureReason", &R_265), ("awsErrorCode", &R_36), ("objectProbeStatus", &R_266)]);
-    pub(super) static R_470: Redaction = Redaction::Structure(&[("requestId", &R_405), ("message", &R_104), ("quotaCode", &R_384), ("retryAfterSeconds", &R_424)]);
-    pub(super) static R_471: Redaction = Redaction::Public;
-    pub(super) static R_472: Redaction = Redaction::Public;
+    pub(super) static R_456: Redaction = Redaction::Structure(&[("monthlyLimitMicroUsd", &R_457), ("reached", &R_458), ("updatedAt", &R_93), ("updatedBy", &R_359)]);
+    pub(super) static R_457: Redaction = Redaction::Public;
+    pub(super) static R_458: Redaction = Redaction::Public;
+    pub(super) static R_459: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("occurredAfter", &R_93), ("occurredBefore", &R_93), ("actorType", &R_12), ("actorId", &R_10), ("actorText", &R_33), ("actions", &R_8), ("resourceType", &R_412), ("resourceId", &R_25), ("resourceText", &R_33), ("outcomes", &R_21), ("exclude", &R_29), ("requestId", &R_407), ("bucketSizeSeconds", &R_13), ("clientToken", &R_62)]);
+    pub(super) static R_460: Redaction = Redaction::Structure(&[("search", &R_27), ("location", &R_410), ("retryAfterSeconds", &R_426)]);
+    pub(super) static R_461: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("graphId", &R_207), ("exportId", &R_117), ("clientToken", &R_62)]);
+    pub(super) static R_462: Redaction = Redaction::Structure(&[("export", &R_118), ("location", &R_410), ("retryAfterSeconds", &R_426)]);
+    pub(super) static R_463: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("graphId", &R_207), ("importId", &R_257), ("fileName", &R_249)]);
+    pub(super) static R_464: Redaction = Redaction::Structure(&[("upload", &R_273)]);
+    pub(super) static R_465: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("graphId", &R_207), ("importId", &R_257), ("clientToken", &R_62)]);
+    pub(super) static R_466: Redaction = Redaction::Structure(&[("import", &R_258), ("location", &R_410), ("retryAfterSeconds", &R_426)]);
+    pub(super) static R_467: Redaction = Redaction::Structure(&[("timedOut", &R_70), ("exceeded", &R_70)]);
+    pub(super) static R_468: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("graphId", &R_207), ("destination", &R_110)]);
+    pub(super) static R_469: Redaction = Redaction::Structure(&[("accessible", &R_111), ("failedStep", &R_113), ("failureReason", &R_112), ("awsErrorCode", &R_36)]);
+    pub(super) static R_470: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("s3Source", &R_434), ("graphId", &R_207), ("probeObject", &R_361)]);
+    pub(super) static R_471: Redaction = Redaction::Structure(&[("accessible", &R_455), ("discovered", &R_246), ("sampleKeys", &R_265), ("failureReason", &R_267), ("awsErrorCode", &R_36), ("objectProbeStatus", &R_268)]);
+    pub(super) static R_472: Redaction = Redaction::Structure(&[("count", &R_70), ("relation", &R_473)]);
     pub(super) static R_473: Redaction = Redaction::Public;
-    pub(super) static R_474: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("backupId", &R_172), ("clientToken", &R_62), ("expectedRevision", &R_427), ("expiration", &R_170)]);
-    pub(super) static R_475: Redaction = Redaction::Structure(&[("backup", &R_168), ("appliedRevision", &R_427), ("replayed", &R_404)]);
-    pub(super) static R_476: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("scheduleId", &R_181), ("clientToken", &R_62), ("expectedRevision", &R_427), ("name", &R_40), ("status", &R_179), ("frequency", &R_171), ("retentionSeconds", &R_41), ("additionalRegions", &R_5)]);
-    pub(super) static R_477: Redaction = Redaction::Structure(&[("schedule", &R_180), ("appliedRevision", &R_427), ("replayed", &R_404)]);
-    pub(super) static R_478: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("groupId", &R_195), ("name", &R_208), ("description", &R_192), ("expectedRevision", &R_427), ("clientToken", &R_62)]);
-    pub(super) static R_479: Redaction = Redaction::Structure(&[("group", &R_194)]);
-    pub(super) static R_480: Redaction = Redaction::Structure(&[("organizationId", &R_353), ("graphId", &R_205), ("name", &R_208), ("description", &R_192)]);
-    pub(super) static R_481: Redaction = Redaction::Structure(&[("graph", &R_191)]);
-    pub(super) static R_482: Redaction = Redaction::Structure(&[("files", &R_246)]);
-    pub(super) static R_483: Redaction = Redaction::Structure(&[("files", &R_251)]);
-    pub(super) static R_484: Redaction = Redaction::Public;
-    pub(super) static R_485: Redaction = Redaction::Public;
-    pub(super) static R_486: Redaction = Redaction::List(&R_484);
-    pub(super) static R_487: Redaction = Redaction::Structure(&[("date", &R_92), ("meters", &R_490)]);
-    pub(super) static R_488: Redaction = Redaction::List(&R_487);
-    pub(super) static R_489: Redaction = Redaction::Structure(&[("meterId", &R_329), ("unit", &R_333), ("usageMilliUnits", &R_330), ("costMicroUsd", &R_340), ("status", &R_496), ("quantity", &R_70)]);
-    pub(super) static R_490: Redaction = Redaction::List(&R_489);
-    pub(super) static R_491: Redaction = Redaction::Structure(&[("toDateMicroUsd", &R_340), ("projectedMicroUsd", &R_340)]);
-    pub(super) static R_492: Redaction = Redaction::Structure(&[("date", &R_92), ("graphId", &R_205), ("graphName", &R_208), ("graphStatus", &R_226), ("meters", &R_495), ("nodeCount", &R_70), ("edgeCount", &R_70), ("costMicroUsd", &R_340), ("indexes", &R_283)]);
+    pub(super) static R_474: Redaction = Redaction::Public;
+    pub(super) static R_475: Redaction = Redaction::Structure(&[("requestId", &R_407), ("message", &R_104), ("quotaCode", &R_386), ("retryAfterSeconds", &R_426)]);
+    pub(super) static R_476: Redaction = Redaction::Public;
+    pub(super) static R_477: Redaction = Redaction::Public;
+    pub(super) static R_478: Redaction = Redaction::Public;
+    pub(super) static R_479: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("backupId", &R_174), ("clientToken", &R_62), ("expectedRevision", &R_429), ("expiration", &R_172)]);
+    pub(super) static R_480: Redaction = Redaction::Structure(&[("backup", &R_170), ("appliedRevision", &R_429), ("replayed", &R_406)]);
+    pub(super) static R_481: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("scheduleId", &R_183), ("clientToken", &R_62), ("expectedRevision", &R_429), ("name", &R_40), ("status", &R_181), ("frequency", &R_173), ("retentionSeconds", &R_41), ("additionalRegions", &R_5)]);
+    pub(super) static R_482: Redaction = Redaction::Structure(&[("schedule", &R_182), ("appliedRevision", &R_429), ("replayed", &R_406)]);
+    pub(super) static R_483: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("groupId", &R_197), ("name", &R_210), ("description", &R_194), ("expectedRevision", &R_429), ("clientToken", &R_62)]);
+    pub(super) static R_484: Redaction = Redaction::Structure(&[("group", &R_196)]);
+    pub(super) static R_485: Redaction = Redaction::Structure(&[("organizationId", &R_355), ("graphId", &R_207), ("name", &R_210), ("description", &R_194)]);
+    pub(super) static R_486: Redaction = Redaction::Structure(&[("graph", &R_193)]);
+    pub(super) static R_487: Redaction = Redaction::Structure(&[("files", &R_248)]);
+    pub(super) static R_488: Redaction = Redaction::Structure(&[("files", &R_253)]);
+    pub(super) static R_489: Redaction = Redaction::Public;
+    pub(super) static R_490: Redaction = Redaction::Public;
+    pub(super) static R_491: Redaction = Redaction::List(&R_489);
+    pub(super) static R_492: Redaction = Redaction::Structure(&[("date", &R_92), ("meters", &R_495)]);
     pub(super) static R_493: Redaction = Redaction::List(&R_492);
-    pub(super) static R_494: Redaction = Redaction::Structure(&[("meterId", &R_329), ("region", &R_204), ("quantity", &R_70), ("costMicroUsd", &R_340), ("marginalPriceMicroUsdPerUnit", &R_340)]);
+    pub(super) static R_494: Redaction = Redaction::Structure(&[("meterId", &R_331), ("unit", &R_335), ("usageMilliUnits", &R_332), ("costMicroUsd", &R_342), ("status", &R_501), ("quantity", &R_70)]);
     pub(super) static R_495: Redaction = Redaction::List(&R_494);
-    pub(super) static R_496: Redaction = Redaction::Public;
-    pub(super) static R_497: Redaction = Redaction::Structure(&[("requestId", &R_405), ("message", &R_104), ("reason", &R_500), ("fieldList", &R_499), ("writeId", &R_503)]);
-    pub(super) static R_498: Redaction = Redaction::Structure(&[("name", &R_501), ("message", &R_104)]);
-    pub(super) static R_499: Redaction = Redaction::List(&R_498);
-    pub(super) static R_500: Redaction = Redaction::Public;
+    pub(super) static R_496: Redaction = Redaction::Structure(&[("toDateMicroUsd", &R_342), ("projectedMicroUsd", &R_342)]);
+    pub(super) static R_497: Redaction = Redaction::Structure(&[("date", &R_92), ("graphId", &R_207), ("graphName", &R_210), ("graphStatus", &R_228), ("meters", &R_500), ("nodeCount", &R_70), ("edgeCount", &R_70), ("costMicroUsd", &R_342), ("indexes", &R_285)]);
+    pub(super) static R_498: Redaction = Redaction::List(&R_497);
+    pub(super) static R_499: Redaction = Redaction::Structure(&[("meterId", &R_331), ("region", &R_206), ("quantity", &R_70), ("costMicroUsd", &R_342), ("marginalPriceMicroUsdPerUnit", &R_342)]);
+    pub(super) static R_500: Redaction = Redaction::List(&R_499);
     pub(super) static R_501: Redaction = Redaction::Public;
-    pub(super) static R_502: Redaction = Redaction::Structure(&[("id", &R_503), ("status", &R_505), ("generation", &R_193), ("rejectionReason", &R_504), ("readUnits", &R_391), ("writeUnits", &R_506)]);
-    pub(super) static R_503: Redaction = Redaction::Public;
-    pub(super) static R_504: Redaction = Redaction::Public;
+    pub(super) static R_502: Redaction = Redaction::Structure(&[("requestId", &R_407), ("message", &R_104), ("reason", &R_505), ("fieldList", &R_504), ("writeId", &R_508)]);
+    pub(super) static R_503: Redaction = Redaction::Structure(&[("name", &R_506), ("message", &R_104)]);
+    pub(super) static R_504: Redaction = Redaction::List(&R_503);
     pub(super) static R_505: Redaction = Redaction::Public;
     pub(super) static R_506: Redaction = Redaction::Public;
-    pub(super) static R_507: Redaction = Redaction::Public;
+    pub(super) static R_507: Redaction = Redaction::Structure(&[("id", &R_508), ("status", &R_510), ("generation", &R_195), ("rejectionReason", &R_509), ("readUnits", &R_393), ("writeUnits", &R_511)]);
+    pub(super) static R_508: Redaction = Redaction::Public;
+    pub(super) static R_509: Redaction = Redaction::Public;
+    pub(super) static R_510: Redaction = Redaction::Public;
+    pub(super) static R_511: Redaction = Redaction::Public;
+    pub(super) static R_512: Redaction = Redaction::Public;
 }
 
 
@@ -32159,22 +31845,13 @@ pub enum LeylineException {
     ResourceNotFoundException(errors::ResourceNotFoundException),
     /// A resource or spending quota has been reached.
     ///
-    /// Use `quotaCode` to choose recovery. Remove an unneeded resource, change
-    /// the applicable limit, or request a quota increase. Daily quotas clear at
-    /// the next UTC day; waiting briefly does not resolve them.
+    /// Use `quotaCode` to choose recovery. Daily quotas clear at the next UTC day.
+    /// For `organization.monthlySpendCap`, raise or remove the cap, or wait for
+    /// the next UTC month (`month` and `monthlyLimitMicroUsd` identify it). For
+    /// `organization.balance`, add credit or wait for active reservations to
+    /// release (see Balance).
     ///
-    /// For `organization.monthlySpendCap`, raise or remove the cap, or wait
-    /// for the next UTC month. `month` and `monthlyLimitMicroUsd` identify
-    /// the affected month and cap.
-    ///
-    /// For `organization.balance`, add credit or reduce the cost reserved by
-    /// active work. Rates play no part in the decision. A personal organization
-    /// created at signup is admitted while no usage has been priced against it in
-    /// the current month.
-    /// Long-running work can be refused when its estimated maximum cost exceeds
-    /// the amount available after existing reservations.
-    ///
-    /// A spending refusal does not delete stored data. Metadata reads and
+    /// Stored data is never deleted on a spending refusal; metadata reads and
     /// permitted cleanup remain available. A spend cap is organization-wide and
     /// approximate: it is judged after usage is recorded, so spending can pass it.
     ServiceQuotaExceededException(errors::ServiceQuotaExceededException),
@@ -32581,6 +32258,17 @@ impl From<GetGraphBackupScheduleError> for LeylineException {
             GetGraphBackupScheduleError::InternalServerException(error) => Self::InternalServerException(error),
             GetGraphBackupScheduleError::ThrottlingException(error) => Self::ThrottlingException(error),
             GetGraphBackupScheduleError::ValidationException(error) => Self::ValidationException(error),
+        }
+    }
+}
+impl From<GetGraphByNameError> for LeylineException {
+    fn from(error: GetGraphByNameError) -> Self {
+        match error {
+            GetGraphByNameError::ResourceNotFoundException(error) => Self::ResourceNotFoundException(error),
+            GetGraphByNameError::AccessDeniedException(error) => Self::AccessDeniedException(error),
+            GetGraphByNameError::InternalServerException(error) => Self::InternalServerException(error),
+            GetGraphByNameError::ThrottlingException(error) => Self::ThrottlingException(error),
+            GetGraphByNameError::ValidationException(error) => Self::ValidationException(error),
         }
     }
 }
@@ -33106,11 +32794,11 @@ static BATCH_GET_GRAPH_OPERATION: ::crucible_client_runtime_rust::__generated::O
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("graphIds", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_49, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("graphs", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_228, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("graphs", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_230, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("errors", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_46, &[]),
     ],
     &["AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
@@ -33223,8 +32911,8 @@ static CANCEL_EXPORT_OPERATION: ::crucible_client_runtime_rust::__generated::Ope
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_205, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_207, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("exportId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_117, &[]),
     ],
     &[
@@ -33373,12 +33061,12 @@ static CANCEL_IMPORT_OPERATION: ::crucible_client_runtime_rust::__generated::Ope
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_205, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("importId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_255, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_207, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("importId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_257, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("import", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_256, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("import", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_258, &[]),
     ],
     &["ConflictException", "ResourceNotFoundException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     false,
@@ -33502,30 +33190,18 @@ impl ::std::fmt::Display for CancelImportError {
 
 impl ::std::error::Error for CancelImportError {}
 
-/// Cancel an unfinished query job permanently.
+/// Cancel an unfinished query job permanently (does not stop synchronous
+/// [LeylineClient::execute_query] requests).
 ///
-/// A successful response means the job is `cancelled`: it will produce no
-/// result, and an algorithm job commits nothing to the graph after this
-/// response. Cancellation rolls nothing back. An algorithm job that writes
-/// node properties can commit them in more than one generation, so
-/// properties it committed before this response stay on the graph.
-///
-/// Repeating cancellation returns the cancelled job. A job that succeeded or
-/// failed returns [ConflictException] with `alreadyFinished`, and keeps its
-/// result or failure. Retry a lost response with the same request. The job
-/// remains available for inspection.
-///
-/// The job stops counting against `organization.activeQueryJobs` at once. A
-/// step already running can finish after the response; its output is
-/// discarded. A cancelled job is metered for work completed before it stops,
-/// including that step, reported as `readUnits` with `usageOutcome`
-/// `cancelled`. Both can appear on the job after this response.
-///
-/// A job that [LeylineClient::get_query_job] does not show you returns
+/// Once cancelled, the job produces no result and commits nothing further;
+/// properties committed by an earlier algorithm step remain on the graph.
+/// Repeating cancellation returns the cancelled job; finished jobs return
+/// [ConflictException] (`alreadyFinished`). Hidden or missing jobs return
 /// [ResourceNotFoundException].
 ///
-/// Only query jobs are cancelled this way. A synchronous [LeylineClient::execute_query] has
-/// no cancellation operation.
+/// The job releases its `organization.activeQueryJobs` slot immediately. An
+/// in-flight step may finish and be metered (`usageOutcome: cancelled`) with
+/// its output discarded.
 pub struct CancelQueryJob;
 
 static CANCEL_QUERY_JOB_OPERATION: ::crucible_client_runtime_rust::__generated::OperationInfo = ::crucible_client_runtime_rust::__generated::operation_info(
@@ -33537,12 +33213,12 @@ static CANCEL_QUERY_JOB_OPERATION: ::crucible_client_runtime_rust::__generated::
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_205, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("jobId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_369, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_207, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("jobId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_371, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("job", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_367, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("job", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_369, &[]),
     ],
     &["ConflictException", "ResourceNotFoundException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     false,
@@ -33666,25 +33342,15 @@ impl ::std::fmt::Display for CancelQueryJobError {
 
 impl ::std::error::Error for CancelQueryJobError {}
 
-/// Finish the upload of one declared import file.
+/// Finish uploading one declared import file after every `PUT` from
+/// [LeylineClient::start_import_file_upload] succeeds (assembles multipart uploads without a
+/// part list or ETags; confirms single-request uploads). Each part must match
+/// `partSizeBytes` (the final part holds the remainder), and together the parts
+/// must sum to `sizeBytes`; otherwise `uploadSizeMismatch` is returned.
 ///
-/// Call it after every `PUT` of [LeylineClient::start_import_file_upload] has succeeded. For a
-/// file sent in parts this assembles the parts into the file; Leyline reads
-/// the parts the upload holds itself, so the call carries no part list and no
-/// entity tags. For a file sent in one request it confirms the file arrived,
-/// which [LeylineClient::start_import] checks for every file anyway.
-/// Each part must be exactly the size the upload gave (`partSizeBytes`, the
-/// last part the remainder), and together they must add up to the file's
-/// declared `sizeBytes`; a part of another size is refused with
-/// [ValidationException] (reason `uploadSizeMismatch`) and nothing is
-/// assembled.
-///
-/// Repeating the request is safe, with no token: a file that has already
-/// arrived is answered with the import's current state. A file whose parts
-/// have not all arrived is refused with [ConflictException] (reason
-/// `uploadIncomplete`); send what [LeylineClient::start_import_file_upload] lists and call
-/// again. An import that has started or been cancelled before the file
-/// arrived is refused with reason `notAcceptingUploads`.
+/// Safe to repeat without a token: already-uploaded files return the current
+/// import state. Missing parts return `uploadIncomplete`; an import started or
+/// cancelled before the file arrived returns `notAcceptingUploads`.
 pub struct CompleteImportFileUpload;
 
 static COMPLETE_IMPORT_FILE_UPLOAD_OPERATION: ::crucible_client_runtime_rust::__generated::OperationInfo = ::crucible_client_runtime_rust::__generated::operation_info(
@@ -33696,13 +33362,13 @@ static COMPLETE_IMPORT_FILE_UPLOAD_OPERATION: ::crucible_client_runtime_rust::__
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_205, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("importId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_255, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("fileName", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_247, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_207, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("importId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_257, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("fileName", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_249, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("import", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_256, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("import", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_258, &[]),
     ],
     &["ConflictException", "ResourceNotFoundException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     false,
@@ -33847,8 +33513,8 @@ static CREATE_EXPORT_OPERATION: ::crucible_client_runtime_rust::__generated::Ope
     &[],
     201,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_205, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_207, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("format", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_116, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("destination", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_110, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("clientToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_62, &[]),
@@ -33978,32 +33644,20 @@ impl ::std::fmt::Display for CreateExportError {
 
 impl ::std::error::Error for CreateExportError {}
 
-/// Create a graph.
-///
-/// Leyline assigns the identifier and returns it as `id`; you choose the
-/// `name`, which must be unique within the organization. Every graph has a
-/// home region where its data lives; `homeRegion` selects it and defaults to
-/// the organization's `homeRegion`. The graph is usable as soon as this
-/// returns. [LeylineClient::list_regions] says which regions can be a home.
+/// Create a graph with a unique `name` in the organization and a fixed
+/// `homeRegion` (defaults to the organization's; see [LeylineClient::list_regions]). Usable as
+/// soon as this returns.
 ///
 /// A caller creating with graphCreator receives graphAdmin on the new graph
 /// only, in the same transaction that creates it; retrying never restores a
-/// revoked grant. A caller that already holds graphAdmin in allGraphs scope
-/// administers the new graph through that binding and receives no binding of
-/// its own, so revoking it also ends the access it gave to this graph; a
-/// binding granted separately is unaffected.
-/// An organization may hold up to its configured graph limit
-/// across all home regions.
-/// Reserved and retiring graphs count until their lifecycle completes. Past
-/// the limit this returns ServiceQuotaExceededException, quota
+/// revoked grant. A caller with `allGraphs` `graphAdmin` inherits access with
+/// no extra binding. Graphs being created or deleted count toward
 /// `organization.graphs`.
 ///
 /// Safe to repeat with the same `clientToken` for at least eight hours: the
 /// original outcome is replayed, and different input is refused with
-/// `clientTokenMismatch`. A token may be recognised for longer while its graph
-/// exists; once the graph is deleted, the token starts a new request. A
-/// different creation attempt on a name that exists is a conflict — this
-/// operation never updates an existing graph. Change a name or description with
+/// `clientTokenMismatch`. Once the graph is deleted, the same token starts a
+/// new request. This operation never updates an existing graph; use
 /// [LeylineClient::update_graph].
 pub struct CreateGraph;
 
@@ -34016,17 +33670,17 @@ static CREATE_GRAPH_OPERATION: ::crucible_client_runtime_rust::__generated::Oper
     &[],
     201,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("name", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_208, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("description", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_192, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("groupId", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_195, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("name", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_210, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("description", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_194, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("groupId", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_197, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("clientToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_62, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("homeRegion", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_204, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("sample", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_436, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("historyPolicy", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_233, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("homeRegion", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_206, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("sample", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_438, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("historyPolicy", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_235, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("graph", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_191, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("graph", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_193, &[]),
     ],
     &["ConflictException", "ResourceNotFoundException", "ServiceQuotaExceededException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     false,
@@ -34075,22 +33729,13 @@ pub enum CreateGraphError {
     ResourceNotFoundException(errors::ResourceNotFoundException),
     /// A resource or spending quota has been reached.
     ///
-    /// Use `quotaCode` to choose recovery. Remove an unneeded resource, change
-    /// the applicable limit, or request a quota increase. Daily quotas clear at
-    /// the next UTC day; waiting briefly does not resolve them.
+    /// Use `quotaCode` to choose recovery. Daily quotas clear at the next UTC day.
+    /// For `organization.monthlySpendCap`, raise or remove the cap, or wait for
+    /// the next UTC month (`month` and `monthlyLimitMicroUsd` identify it). For
+    /// `organization.balance`, add credit or wait for active reservations to
+    /// release (see Balance).
     ///
-    /// For `organization.monthlySpendCap`, raise or remove the cap, or wait
-    /// for the next UTC month. `month` and `monthlyLimitMicroUsd` identify
-    /// the affected month and cap.
-    ///
-    /// For `organization.balance`, add credit or reduce the cost reserved by
-    /// active work. Rates play no part in the decision. A personal organization
-    /// created at signup is admitted while no usage has been priced against it in
-    /// the current month.
-    /// Long-running work can be refused when its estimated maximum cost exceeds
-    /// the amount available after existing reservations.
-    ///
-    /// A spending refusal does not delete stored data. Metadata reads and
+    /// Stored data is never deleted on a spending refusal; metadata reads and
     /// permitted cleanup remain available. A spend cap is organization-wide and
     /// approximate: it is judged after usage is recorded, so spending can pass it.
     ServiceQuotaExceededException(errors::ServiceQuotaExceededException),
@@ -34174,26 +33819,16 @@ impl ::std::fmt::Display for CreateGraphError {
 
 impl ::std::error::Error for CreateGraphError {}
 
-/// Create a backup of one committed graph state.
+/// Create a backup of one committed graph state. The caller also needs read
+/// access to the source graph.
 ///
-/// Poll [LeylineClient::get_graph_backup] until the backup is `available` before relying on
-/// it for recovery. Deleting the source graph does not delete the backup.
-/// The backup expires at `expiresAt`, even if storage cleanup finishes later.
-///
-/// Extra copies and retained backup bytes count against organization
-/// quotas. [ServiceQuotaExceededException] identifies the exceeded limit:
-/// `organization.backupCopyRegions`,
-/// `organization.distinctBackupCopyRegions`, or
-/// `organization.retainedBackupBytes`. Choose fewer destinations, remove
-/// unneeded backups, or request a higher limit before retrying.
-///
-/// An organization captures a limited number of backups at once, scheduled
-/// ones included (`organization.activeBackups`); a request above it returns
-/// [ServiceQuotaExceededException]. Create the backup again after another has
-/// finished. A scheduled capture above the limit is not refused or skipped: it
-/// waits for room.
-///
-/// The caller also needs read access to the source graph.
+/// Poll [LeylineClient::get_graph_backup] until `available`. Deleting the source graph does
+/// not delete its backups. Backups expire at `expiresAt` even if cleanup runs
+/// later. Exceeding `organization.backupCopyRegions`,
+/// `organization.distinctBackupCopyRegions`, `organization.retainedBackupBytes`,
+/// or `organization.activeBackups` (which also counts scheduled captures)
+/// returns [ServiceQuotaExceededException]. Scheduled captures above
+/// `organization.activeBackups` wait for room instead of failing.
 pub struct CreateGraphBackup;
 
 static CREATE_GRAPH_BACKUP_OPERATION: ::crucible_client_runtime_rust::__generated::OperationInfo = ::crucible_client_runtime_rust::__generated::operation_info(
@@ -34205,16 +33840,16 @@ static CREATE_GRAPH_BACKUP_OPERATION: ::crucible_client_runtime_rust::__generate
     &[],
     202,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("clientToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_62, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("sourceGraphId", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_205, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("sourceGraphId", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_207, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("expiresAt", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_93, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("additionalRegions", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_5, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("backup", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_168, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("location", ::crucible_client_runtime_rust::__generated::operation::Location::Header("location"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_408, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("retryAfterSeconds", ::crucible_client_runtime_rust::__generated::operation::Location::Header("retry-after"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_424, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("backup", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_170, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("location", ::crucible_client_runtime_rust::__generated::operation::Location::Header("location"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_410, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("retryAfterSeconds", ::crucible_client_runtime_rust::__generated::operation::Location::Header("retry-after"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_426, &[]),
     ],
     &["ConflictException", "ResourceNotFoundException", "ServiceQuotaExceededException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     false,
@@ -34263,22 +33898,13 @@ pub enum CreateGraphBackupError {
     ResourceNotFoundException(errors::ResourceNotFoundException),
     /// A resource or spending quota has been reached.
     ///
-    /// Use `quotaCode` to choose recovery. Remove an unneeded resource, change
-    /// the applicable limit, or request a quota increase. Daily quotas clear at
-    /// the next UTC day; waiting briefly does not resolve them.
+    /// Use `quotaCode` to choose recovery. Daily quotas clear at the next UTC day.
+    /// For `organization.monthlySpendCap`, raise or remove the cap, or wait for
+    /// the next UTC month (`month` and `monthlyLimitMicroUsd` identify it). For
+    /// `organization.balance`, add credit or wait for active reservations to
+    /// release (see Balance).
     ///
-    /// For `organization.monthlySpendCap`, raise or remove the cap, or wait
-    /// for the next UTC month. `month` and `monthlyLimitMicroUsd` identify
-    /// the affected month and cap.
-    ///
-    /// For `organization.balance`, add credit or reduce the cost reserved by
-    /// active work. Rates play no part in the decision. A personal organization
-    /// created at signup is admitted while no usage has been priced against it in
-    /// the current month.
-    /// Long-running work can be refused when its estimated maximum cost exceeds
-    /// the amount available after existing reservations.
-    ///
-    /// A spending refusal does not delete stored data. Metadata reads and
+    /// Stored data is never deleted on a spending refusal; metadata reads and
     /// permitted cleanup remain available. A spend cap is organization-wide and
     /// approximate: it is judged after usage is recorded, so spending can pass it.
     ServiceQuotaExceededException(errors::ServiceQuotaExceededException),
@@ -34386,18 +34012,18 @@ static CREATE_GRAPH_BACKUP_SCHEDULE_OPERATION: ::crucible_client_runtime_rust::_
     &[],
     201,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("clientToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_62, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("sourceGraphId", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_205, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("sourceGraphId", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_207, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("name", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_40, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("status", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_179, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("frequency", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_171, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("status", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_181, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("frequency", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_173, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("retentionSeconds", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_41, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("additionalRegions", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_5, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("schedule", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_180, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("location", ::crucible_client_runtime_rust::__generated::operation::Location::Header("location"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_408, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("schedule", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_182, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("location", ::crucible_client_runtime_rust::__generated::operation::Location::Header("location"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_410, &[]),
     ],
     &["ConflictException", "ResourceNotFoundException", "ServiceQuotaExceededException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     false,
@@ -34446,22 +34072,13 @@ pub enum CreateGraphBackupScheduleError {
     ResourceNotFoundException(errors::ResourceNotFoundException),
     /// A resource or spending quota has been reached.
     ///
-    /// Use `quotaCode` to choose recovery. Remove an unneeded resource, change
-    /// the applicable limit, or request a quota increase. Daily quotas clear at
-    /// the next UTC day; waiting briefly does not resolve them.
+    /// Use `quotaCode` to choose recovery. Daily quotas clear at the next UTC day.
+    /// For `organization.monthlySpendCap`, raise or remove the cap, or wait for
+    /// the next UTC month (`month` and `monthlyLimitMicroUsd` identify it). For
+    /// `organization.balance`, add credit or wait for active reservations to
+    /// release (see Balance).
     ///
-    /// For `organization.monthlySpendCap`, raise or remove the cap, or wait
-    /// for the next UTC month. `month` and `monthlyLimitMicroUsd` identify
-    /// the affected month and cap.
-    ///
-    /// For `organization.balance`, add credit or reduce the cost reserved by
-    /// active work. Rates play no part in the decision. A personal organization
-    /// created at signup is admitted while no usage has been priced against it in
-    /// the current month.
-    /// Long-running work can be refused when its estimated maximum cost exceeds
-    /// the amount available after existing reservations.
-    ///
-    /// A spending refusal does not delete stored data. Metadata reads and
+    /// Stored data is never deleted on a spending refusal; metadata reads and
     /// permitted cleanup remain available. A spend cap is organization-wide and
     /// approximate: it is judged after usage is recorded, so spending can pass it.
     ServiceQuotaExceededException(errors::ServiceQuotaExceededException),
@@ -34558,13 +34175,13 @@ static CREATE_GRAPH_GROUP_OPERATION: ::crucible_client_runtime_rust::__generated
     &[],
     201,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("name", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_208, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("description", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_192, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("name", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_210, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("description", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_194, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("clientToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_62, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("group", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_194, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("group", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_196, &[]),
     ],
     &["ConflictException", "ResourceNotFoundException", "ServiceQuotaExceededException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     false,
@@ -34613,22 +34230,13 @@ pub enum CreateGraphGroupError {
     ResourceNotFoundException(errors::ResourceNotFoundException),
     /// A resource or spending quota has been reached.
     ///
-    /// Use `quotaCode` to choose recovery. Remove an unneeded resource, change
-    /// the applicable limit, or request a quota increase. Daily quotas clear at
-    /// the next UTC day; waiting briefly does not resolve them.
+    /// Use `quotaCode` to choose recovery. Daily quotas clear at the next UTC day.
+    /// For `organization.monthlySpendCap`, raise or remove the cap, or wait for
+    /// the next UTC month (`month` and `monthlyLimitMicroUsd` identify it). For
+    /// `organization.balance`, add credit or wait for active reservations to
+    /// release (see Balance).
     ///
-    /// For `organization.monthlySpendCap`, raise or remove the cap, or wait
-    /// for the next UTC month. `month` and `monthlyLimitMicroUsd` identify
-    /// the affected month and cap.
-    ///
-    /// For `organization.balance`, add credit or reduce the cost reserved by
-    /// active work. Rates play no part in the decision. A personal organization
-    /// created at signup is admitted while no usage has been priced against it in
-    /// the current month.
-    /// Long-running work can be refused when its estimated maximum cost exceeds
-    /// the amount available after existing reservations.
-    ///
-    /// A spending refusal does not delete stored data. Metadata reads and
+    /// Stored data is never deleted on a spending refusal; metadata reads and
     /// permitted cleanup remain available. A spend cap is organization-wide and
     /// approximate: it is judged after usage is recorded, so spending can pass it.
     ServiceQuotaExceededException(errors::ServiceQuotaExceededException),
@@ -34712,26 +34320,16 @@ impl ::std::fmt::Display for CreateGraphGroupError {
 
 impl ::std::error::Error for CreateGraphGroupError {}
 
-/// Restore an available backup, or a retained history state, into a new graph
-/// in the same organization. The target name is reserved while work runs. The
-/// graph becomes visible atomically with succeeded. An admitted restore
-/// survives later backup expiration or deletion and history retention lapse.
+/// Restore an available backup or retained history state into a new graph in
+/// the same organization. The target name is reserved while running; the graph
+/// becomes visible atomically on success. Admitted restores survive later
+/// backup deletion/expiration and history lapse.
 ///
-/// A history restore carries the source history's retention policy onto the
-/// new graph, so the restored graph is protected from its first commit;
-/// `result.carried.policy` says whether that policy came across. The organization's graph
-/// limit counts the reserved target: at the limit the restore is refused
-/// with ServiceQuotaExceededException, quota `organization.graphs`, not
-/// queued to fail later. Delete a graph and repeat the request; waiting does
-/// not help.
-///
-/// An organization runs a limited number of restores at once
-/// (`organization.activeRestores`), a failed one counting until it has
-/// cleaned up; a request above it returns [ServiceQuotaExceededException].
-/// Repeat the request after another has finished.
-///
-/// Retries recheck the caller's access to the source and authority to create
-/// the target graph.
+/// History restores carry the source retention policy (`result.carried.policy`
+/// reports whether it applied). Exceeding `organization.graphs` (including
+/// pending restore targets) or `organization.activeRestores` returns
+/// [ServiceQuotaExceededException]. Retries recheck source read and target
+/// creation permissions.
 pub struct CreateGraphRestoreJob;
 
 static CREATE_GRAPH_RESTORE_JOB_OPERATION: ::crucible_client_runtime_rust::__generated::OperationInfo = ::crucible_client_runtime_rust::__generated::operation_info(
@@ -34743,17 +34341,17 @@ static CREATE_GRAPH_RESTORE_JOB_OPERATION: ::crucible_client_runtime_rust::__gen
     &[],
     202,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("clientToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_62, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("source", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_219, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("targetGraphName", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_208, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("targetHomeRegion", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_204, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("description", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_192, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("source", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_221, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("targetGraphName", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_210, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("targetHomeRegion", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_206, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("description", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_194, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("job", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_210, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("location", ::crucible_client_runtime_rust::__generated::operation::Location::Header("location"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_408, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("retryAfterSeconds", ::crucible_client_runtime_rust::__generated::operation::Location::Header("retry-after"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_424, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("job", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_212, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("location", ::crucible_client_runtime_rust::__generated::operation::Location::Header("location"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_410, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("retryAfterSeconds", ::crucible_client_runtime_rust::__generated::operation::Location::Header("retry-after"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_426, &[]),
     ],
     &["ConflictException", "ResourceNotFoundException", "ServiceQuotaExceededException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     false,
@@ -34802,22 +34400,13 @@ pub enum CreateGraphRestoreJobError {
     ResourceNotFoundException(errors::ResourceNotFoundException),
     /// A resource or spending quota has been reached.
     ///
-    /// Use `quotaCode` to choose recovery. Remove an unneeded resource, change
-    /// the applicable limit, or request a quota increase. Daily quotas clear at
-    /// the next UTC day; waiting briefly does not resolve them.
+    /// Use `quotaCode` to choose recovery. Daily quotas clear at the next UTC day.
+    /// For `organization.monthlySpendCap`, raise or remove the cap, or wait for
+    /// the next UTC month (`month` and `monthlyLimitMicroUsd` identify it). For
+    /// `organization.balance`, add credit or wait for active reservations to
+    /// release (see Balance).
     ///
-    /// For `organization.monthlySpendCap`, raise or remove the cap, or wait
-    /// for the next UTC month. `month` and `monthlyLimitMicroUsd` identify
-    /// the affected month and cap.
-    ///
-    /// For `organization.balance`, add credit or reduce the cost reserved by
-    /// active work. Rates play no part in the decision. A personal organization
-    /// created at signup is admitted while no usage has been priced against it in
-    /// the current month.
-    /// Long-running work can be refused when its estimated maximum cost exceeds
-    /// the amount available after existing reservations.
-    ///
-    /// A spending refusal does not delete stored data. Metadata reads and
+    /// Stored data is never deleted on a spending refusal; metadata reads and
     /// permitted cleanup remain available. A spend cap is organization-wide and
     /// approximate: it is judged after usage is recorded, so spending can pass it.
     ServiceQuotaExceededException(errors::ServiceQuotaExceededException),
@@ -34901,28 +34490,14 @@ impl ::std::fmt::Display for CreateGraphRestoreJobError {
 
 impl ::std::error::Error for CreateGraphRestoreJobError {}
 
-/// Reserve an import. Declare one `source`: the files you intend to upload,
-/// or a prefix in your own S3 bucket.
+/// Reserve an import into an existing empty graph from either uploaded files
+/// or an S3 prefix.
 ///
-/// For an upload source, upload each declared file through [LeylineClient::start_import_file_upload], which hands out
-/// that file's URLs when you are ready to send it, and finish it with
-/// [LeylineClient::complete_import_file_upload]. Nothing is read until
-/// you call [LeylineClient::start_import]. Uploaded files expire 7 days after they are
-/// uploaded, and an upload session you have not completed (a multipart
-/// upload) is discarded after 3 days, so start the import before then. The
-/// import itself stays `pendingStart` until you start or cancel it;
-/// starting it after a file has expired is refused with
-/// [ConflictException] (reason `invalidState`), naming the files it is
-/// still waiting for, and you can upload those again and retry. Abandoning
-/// the job costs nothing but the bytes you uploaded. An S3 source needs no
-/// upload at all: the prefix is listed and read when the import starts, and
-/// the import is `pendingStart` until then too.
-///
-/// The target graph must already exist and be empty. In a CSV import, a
-/// mapping `header` that declares an unsupported column type is refused as
-/// invalid input naming `mappings/{index}/header`.
-/// `clientToken` makes a lost response safe to retry without reserving a
-/// second import.
+/// For uploads, send each file via [LeylineClient::start_import_file_upload] and finish it with
+/// [LeylineClient::complete_import_file_upload], then call [LeylineClient::start_import]. Uploaded files expire 7 days after they are uploaded, and an upload session you have not completed (a multipart upload) is discarded after 3 days, so start the import before then.
+/// Starting after expiry returns [ConflictException] (`invalidState`) naming
+/// missing files. S3 sources are listed and read when started. Unsupported
+/// CSV mapping column types fail validation at `mappings/{index}/header`.
 pub struct CreateImport;
 
 static CREATE_IMPORT_OPERATION: ::crucible_client_runtime_rust::__generated::OperationInfo = ::crucible_client_runtime_rust::__generated::operation_info(
@@ -34934,16 +34509,16 @@ static CREATE_IMPORT_OPERATION: ::crucible_client_runtime_rust::__generated::Ope
     &[],
     201,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_205, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("format", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_253, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_207, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("format", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_255, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("csv", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_90, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("mappings", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_259, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("source", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_264, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("mappings", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_261, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("source", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_266, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("clientToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_62, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("import", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_256, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("import", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_258, &[]),
     ],
     &["ConflictException", "ResourceNotFoundException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     false,
@@ -35069,35 +34644,17 @@ impl ::std::error::Error for CreateImportError {}
 
 /// Create an index under a name you choose.
 ///
-/// Returns the index in `creating` state while it is built, or in `ready`
-/// state with its `generation` when no build is needed. Queries can use it
-/// once its build completes, which can be a short time before its state
-/// becomes `ready`. Rely on it once it is `ready`: a read that passes its
-/// `generation` as `readView.atLeastGeneration` reads a snapshot that
-/// includes it. Poll [LeylineClient::get_index] for status.
+/// Returns `creating` while building, or `ready` with its `generation` if no
+/// build is needed; poll [LeylineClient::get_index] and rely on it once `ready` (pass its
+/// `generation` as `readView.atLeastGeneration` to observe it). Redeclaring an
+/// identical index returns its state or resumes a failed build; reusing a name
+/// with different config returns [ConflictException].
 ///
-/// Declaring the same index again returns its current state. It also resumes
-/// a failed or stalled build. Reusing the name with different configuration
-/// returns [ConflictException].
-///
-/// A running import or graph algorithm can block index creation. Retry
-/// after that work finishes. Building an index reserves its estimated
-/// maximum cost; insufficient balance returns
-/// [ServiceQuotaExceededException] with `organization.balance` before
-/// creating the index.
-///
-/// The graph's index limit is `graph.indexes`. Delete an unused index with
-/// [LeylineClient::delete_index] to free a slot. Redeclaring an existing index does not
-/// consume another slot.
-///
-/// An organization builds a limited number of indexes at once, across all its
-/// graphs (`organization.activeIndexBuilds`). At that limit, a new index on a
-/// graph that holds or has held nodes, and the retry of a failed build, return
-/// [ServiceQuotaExceededException]; a new index is then not declared. Declare
-/// it again after another index is ready or has failed. A graph that never
-/// held a node, or was reverted to before its first one, has nothing to build
-/// and takes no place. Repeating the
-/// declaration of an index whose build is under way takes no second place.
+/// Running imports or algorithms can block creation. Building reserves its
+/// estimated maximum cost (`organization.balance`). Limits: `graph.indexes`
+/// (delete an index with [LeylineClient::delete_index] to free a slot) and
+/// `organization.activeIndexBuilds` across graphs (graphs that never held a
+/// node, and retries of in-flight builds, do not consume a build slot).
 pub struct CreateIndex;
 
 static CREATE_INDEX_OPERATION: ::crucible_client_runtime_rust::__generated::OperationInfo = ::crucible_client_runtime_rust::__generated::operation_info(
@@ -35109,16 +34666,16 @@ static CREATE_INDEX_OPERATION: ::crucible_client_runtime_rust::__generated::Oper
     &[],
     202,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_205, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("indexId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_275, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("indexType", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_281, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("property", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_360, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("order", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_277, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("label", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_290, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_207, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("indexId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_277, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("indexType", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_283, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("property", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_362, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("order", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_279, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("label", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_292, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("index", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_273, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("index", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_275, &[]),
     ],
     &["ConflictException", "ResourceNotFoundException", "ServiceQuotaExceededException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     false,
@@ -35167,22 +34724,13 @@ pub enum CreateIndexError {
     ResourceNotFoundException(errors::ResourceNotFoundException),
     /// A resource or spending quota has been reached.
     ///
-    /// Use `quotaCode` to choose recovery. Remove an unneeded resource, change
-    /// the applicable limit, or request a quota increase. Daily quotas clear at
-    /// the next UTC day; waiting briefly does not resolve them.
+    /// Use `quotaCode` to choose recovery. Daily quotas clear at the next UTC day.
+    /// For `organization.monthlySpendCap`, raise or remove the cap, or wait for
+    /// the next UTC month (`month` and `monthlyLimitMicroUsd` identify it). For
+    /// `organization.balance`, add credit or wait for active reservations to
+    /// release (see Balance).
     ///
-    /// For `organization.monthlySpendCap`, raise or remove the cap, or wait
-    /// for the next UTC month. `month` and `monthlyLimitMicroUsd` identify
-    /// the affected month and cap.
-    ///
-    /// For `organization.balance`, add credit or reduce the cost reserved by
-    /// active work. Rates play no part in the decision. A personal organization
-    /// created at signup is admitted while no usage has been priced against it in
-    /// the current month.
-    /// Long-running work can be refused when its estimated maximum cost exceeds
-    /// the amount available after existing reservations.
-    ///
-    /// A spending refusal does not delete stored data. Metadata reads and
+    /// Stored data is never deleted on a spending refusal; metadata reads and
     /// permitted cleanup remain available. A spend cap is organization-wide and
     /// approximate: it is judged after usage is recorded, so spending can pass it.
     ServiceQuotaExceededException(errors::ServiceQuotaExceededException),
@@ -35266,28 +34814,18 @@ impl ::std::fmt::Display for CreateIndexError {
 
 impl ::std::error::Error for CreateIndexError {}
 
-/// Run a read-only Cypher query or graph algorithm as a background job.
+/// Run a read-only Cypher query or graph algorithm as a background job (`202`).
 ///
-/// Returns `202` with a queued job. The job is readable through
-/// [LeylineClient::get_query_job] as soon as this call returns. Poll it until it succeeds
-/// or fails. Read-only queries return paginated rows through
-/// [LeylineClient::list_query_job_results]. Algorithms can write node properties; their result
-/// identifies the property and the generation containing it.
-/// PageRank accepts an optional `source` node key or a nonempty `sources`
-/// list of node keys. `scc` returns canonical directed component IDs and
-/// `kcore` returns coreness in the simple undirected graph.
-/// `CALL louvain({...})` detects communities in the undirected graph and
-/// returns the smallest node ID in each node's community as an integer.
+/// Poll [LeylineClient::get_query_job] until terminal; read-only jobs serve paginated rows via
+/// [LeylineClient::list_query_job_results], and algorithms report their written property and
+/// generation. Supported `CALL` options: PageRank accepts `source` or nonempty
+/// `sources`; `scc` returns canonical directed component IDs; `kcore` returns
+/// simple undirected coreness; `louvain` returns the smallest node ID in each
+/// undirected community as an integer.
 ///
-/// An active job or import can block submission with [ConflictException].
-/// Retry after the conflicting work finishes.
-/// An organization runs a limited number of query, history query and
-/// algorithm jobs at once (`organization.activeQueryJobs`); a job above it
-/// returns [ServiceQuotaExceededException]. Submit it again after one of them
-/// ends, or cancel one with [LeylineClient::cancel_query_job].
-/// Reuse the same `clientToken` and inputs after a lost response to retrieve
-/// the original job in its current state. Different inputs with that token
-/// return `clientTokenMismatch`.
+/// Active jobs or imports can return [ConflictException]. Exceeding
+/// `organization.activeQueryJobs` returns [ServiceQuotaExceededException].
+/// Reuse `clientToken` with identical inputs to retrieve the original job.
 pub struct CreateQueryJob;
 
 static CREATE_QUERY_JOB_OPERATION: ::crucible_client_runtime_rust::__generated::OperationInfo = ::crucible_client_runtime_rust::__generated::operation_info(
@@ -35299,17 +34837,17 @@ static CREATE_QUERY_JOB_OPERATION: ::crucible_client_runtime_rust::__generated::
     &[],
     202,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_205, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("query", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_382, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("readView", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_209, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_207, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("query", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_384, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("readView", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_211, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("clientToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_62, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("maxCostMicroUsd", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_6, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("job", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_367, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("location", ::crucible_client_runtime_rust::__generated::operation::Location::Header("location"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_408, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("retryAfterSeconds", ::crucible_client_runtime_rust::__generated::operation::Location::Header("retry-after"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_424, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("job", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_369, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("location", ::crucible_client_runtime_rust::__generated::operation::Location::Header("location"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_410, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("retryAfterSeconds", ::crucible_client_runtime_rust::__generated::operation::Location::Header("retry-after"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_426, &[]),
     ],
     &["ConflictException", "ResourceNotFoundException", "ServiceQuotaExceededException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     false,
@@ -35358,22 +34896,13 @@ pub enum CreateQueryJobError {
     ResourceNotFoundException(errors::ResourceNotFoundException),
     /// A resource or spending quota has been reached.
     ///
-    /// Use `quotaCode` to choose recovery. Remove an unneeded resource, change
-    /// the applicable limit, or request a quota increase. Daily quotas clear at
-    /// the next UTC day; waiting briefly does not resolve them.
+    /// Use `quotaCode` to choose recovery. Daily quotas clear at the next UTC day.
+    /// For `organization.monthlySpendCap`, raise or remove the cap, or wait for
+    /// the next UTC month (`month` and `monthlyLimitMicroUsd` identify it). For
+    /// `organization.balance`, add credit or wait for active reservations to
+    /// release (see Balance).
     ///
-    /// For `organization.monthlySpendCap`, raise or remove the cap, or wait
-    /// for the next UTC month. `month` and `monthlyLimitMicroUsd` identify
-    /// the affected month and cap.
-    ///
-    /// For `organization.balance`, add credit or reduce the cost reserved by
-    /// active work. Rates play no part in the decision. A personal organization
-    /// created at signup is admitted while no usage has been priced against it in
-    /// the current month.
-    /// Long-running work can be refused when its estimated maximum cost exceeds
-    /// the amount available after existing reservations.
-    ///
-    /// A spending refusal does not delete stored data. Metadata reads and
+    /// Stored data is never deleted on a spending refusal; metadata reads and
     /// permitted cleanup remain available. A spend cap is organization-wide and
     /// approximate: it is judged after usage is recorded, so spending can pass it.
     ServiceQuotaExceededException(errors::ServiceQuotaExceededException),
@@ -35485,8 +35014,8 @@ static DELETE_GRAPH_OPERATION: ::crucible_client_runtime_rust::__generated::Oper
     &[],
     204,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_205, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_207, &[]),
     ],
     &[],
     &["ConflictException", "ResourceNotFoundException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
@@ -35615,15 +35144,15 @@ impl ::std::error::Error for DeleteGraphError {}
 /// Delete a backup.
 ///
 /// The backup becomes unavailable for new restores. Storage cleanup runs in
-/// the background. Restores accepted before deletion can still complete. The answer carries
-/// no body; [LeylineClient::get_graph_backup] reads the backup afterwards with status `deleted`
-/// while its tombstone remains. An authorized repeat delete answers 204,
-/// including after a lost response or after cleanup removes the tombstone.
-/// A missing backup also answers 204 without comparing revisions. An
-/// undeleted backup with a stale revision answers 409 with reason `versionMismatch`.
-/// A deleted backup holds no retained-backup bytes and stays listed with
-/// status `deleted` for a period, then Get answers `ResourceNotFoundException`
-/// and listings omit it.
+/// the background. Restores accepted before deletion can still complete. The
+/// answer carries no body; [LeylineClient::get_graph_backup] reads the backup afterwards with
+/// status `deleted` until cleanup removes it. An authorized repeat delete
+/// answers 204, including after a lost response or after cleanup removes the
+/// backup. A missing backup also answers 204 without comparing revisions. An
+/// undeleted backup with a stale revision answers 409 with reason
+/// `versionMismatch`. A deleted backup holds no retained-backup bytes and
+/// stays listed with status `deleted` for a period, then Get answers
+/// `ResourceNotFoundException` and listings omit it.
 pub struct DeleteGraphBackup;
 
 static DELETE_GRAPH_BACKUP_OPERATION: ::crucible_client_runtime_rust::__generated::OperationInfo = ::crucible_client_runtime_rust::__generated::operation_info(
@@ -35635,9 +35164,9 @@ static DELETE_GRAPH_BACKUP_OPERATION: ::crucible_client_runtime_rust::__generate
     &[],
     204,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("backupId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_172, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("expectedRevision", ::crucible_client_runtime_rust::__generated::operation::Location::Header("leyline-expected-revision"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_427, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("backupId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_174, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("expectedRevision", ::crucible_client_runtime_rust::__generated::operation::Location::Header("leyline-expected-revision"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_429, &[]),
     ],
     &[],
     &["ConflictException", "ResourceNotFoundException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
@@ -35769,12 +35298,12 @@ impl ::std::error::Error for DeleteGraphBackupError {}
 /// own expiration and can be managed with [LeylineClient::update_graph_backup] or
 /// [LeylineClient::delete_graph_backup]. Send the schedule's current revision.
 /// An authorized repeat delete answers 204, including after a lost response
-/// or after cleanup removes the tombstone. A missing schedule also answers
+/// or after cleanup removes the schedule. A missing schedule also answers
 /// 204 without comparing revisions. An undeleted schedule with a stale
-/// revision answers 409 with reason `versionMismatch`. While its tombstone
-/// remains, [LeylineClient::get_graph_backup_schedule] reads the schedule with status `deleted`.
-/// After that period Get answers `ResourceNotFoundException` and listings omit
-/// it. A deleted schedule holds no schedule count.
+/// revision answers 409 with reason `versionMismatch`. Deleted schedules
+/// remain readable with status `deleted` via [LeylineClient::get_graph_backup_schedule] until
+/// cleanup removes them, then Get answers `ResourceNotFoundException` and
+/// listings omit them. A deleted schedule holds no schedule count.
 pub struct DeleteGraphBackupSchedule;
 
 static DELETE_GRAPH_BACKUP_SCHEDULE_OPERATION: ::crucible_client_runtime_rust::__generated::OperationInfo = ::crucible_client_runtime_rust::__generated::operation_info(
@@ -35786,9 +35315,9 @@ static DELETE_GRAPH_BACKUP_SCHEDULE_OPERATION: ::crucible_client_runtime_rust::_
     &[],
     204,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("scheduleId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_181, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("expectedRevision", ::crucible_client_runtime_rust::__generated::operation::Location::Header("leyline-expected-revision"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_427, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("scheduleId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_183, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("expectedRevision", ::crucible_client_runtime_rust::__generated::operation::Location::Header("leyline-expected-revision"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_429, &[]),
     ],
     &[],
     &["ConflictException", "ResourceNotFoundException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
@@ -35933,9 +35462,9 @@ static DELETE_GRAPH_GROUP_OPERATION: ::crucible_client_runtime_rust::__generated
     &[],
     204,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("groupId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_195, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("expectedRevision", ::crucible_client_runtime_rust::__generated::operation::Location::Header("leyline-expected-revision"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_427, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("groupId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_197, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("expectedRevision", ::crucible_client_runtime_rust::__generated::operation::Location::Header("leyline-expected-revision"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_429, &[]),
     ],
     &[],
     &["ConflictException", "ResourceNotFoundException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
@@ -36088,8 +35617,8 @@ static DELETE_GRAPH_HISTORY_OPERATION: ::crucible_client_runtime_rust::__generat
     &[],
     204,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("historyId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_198, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("historyId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_200, &[]),
     ],
     &[],
     &["ConflictException", "ResourceNotFoundException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
@@ -36238,12 +35767,12 @@ static DELETE_INDEX_OPERATION: ::crucible_client_runtime_rust::__generated::Oper
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_205, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("indexId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_275, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_207, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("indexId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_277, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("generation", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_193, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("generation", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_195, &[]),
     ],
     &["ConflictException", "ResourceNotFoundException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     false,
@@ -36375,8 +35904,9 @@ impl ::std::error::Error for DeleteIndexError {}
 /// cost for this organization.
 ///
 /// This operation never creates a query job, queues a graph write, mutates the
-/// graph, or records billable usage. It plans against the reported manifest
-/// generation and returns which execution surface would run the statement.
+/// graph, or records billable usage. It plans against the generation returned
+/// in the response, as selected by `readView`, and returns which execution
+/// surface would run the statement.
 pub struct EstimateQuery;
 
 static ESTIMATE_QUERY_OPERATION: ::crucible_client_runtime_rust::__generated::OperationInfo = ::crucible_client_runtime_rust::__generated::operation_info(
@@ -36388,17 +35918,19 @@ static ESTIMATE_QUERY_OPERATION: ::crucible_client_runtime_rust::__generated::Op
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_205, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("query", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_382, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("parameters", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_381, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("readView", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_209, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_207, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("query", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_384, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("parameters", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_383, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("readView", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_211, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("paginationMode", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_382, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("pageSize", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_381, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("readView", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_406, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("estimatedReadUnits", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_391, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("executionClass", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_365, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("generation", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_193, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("readView", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_408, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("estimatedReadUnits", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_393, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("executionClass", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_367, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("generation", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_195, &[]),
     ],
     &["ConflictException", "ResourceNotFoundException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     true,
@@ -36524,104 +36056,39 @@ impl ::std::error::Error for EstimateQueryError {}
 
 /// Run a Cypher read or write against one graph.
 ///
-/// **Writes.** The default `synchronous` mode waits briefly for completion.
-/// A write can still return `queued`: the request is admitted, not complete.
-/// Poll [LeylineClient::get_write] for its outcome.
-/// Set `executionMode` to `queued` to skip the wait. Writes are atomic.
-/// Concurrent writes can commit in either order, regardless of acceptance
-/// order. Wait for each dependent write to succeed before submitting the next.
+/// **Writes.** The default `synchronous` mode waits briefly for completion,
+/// returning `queued` if still in flight (poll [LeylineClient::get_write]). Set
+/// `executionMode` to `queued` to skip the wait. Writes are atomic, return no
+/// rows, and concurrent writes can commit in either order. A rejected write
+/// that was waited for returns [ValidationException] with `writeId`. Retry
+/// lost or retryable writes with the same `clientToken` and inputs (retries of
+/// committed writes return `replayed: true`). `writeConflict` and
+/// `processingExhausted` spend the token; submit a new write with a new token.
 ///
-/// A write returns no rows: a statement that changes data cannot have a
-/// `RETURN` clause, and its response has empty `columns` and `rows`.
+/// **Limits and retries.** Synchronous writes share a per-graph rate limit
+/// (`graph.syncWriteRequestRate`); queued writes do not. `materializationPending`
+/// and `compactionPending` mean retry after `Retry-After` with the same token.
+/// Request bodies are capped at 1 MiB, synchronous changes at 8 MiB / 1,000
+/// touched entities (`syncWriteTooLarge`), and responses at 5 MiB
+/// (`responseTooLarge`; use `LIMIT`, `keyset` pagination, or [LeylineClient::create_query_job]).
+/// `queryTimeout` and `rowLimitExceeded` roll back any proposed write.
 ///
-/// A write that was accepted, waited for and then rejected returns
-/// [ValidationException] with its `writeId`. [LeylineClient::get_write] shows why, and the
-/// units it was billed.
+/// **Explain, stopping, and parameters.** Prefix with `EXPLAIN` to inspect a
+/// plan without changing data (diagnostic output is unstable). Aborting an
+/// HTTP request does not cancel server work or roll back admitted writes; use
+/// [LeylineClient::create_query_job] and [LeylineClient::cancel_query_job] for cancellable work. Pass values in
+/// `parameters` as [ResultValue] objects (nodes, relationships, and paths are
+/// refused).
 ///
-/// Keep the same `clientToken` and inputs when retrying a write. A retry of a
-/// committed write reports the original generation with `replayed` true and
-/// does not execute the statement again. A [ConflictException] with
-/// `writeConflict` or `processingExhausted` is the exception: the write was
-/// refused for good and its token is spent, so submit it again as a new write
-/// with a new `clientToken`.
-///
-/// **Limits and retries.** Synchronous writes share a per-graph request-rate
-/// limit. [ThrottlingException] can include
-/// `graph.syncWriteRequestRate`. Follow `Retry-After` and back off with
-/// jitter. Queued writes are not subject to this limit.
-/// [ConflictException] with `materializationPending` or `compactionPending`
-/// means the graph needs to finish background maintenance before this write
-/// can commit. Wait as directed and retry with the original token and inputs.
-///
-/// The request body is limited to 1 MiB. Keep synchronous changes within
-/// 8 MiB of encoded data and 1,000 touched nodes or relationships. Larger
-/// changes can return [ValidationException] with `syncWriteTooLarge` before
-/// committing. Use imports for bulk data.
-///
-/// **Read results.** Use `LIMIT` to bound results. A response above 5 MiB
-/// returns [ValidationException] with `responseTooLarge`. Use `keyset`
-/// pagination for compatible ordered reads or [LeylineClient::create_query_job] for longer
-/// reads. A query that exceeds its execution time or intermediate row limit
-/// returns `queryTimeout` or `rowLimitExceeded`, and any write it proposed is
-/// not applied.
-///
-/// **Explain.** Start a statement with `EXPLAIN` to have it described instead
-/// of run: no data changes, even for a write. The result's columns and text
-/// are unstable diagnostics that can change at any time, so do not parse them.
-/// A statement that parses but cannot be planned can return a successful
-/// response whose rows say why.
-///
-/// **Stopping.** A synchronous request has no server-side cancellation. If
-/// you close the connection or abort the request, you stop waiting for the
-/// response: execution may continue, work it does is still metered, and a
-/// write it admitted can still commit and is not rolled back. Retry a write
-/// with the same `clientToken` to learn its outcome. To be able to stop work,
-/// submit it with [LeylineClient::create_query_job] and stop it with [LeylineClient::cancel_query_job].
-///
-/// **Parameters.** Use `parameters` for values instead of inserting them into
-/// query text. Each value is a [ResultValue], the form a result row uses: an
-/// object with one member named for its kind, such as `{"integer": 10}`,
-/// `{"float": 10.0}`, `{"string": "Ada"}`, `{"boolean": true}` or
-/// `{"list": [{"integer": 1}, null]}`. A null is a bare `null`. A value
-/// without that form, such as a plain number or string, or a number outside
-/// its kind's range, returns [ValidationException] with `cannotParse`. A node,
-/// relationship or path, also inside a list, returns [ValidationException]
-/// with `fieldValidationFailed`. A refused statement is not executed or queued.
-///
-/// **Differences from openCypher.**
-///
-/// - A variable-length relationship, such as `-[:follows*1..3]->`, returns at
-///   most one row for each node it reaches from its start node, not one row for
-///   each path. `count(*)` therefore does not count paths. A relationship or
-///   path variable that it binds holds one of the shortest matching walks.
-/// - `toString` of a float writes no fraction for a whole number
-///   (`toString(1.0)` is `"1"`) and does not use exponent notation.
-/// - `ceil`, `floor` and `round` of an integer return that integer, not a
-///   float, so dividing the result by an integer is integer division.
-/// - Column names without `AS` are derived as [ColumnList] describes.
-///
-/// **String literals.** Quote a literal with `'` or `"`. A backslash starts an
-/// escape: `\\`, `\'`, `\"`, `\b`, `\f`, `\n`, `\r` and `\t` (the letters in
-/// either case), `\uXXXX` (four hexadecimal digits) and `\UXXXXXXXX` (eight).
-/// Two `\u` escapes that form a UTF-16 surrogate pair write one character. Any
-/// other backslash sequence, and a lone surrogate, refuses the statement with
-/// [ValidationException]; write `\\` for a backslash. A parameter value is
-/// taken as it is.
-///
-/// **Arithmetic.** An integer result outside the signed 64-bit range, a
-/// division or remainder by zero, and a float result that is not finite
-/// (overflow or an invalid operation) refuse the statement with
-/// [ValidationException]. Nothing is applied: a write whose expression
-/// refuses changes no data. `toFloat` of text that is not a finite number
-/// returns null.
-///
-/// **Constraints.** A write that creates a node under a key another node
-/// already holds, renames a node onto a key another node holds, or deletes a
-/// node that still has relationships returns [ConflictException] with
-/// `keyAlreadyExists` or `nodeHasRelationships`. Nothing is applied. Choose
-/// another key, use `MERGE` to match existing nodes (for example when adding
-/// a relationship to an existing endpoint), or delete the relationships first
-/// (`DETACH DELETE` does both in one statement).
+/// **Cypher notes.** Variable-length patterns return at most one row per
+/// reached node (shortest walk, not all paths). `toString` omits trailing `.0`
+/// and exponent notation; `ceil`/`floor`/`round` on integers return integers;
+/// unaliased columns follow [ColumnList]. String escapes support `\\`, `\'`,
+/// `\"`, `\b`, `\f`, `\n`, `\r`, `\t`, `\uXXXX` (including surrogate pairs),
+/// and `\UXXXXXXXX`. Integer overflow, division by zero, and non-finite
+/// floats fail with [ValidationException] (`toFloat` on invalid text returns
+/// null). Duplicate node keys and deleting connected nodes fail with
+/// `keyAlreadyExists` or `nodeHasRelationships` (`MERGE` / `DETACH DELETE`).
 pub struct ExecuteQuery;
 
 static EXECUTE_QUERY_OPERATION: ::crucible_client_runtime_rust::__generated::OperationInfo = ::crucible_client_runtime_rust::__generated::operation_info(
@@ -36633,27 +36100,29 @@ static EXECUTE_QUERY_OPERATION: ::crucible_client_runtime_rust::__generated::Ope
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_205, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("query", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_382, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("parameters", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_381, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("readView", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_209, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("executionMode", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_366, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("paginationMode", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_380, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_346, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_207, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("query", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_384, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("parameters", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_383, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("readView", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_211, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("executionMode", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_368, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("paginationMode", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_382, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_348, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("clientToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_62, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("pageSize", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_379, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("pageSize", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_381, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("readView", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_406, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("readView", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_408, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("columns", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_64, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("rows", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_430, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("stats", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_383, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("executionMode", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_366, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_346, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("writeId", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_503, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("replayed", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_404, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("generation", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_193, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("rows", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_432, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("stats", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_385, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("executionMode", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_368, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_348, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("writeId", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_508, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("replayed", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_406, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("generation", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_195, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("textWindowExhausted", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_474, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("textTotal", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_472, &[]),
     ],
     &["ConflictException", "ResourceNotFoundException", "ServiceQuotaExceededException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     false,
@@ -36702,22 +36171,13 @@ pub enum ExecuteQueryError {
     ResourceNotFoundException(errors::ResourceNotFoundException),
     /// A resource or spending quota has been reached.
     ///
-    /// Use `quotaCode` to choose recovery. Remove an unneeded resource, change
-    /// the applicable limit, or request a quota increase. Daily quotas clear at
-    /// the next UTC day; waiting briefly does not resolve them.
+    /// Use `quotaCode` to choose recovery. Daily quotas clear at the next UTC day.
+    /// For `organization.monthlySpendCap`, raise or remove the cap, or wait for
+    /// the next UTC month (`month` and `monthlyLimitMicroUsd` identify it). For
+    /// `organization.balance`, add credit or wait for active reservations to
+    /// release (see Balance).
     ///
-    /// For `organization.monthlySpendCap`, raise or remove the cap, or wait
-    /// for the next UTC month. `month` and `monthlyLimitMicroUsd` identify
-    /// the affected month and cap.
-    ///
-    /// For `organization.balance`, add credit or reduce the cost reserved by
-    /// active work. Rates play no part in the decision. A personal organization
-    /// created at signup is admitted while no usage has been priced against it in
-    /// the current month.
-    /// Long-running work can be refused when its estimated maximum cost exceeds
-    /// the amount available after existing reservations.
-    ///
-    /// A spending refusal does not delete stored data. Metadata reads and
+    /// Stored data is never deleted on a spending refusal; metadata reads and
     /// permitted cleanup remain available. A spend cap is organization-wide and
     /// approximate: it is judged after usage is recorded, so spending can pass it.
     ServiceQuotaExceededException(errors::ServiceQuotaExceededException),
@@ -36817,7 +36277,7 @@ static GET_AUDIT_CONFIGURATION_OPERATION: ::crucible_client_runtime_rust::__gene
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
     ],
     &[
         ::crucible_client_runtime_rust::__generated::member_info("configuration", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_14, &[]),
@@ -36942,10 +36402,10 @@ static GET_AUDIT_SEARCH_OPERATION: ::crucible_client_runtime_rust::__generated::
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("auditSearchId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_31, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Query("nextToken"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_346, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("maxResults", ::crucible_client_runtime_rust::__generated::operation::Location::Query("maxResults"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_327, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Query("nextToken"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_348, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("maxResults", ::crucible_client_runtime_rust::__generated::operation::Location::Query("maxResults"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_329, &[]),
     ],
     &[
         ::crucible_client_runtime_rust::__generated::member_info("search", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_27, &[]),
@@ -36953,8 +36413,8 @@ static GET_AUDIT_SEARCH_OPERATION: ::crucible_client_runtime_rust::__generated::
         ::crucible_client_runtime_rust::__generated::member_info("totalMatches", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_70, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("bucketSizeSeconds", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_13, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("buckets", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_35, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_346, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("retryAfterSeconds", ::crucible_client_runtime_rust::__generated::operation::Location::Header("retry-after"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_424, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_348, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("retryAfterSeconds", ::crucible_client_runtime_rust::__generated::operation::Location::Header("retry-after"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_426, &[]),
     ],
     &["ResourceNotFoundException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     true,
@@ -37058,24 +36518,13 @@ impl ::std::fmt::Display for GetAuditSearchError {
 
 impl ::std::error::Error for GetAuditSearchError {}
 
-/// Retrieve this organization's prepaid balance, its credit limit, and what it
-/// may still spend.
+/// Retrieve this organization's prepaid balance, credit limit, reservations,
+/// and available spend (`availableMicroUsd`).
 ///
-/// Every organization spends against one balance. Billable work is refused
-/// (`ServiceQuotaExceededException`, quota `organization.balance`) when
-/// `availableMicroUsd` is at or below zero. Rates play no part in that
-/// decision. A personal organization created at signup is admitted while no
-/// usage has been priced against it in the current month. A credit limit is granted by an operator
-/// for a contract, expires, and counts as zero once it has.
-///
-/// Work that outlives its request (imports, query and algorithm jobs, index
-/// builds, backups, restores) reserves its bounded maximum cost when it
-/// starts, so a balance that would not cover it refuses the start rather than
-/// the work. `heldMicroUsd` is what is reserved right now, and
-/// `availableMicroUsd` is net of it. A reservation is released when the work
-/// ends.
-///
-/// The balance falls as usage is priced, after the work completes.
+/// Long-running work (imports, jobs, index builds, backups, restores) reserves
+/// its bounded maximum cost in `heldMicroUsd` at admission and releases it on
+/// completion; balances fall as completed usage is priced. See Balance for
+/// admission rules.
 pub struct GetBalance;
 
 static GET_BALANCE_OPERATION: ::crucible_client_runtime_rust::__generated::OperationInfo = ::crucible_client_runtime_rust::__generated::operation_info(
@@ -37087,7 +36536,7 @@ static GET_BALANCE_OPERATION: ::crucible_client_runtime_rust::__generated::Opera
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
     ],
     &[
         ::crucible_client_runtime_rust::__generated::member_info("balance", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_42, &[]),
@@ -37207,13 +36656,13 @@ static GET_EXPORT_OPERATION: ::crucible_client_runtime_rust::__generated::Operat
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_205, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_207, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("exportId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_117, &[]),
     ],
     &[
         ::crucible_client_runtime_rust::__generated::member_info("export", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_118, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("retryAfterSeconds", ::crucible_client_runtime_rust::__generated::operation::Location::Header("retry-after"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_424, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("retryAfterSeconds", ::crucible_client_runtime_rust::__generated::operation::Location::Header("retry-after"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_426, &[]),
     ],
     &["ResourceNotFoundException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     true,
@@ -37344,13 +36793,13 @@ static GET_EXPORT_CONNECTOR_OPERATION: ::crucible_client_runtime_rust::__generat
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("principalArn", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_241, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("externalId", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("trustPolicy", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_240, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("writePolicy", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_240, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("principalArn", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_243, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("externalId", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("trustPolicy", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_242, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("writePolicy", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_242, &[]),
     ],
     &["AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     true,
@@ -37462,11 +36911,11 @@ static GET_GRAPH_OPERATION: ::crucible_client_runtime_rust::__generated::Operati
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_205, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_207, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("graph", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_191, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("graph", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_193, &[]),
     ],
     &["ResourceNotFoundException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     true,
@@ -37589,12 +37038,12 @@ static GET_GRAPH_BACKUP_OPERATION: ::crucible_client_runtime_rust::__generated::
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("backupId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_172, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("backupId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_174, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("backup", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_168, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("retryAfterSeconds", ::crucible_client_runtime_rust::__generated::operation::Location::Header("retry-after"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_424, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("backup", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_170, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("retryAfterSeconds", ::crucible_client_runtime_rust::__generated::operation::Location::Header("retry-after"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_426, &[]),
     ],
     &["ConflictException", "ResourceNotFoundException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     true,
@@ -37734,11 +37183,11 @@ static GET_GRAPH_BACKUP_SCHEDULE_OPERATION: ::crucible_client_runtime_rust::__ge
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("scheduleId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_181, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("scheduleId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_183, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("schedule", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_180, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("schedule", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_182, &[]),
     ],
     &["ConflictException", "ResourceNotFoundException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     true,
@@ -37862,6 +37311,133 @@ impl ::std::fmt::Display for GetGraphBackupScheduleError {
 
 impl ::std::error::Error for GetGraphBackupScheduleError {}
 
+/// Retrieve one graph by name.
+///
+/// Matches `name` without regard to case within the organization.
+///
+/// `generation`, the counts and the sizes are the last reported ones, not
+/// live. They can lag recent synchronous writes, so a newly written graph can
+/// report zero nodes and edges and no sizes while queries already return its
+/// data. To count what the graph holds now, query it with [LeylineClient::execute_query].
+pub struct GetGraphByName;
+
+static GET_GRAPH_BY_NAME_OPERATION: ::crucible_client_runtime_rust::__generated::OperationInfo = ::crucible_client_runtime_rust::__generated::operation_info(
+    "com.leylinedb#GetGraphByName",
+    "GetGraphByName",
+    Some("Graph"),
+    "GET",
+    &[::crucible_client_runtime_rust::__generated::operation::Segment::Literal("v1"), ::crucible_client_runtime_rust::__generated::operation::Segment::Literal("organizations"), ::crucible_client_runtime_rust::__generated::operation::Segment::Label("organizationId"), ::crucible_client_runtime_rust::__generated::operation::Segment::Literal("graphs"), ::crucible_client_runtime_rust::__generated::operation::Segment::Literal("by-name")],
+    &[],
+    200,
+    &[
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("name", ::crucible_client_runtime_rust::__generated::operation::Location::Query("name"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_210, &[]),
+    ],
+    &[
+        ::crucible_client_runtime_rust::__generated::member_info("graph", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_193, &[]),
+    ],
+    &["ResourceNotFoundException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
+    true,
+    false,
+    false,
+    None,
+    &[("com.leylinedb#auditCategory", "\"metadataRead\""), ("com.leylinedb#operationClass", "\"controlRead\"")],
+);
+
+impl ::crucible_client_runtime_rust::__generated::Operation for GetGraphByName {
+    const AUTH_BEARER: bool = true;
+    const AUTH_SCHEMES: ::std::option::Option<&'static [::crucible_client_runtime_rust::__generated::operation::AuthScheme]> = Some(&[::crucible_client_runtime_rust::__generated::operation::AuthScheme::Bearer]);
+    const API_VERSION: ::std::option::Option<&'static str> = ::std::option::Option::Some("2026-12-15");
+    const API_VERSION_HEADER: &'static str = "leyline-version";
+    const INFO: &'static ::crucible_client_runtime_rust::__generated::OperationInfo = &GET_GRAPH_BY_NAME_OPERATION;
+    type Input = model::GetGraphByNameInput;
+    type Output = GetGraphByNameOutput;
+}
+
+
+/// The errors GetGraphByName declares.
+#[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
+pub enum GetGraphByNameError {
+    /// The request names something that does not exist.
+    ///
+    /// Also returned for something that exists but belongs to another
+    /// organization: whether a thing exists is itself private to the organization
+    /// that owns it.
+    ResourceNotFoundException(errors::ResourceNotFoundException),
+    /// The request has no usable credentials, or the credentials do not permit
+    /// this operation. Check the bearer token and the caller's role bindings.
+    AccessDeniedException(errors::AccessDeniedException),
+    /// Leyline could not complete or confirm the request. A change might
+    /// already have taken effect.
+    ///
+    /// Retry reads after any `Retry-After` delay. For a change with a
+    /// `clientToken`, preserve the original token and inputs. For other changes,
+    /// check current state and follow the operation's retry guidance.
+    /// Include `requestId` when contacting support.
+    InternalServerException(errors::InternalServerException),
+    /// The request exceeded a temporary rate or concurrency limit, or service
+    /// capacity is temporarily unavailable.
+    ///
+    /// Follow `retryAfterSeconds` when present and retry with jittered backoff.
+    /// For writes, preserve the original `clientToken` and inputs.
+    /// `quotaCode` identifies a limit when available; it can be absent.
+    ThrottlingException(errors::ThrottlingException),
+    /// Something about the request itself is wrong, and repeating it unchanged
+    /// will fail the same way.
+    ///
+    /// `reason` says which kind of problem it was, and `fieldList` names the
+    /// offending input where one field is to blame. A query that does not parse
+    /// arrives here too: a syntax error is a problem with the request, not with
+    /// the graph.
+    ValidationException(errors::ValidationException),
+}
+
+impl ::crucible_client_runtime_rust::__generated::OperationErrors for GetGraphByNameError {
+    fn decode(status: u16, type_name: ::std::option::Option<&str>, headers: &::crucible_client_runtime_rust::__generated::http::HeaderMap, body: &[u8]) -> ::std::option::Option<Self> {
+        let name = match type_name {
+            Some(name) => name,
+            None => ::crucible_client_runtime_rust::__generated::by_status(status, &[&errors::RESOURCE_NOT_FOUND_EXCEPTION_INFO, &errors::ACCESS_DENIED_EXCEPTION_INFO, &errors::INTERNAL_SERVER_EXCEPTION_INFO, &errors::THROTTLING_EXCEPTION_INFO, &errors::VALIDATION_EXCEPTION_INFO])?,
+        };
+        match name {
+            "ResourceNotFoundException" => ::crucible_client_runtime_rust::__generated::decode_modelled(&errors::RESOURCE_NOT_FOUND_EXCEPTION_INFO, headers, body).map(Self::ResourceNotFoundException),
+            "AccessDeniedException" => ::crucible_client_runtime_rust::__generated::decode_modelled(&errors::ACCESS_DENIED_EXCEPTION_INFO, headers, body).map(Self::AccessDeniedException),
+            "InternalServerException" => ::crucible_client_runtime_rust::__generated::decode_modelled(&errors::INTERNAL_SERVER_EXCEPTION_INFO, headers, body).map(Self::InternalServerException),
+            "ThrottlingException" => ::crucible_client_runtime_rust::__generated::decode_modelled(&errors::THROTTLING_EXCEPTION_INFO, headers, body).map(Self::ThrottlingException),
+            "ValidationException" => ::crucible_client_runtime_rust::__generated::decode_modelled(&errors::VALIDATION_EXCEPTION_INFO, headers, body).map(Self::ValidationException),
+            _ => None,
+        }
+    }
+
+    fn info(&self) -> &'static ::crucible_client_runtime_rust::__generated::operation::ErrorInfo {
+        match self {
+            Self::ResourceNotFoundException(error) => ::crucible_client_runtime_rust::__generated::ModelledError::info(error),
+            Self::AccessDeniedException(error) => ::crucible_client_runtime_rust::__generated::ModelledError::info(error),
+            Self::InternalServerException(error) => ::crucible_client_runtime_rust::__generated::ModelledError::info(error),
+            Self::ThrottlingException(error) => ::crucible_client_runtime_rust::__generated::ModelledError::info(error),
+            Self::ValidationException(error) => ::crucible_client_runtime_rust::__generated::ModelledError::info(error),
+        }
+    }
+
+    fn classify(status: u16, type_name: ::std::option::Option<&str>) -> ::std::option::Option<&'static ::crucible_client_runtime_rust::__generated::operation::ErrorInfo> {
+        let name = type_name.or_else(|| ::crucible_client_runtime_rust::__generated::by_status(status, &[&errors::RESOURCE_NOT_FOUND_EXCEPTION_INFO, &errors::ACCESS_DENIED_EXCEPTION_INFO, &errors::INTERNAL_SERVER_EXCEPTION_INFO, &errors::THROTTLING_EXCEPTION_INFO, &errors::VALIDATION_EXCEPTION_INFO]))?; match name { "ResourceNotFoundException" => Some(&errors::RESOURCE_NOT_FOUND_EXCEPTION_INFO), "AccessDeniedException" => Some(&errors::ACCESS_DENIED_EXCEPTION_INFO), "InternalServerException" => Some(&errors::INTERNAL_SERVER_EXCEPTION_INFO), "ThrottlingException" => Some(&errors::THROTTLING_EXCEPTION_INFO), "ValidationException" => Some(&errors::VALIDATION_EXCEPTION_INFO), _ => None }
+    }
+}
+
+impl ::std::fmt::Display for GetGraphByNameError {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        match self {
+            Self::ResourceNotFoundException(error) => ::std::fmt::Display::fmt(error, f),
+            Self::AccessDeniedException(error) => ::std::fmt::Display::fmt(error, f),
+            Self::InternalServerException(error) => ::std::fmt::Display::fmt(error, f),
+            Self::ThrottlingException(error) => ::std::fmt::Display::fmt(error, f),
+            Self::ValidationException(error) => ::std::fmt::Display::fmt(error, f),
+        }
+    }
+}
+
+impl ::std::error::Error for GetGraphByNameError {}
+
 /// Retrieve a graph group's name, description, and revision.
 pub struct GetGraphGroup;
 
@@ -37874,11 +37450,11 @@ static GET_GRAPH_GROUP_OPERATION: ::crucible_client_runtime_rust::__generated::O
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("groupId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_195, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("groupId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_197, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("group", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_194, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("group", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_196, &[]),
     ],
     &["ConflictException", "ResourceNotFoundException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     true,
@@ -38020,11 +37596,11 @@ static GET_GRAPH_HISTORY_OPERATION: ::crucible_client_runtime_rust::__generated:
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("historyId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_198, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("historyId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_200, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("history", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_197, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("history", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_199, &[]),
     ],
     &["ConflictException", "ResourceNotFoundException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     true,
@@ -38167,11 +37743,11 @@ static GET_GRAPH_HISTORY_POLICY_OPERATION: ::crucible_client_runtime_rust::__gen
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_205, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_207, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("policy", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_199, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("policy", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_201, &[]),
     ],
     &["ConflictException", "ResourceNotFoundException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     true,
@@ -38319,23 +37895,23 @@ static GET_GRAPH_METRICS_OPERATION: ::crucible_client_runtime_rust::__generated:
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_205, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_207, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("startsAfter", ::crucible_client_runtime_rust::__generated::operation::Location::Query("startsAfter"), ::crucible_client_runtime_rust::__generated::operation::Scalar::DateTime, &__redaction::R_93, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("startsBefore", ::crucible_client_runtime_rust::__generated::operation::Location::Query("startsBefore"), ::crucible_client_runtime_rust::__generated::operation::Scalar::DateTime, &__redaction::R_93, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("periodSeconds", ::crucible_client_runtime_rust::__generated::operation::Location::Query("periodSeconds"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_338, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Query("nextToken"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_346, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("maxResults", ::crucible_client_runtime_rust::__generated::operation::Location::Query("maxResults"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_335, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("periodSeconds", ::crucible_client_runtime_rust::__generated::operation::Location::Query("periodSeconds"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_340, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Query("nextToken"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_348, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("maxResults", ::crucible_client_runtime_rust::__generated::operation::Location::Query("maxResults"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_337, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("periodSeconds", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_338, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("periodSeconds", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_340, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("startsAfter", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_93, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("startsBefore", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_93, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("completeBefore", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_93, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("summary", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_339, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("previousSummary", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_339, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("periods", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_337, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_346, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("summary", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_341, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("previousSummary", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_341, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("periods", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_339, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_348, &[]),
     ],
     &["ResourceNotFoundException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     true,
@@ -38456,12 +38032,12 @@ static GET_GRAPH_RESTORE_JOB_OPERATION: ::crucible_client_runtime_rust::__genera
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("jobId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_211, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("jobId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_213, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("job", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_210, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("retryAfterSeconds", ::crucible_client_runtime_rust::__generated::operation::Location::Header("retry-after"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_424, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("job", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_212, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("retryAfterSeconds", ::crucible_client_runtime_rust::__generated::operation::Location::Header("retry-after"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_426, &[]),
     ],
     &["ConflictException", "ResourceNotFoundException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     true,
@@ -38598,13 +38174,13 @@ static GET_IMPORT_OPERATION: ::crucible_client_runtime_rust::__generated::Operat
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_205, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("importId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_255, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_207, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("importId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_257, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("import", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_256, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("retryAfterSeconds", ::crucible_client_runtime_rust::__generated::operation::Location::Header("retry-after"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_424, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("import", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_258, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("retryAfterSeconds", ::crucible_client_runtime_rust::__generated::operation::Location::Header("retry-after"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_426, &[]),
     ],
     &["ResourceNotFoundException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     true,
@@ -38736,13 +38312,13 @@ static GET_IMPORT_CONNECTOR_OPERATION: ::crucible_client_runtime_rust::__generat
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("principalArn", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_241, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("externalId", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("trustPolicy", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_240, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("readPolicy", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_240, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("principalArn", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_243, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("externalId", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("trustPolicy", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_242, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("readPolicy", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_242, &[]),
     ],
     &["AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     true,
@@ -38849,12 +38425,12 @@ static GET_INDEX_OPERATION: ::crucible_client_runtime_rust::__generated::Operati
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_205, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("indexId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_275, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_207, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("indexId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_277, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("index", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_273, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("index", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_275, &[]),
     ],
     &["ResourceNotFoundException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     true,
@@ -38980,22 +38556,22 @@ static GET_ORGANIZATION_METRICS_OPERATION: ::crucible_client_runtime_rust::__gen
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("startsAfter", ::crucible_client_runtime_rust::__generated::operation::Location::Query("startsAfter"), ::crucible_client_runtime_rust::__generated::operation::Scalar::DateTime, &__redaction::R_93, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("startsBefore", ::crucible_client_runtime_rust::__generated::operation::Location::Query("startsBefore"), ::crucible_client_runtime_rust::__generated::operation::Scalar::DateTime, &__redaction::R_93, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("periodSeconds", ::crucible_client_runtime_rust::__generated::operation::Location::Query("periodSeconds"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_338, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Query("nextToken"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_346, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("maxResults", ::crucible_client_runtime_rust::__generated::operation::Location::Query("maxResults"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_335, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("periodSeconds", ::crucible_client_runtime_rust::__generated::operation::Location::Query("periodSeconds"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_340, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Query("nextToken"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_348, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("maxResults", ::crucible_client_runtime_rust::__generated::operation::Location::Query("maxResults"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_337, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("periodSeconds", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_338, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("periodSeconds", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_340, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("startsAfter", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_93, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("startsBefore", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_93, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("completeBefore", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_93, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("summary", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_339, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("previousSummary", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_339, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("periods", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_337, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_346, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("summary", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_341, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("previousSummary", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_341, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("periods", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_339, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_348, &[]),
     ],
     &["ResourceNotFoundException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     true,
@@ -39113,13 +38689,13 @@ static GET_QUERY_JOB_OPERATION: ::crucible_client_runtime_rust::__generated::Ope
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_205, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("jobId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_369, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_207, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("jobId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_371, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("job", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_367, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("retryAfterSeconds", ::crucible_client_runtime_rust::__generated::operation::Location::Header("retry-after"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_424, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("job", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_369, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("retryAfterSeconds", ::crucible_client_runtime_rust::__generated::operation::Location::Header("retry-after"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_426, &[]),
     ],
     &["ResourceNotFoundException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     true,
@@ -39242,10 +38818,10 @@ static GET_SPEND_CAP_OPERATION: ::crucible_client_runtime_rust::__generated::Ope
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("spendCap", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_454, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("spendCap", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_456, &[]),
     ],
     &["ResourceNotFoundException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     true,
@@ -39376,14 +38952,14 @@ static GET_USAGE_OPERATION: ::crucible_client_runtime_rust::__generated::Operati
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("month", ::crucible_client_runtime_rust::__generated::operation::Location::Query("month"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_343, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("month", ::crucible_client_runtime_rust::__generated::operation::Location::Query("month"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_345, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("month", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_343, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("meters", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_332, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("totalMicroUsd", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_340, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("estimate", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_491, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("month", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_345, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("meters", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_334, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("totalMicroUsd", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_342, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("estimate", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_496, &[]),
     ],
     &["ServiceUnavailableException", "ResourceNotFoundException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     true,
@@ -39506,12 +39082,12 @@ static GET_WRITE_OPERATION: ::crucible_client_runtime_rust::__generated::Operati
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_205, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("writeId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_503, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_207, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("writeId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_508, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("write", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_502, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("write", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_507, &[]),
     ],
     &["ResourceNotFoundException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     true,
@@ -39634,14 +39210,14 @@ static LIST_ACTIVE_EXPORTS_OPERATION: ::crucible_client_runtime_rust::__generate
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("homeRegion", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_204, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Query("nextToken"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_346, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("maxResults", ::crucible_client_runtime_rust::__generated::operation::Location::Query("maxResults"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_327, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("homeRegion", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_206, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Query("nextToken"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_348, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("maxResults", ::crucible_client_runtime_rust::__generated::operation::Location::Query("maxResults"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_329, &[]),
     ],
     &[
         ::crucible_client_runtime_rust::__generated::member_info("exports", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_2, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_346, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_348, &[]),
     ],
     &["ConflictException", "ServiceUnavailableException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     true,
@@ -39781,7 +39357,7 @@ static LIST_BUSIEST_GRAPHS_OPERATION: ::crucible_client_runtime_rust::__generate
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("startsAfter", ::crucible_client_runtime_rust::__generated::operation::Location::Query("startsAfter"), ::crucible_client_runtime_rust::__generated::operation::Scalar::DateTime, &__redaction::R_93, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("startsBefore", ::crucible_client_runtime_rust::__generated::operation::Location::Query("startsBefore"), ::crucible_client_runtime_rust::__generated::operation::Scalar::DateTime, &__redaction::R_93, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("sortBy", ::crucible_client_runtime_rust::__generated::operation::Location::Query("sortBy"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_53, &[]),
@@ -39792,7 +39368,7 @@ static LIST_BUSIEST_GRAPHS_OPERATION: ::crucible_client_runtime_rust::__generate
         ::crucible_client_runtime_rust::__generated::member_info("startsBefore", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_93, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("completeBefore", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_93, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("graphs", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_51, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("rankingExact", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_385, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("rankingExact", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_387, &[]),
     ],
     &["ResourceNotFoundException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     true,
@@ -39916,15 +39492,15 @@ static LIST_EXPORTS_OPERATION: ::crucible_client_runtime_rust::__generated::Oper
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_205, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_207, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("status", ::crucible_client_runtime_rust::__generated::operation::Location::Query("status"), ::crucible_client_runtime_rust::__generated::operation::Scalar::List(&::crucible_client_runtime_rust::__generated::operation::Scalar::String), &__redaction::R_122, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Query("nextToken"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_346, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("maxResults", ::crucible_client_runtime_rust::__generated::operation::Location::Query("maxResults"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_327, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Query("nextToken"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_348, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("maxResults", ::crucible_client_runtime_rust::__generated::operation::Location::Query("maxResults"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_329, &[]),
     ],
     &[
         ::crucible_client_runtime_rust::__generated::member_info("exports", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_124, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_346, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_348, &[]),
     ],
     &["ResourceNotFoundException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     true,
@@ -40049,17 +39625,17 @@ static LIST_GRAPH_BACKUP_SCHEDULES_OPERATION: ::crucible_client_runtime_rust::__
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("sourceGraphId", ::crucible_client_runtime_rust::__generated::operation::Location::Query("sourceGraphId"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_205, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("status", ::crucible_client_runtime_rust::__generated::operation::Location::Query("status"), ::crucible_client_runtime_rust::__generated::operation::Scalar::List(&::crucible_client_runtime_rust::__generated::operation::Scalar::String), &__redaction::R_184, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("sourceGraphId", ::crucible_client_runtime_rust::__generated::operation::Location::Query("sourceGraphId"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_207, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("status", ::crucible_client_runtime_rust::__generated::operation::Location::Query("status"), ::crucible_client_runtime_rust::__generated::operation::Scalar::List(&::crucible_client_runtime_rust::__generated::operation::Scalar::String), &__redaction::R_186, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("createdAfter", ::crucible_client_runtime_rust::__generated::operation::Location::Query("createdAfter"), ::crucible_client_runtime_rust::__generated::operation::Scalar::DateTime, &__redaction::R_93, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("createdBefore", ::crucible_client_runtime_rust::__generated::operation::Location::Query("createdBefore"), ::crucible_client_runtime_rust::__generated::operation::Scalar::DateTime, &__redaction::R_93, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Query("nextToken"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_346, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("maxResults", ::crucible_client_runtime_rust::__generated::operation::Location::Query("maxResults"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_327, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Query("nextToken"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_348, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("maxResults", ::crucible_client_runtime_rust::__generated::operation::Location::Query("maxResults"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_329, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("schedules", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_186, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_346, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("schedules", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_188, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_348, &[]),
     ],
     &["ConflictException", "ResourceNotFoundException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     true,
@@ -40204,19 +39780,19 @@ static LIST_GRAPH_BACKUPS_OPERATION: ::crucible_client_runtime_rust::__generated
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("sourceGraphId", ::crucible_client_runtime_rust::__generated::operation::Location::Query("sourceGraphId"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_205, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("scheduleId", ::crucible_client_runtime_rust::__generated::operation::Location::Query("scheduleId"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_181, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("origin", ::crucible_client_runtime_rust::__generated::operation::Location::Query("origin"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_173, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("status", ::crucible_client_runtime_rust::__generated::operation::Location::Query("status"), ::crucible_client_runtime_rust::__generated::operation::Scalar::List(&::crucible_client_runtime_rust::__generated::operation::Scalar::String), &__redaction::R_188, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("sourceGraphId", ::crucible_client_runtime_rust::__generated::operation::Location::Query("sourceGraphId"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_207, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("scheduleId", ::crucible_client_runtime_rust::__generated::operation::Location::Query("scheduleId"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_183, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("origin", ::crucible_client_runtime_rust::__generated::operation::Location::Query("origin"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_175, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("status", ::crucible_client_runtime_rust::__generated::operation::Location::Query("status"), ::crucible_client_runtime_rust::__generated::operation::Scalar::List(&::crucible_client_runtime_rust::__generated::operation::Scalar::String), &__redaction::R_190, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("createdAfter", ::crucible_client_runtime_rust::__generated::operation::Location::Query("createdAfter"), ::crucible_client_runtime_rust::__generated::operation::Scalar::DateTime, &__redaction::R_93, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("createdBefore", ::crucible_client_runtime_rust::__generated::operation::Location::Query("createdBefore"), ::crucible_client_runtime_rust::__generated::operation::Scalar::DateTime, &__redaction::R_93, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Query("nextToken"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_346, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("maxResults", ::crucible_client_runtime_rust::__generated::operation::Location::Query("maxResults"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_327, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Query("nextToken"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_348, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("maxResults", ::crucible_client_runtime_rust::__generated::operation::Location::Query("maxResults"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_329, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("backups", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_190, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_346, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("backups", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_192, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_348, &[]),
     ],
     &["ConflictException", "ResourceNotFoundException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     true,
@@ -40355,13 +39931,13 @@ static LIST_GRAPH_GROUPS_OPERATION: ::crucible_client_runtime_rust::__generated:
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Query("nextToken"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_346, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("maxResults", ::crucible_client_runtime_rust::__generated::operation::Location::Query("maxResults"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_327, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Query("nextToken"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_348, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("maxResults", ::crucible_client_runtime_rust::__generated::operation::Location::Query("maxResults"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_329, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("groups", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_196, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_346, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("groups", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_198, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_348, &[]),
     ],
     &["ConflictException", "ResourceNotFoundException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     true,
@@ -40505,15 +40081,15 @@ static LIST_GRAPH_HISTORIES_OPERATION: ::crucible_client_runtime_rust::__generat
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("sourceGraphId", ::crucible_client_runtime_rust::__generated::operation::Location::Query("sourceGraphId"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_205, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("status", ::crucible_client_runtime_rust::__generated::operation::Location::Query("status"), ::crucible_client_runtime_rust::__generated::operation::Scalar::List(&::crucible_client_runtime_rust::__generated::operation::Scalar::String), &__redaction::R_201, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("maxResults", ::crucible_client_runtime_rust::__generated::operation::Location::Query("maxResults"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_327, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Query("nextToken"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_346, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("sourceGraphId", ::crucible_client_runtime_rust::__generated::operation::Location::Query("sourceGraphId"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_207, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("status", ::crucible_client_runtime_rust::__generated::operation::Location::Query("status"), ::crucible_client_runtime_rust::__generated::operation::Scalar::List(&::crucible_client_runtime_rust::__generated::operation::Scalar::String), &__redaction::R_203, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("maxResults", ::crucible_client_runtime_rust::__generated::operation::Location::Query("maxResults"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_329, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Query("nextToken"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_348, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("histories", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_203, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_346, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("histories", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_205, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_348, &[]),
     ],
     &["ConflictException", "ResourceNotFoundException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     true,
@@ -40654,14 +40230,14 @@ static LIST_GRAPH_HISTORY_INTERVALS_OPERATION: ::crucible_client_runtime_rust::_
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("historyId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_198, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("maxResults", ::crucible_client_runtime_rust::__generated::operation::Location::Query("maxResults"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_327, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Query("nextToken"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_346, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("historyId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_200, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("maxResults", ::crucible_client_runtime_rust::__generated::operation::Location::Query("maxResults"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_329, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Query("nextToken"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_348, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("intervals", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_232, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_346, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("intervals", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_234, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_348, &[]),
     ],
     &["ConflictException", "ResourceNotFoundException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     true,
@@ -40805,19 +40381,19 @@ static LIST_GRAPH_RESTORE_JOBS_OPERATION: ::crucible_client_runtime_rust::__gene
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("backupId", ::crucible_client_runtime_rust::__generated::operation::Location::Query("backupId"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_172, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("historyId", ::crucible_client_runtime_rust::__generated::operation::Location::Query("historyId"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_198, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("targetGraphName", ::crucible_client_runtime_rust::__generated::operation::Location::Query("targetGraphName"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_208, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("status", ::crucible_client_runtime_rust::__generated::operation::Location::Query("status"), ::crucible_client_runtime_rust::__generated::operation::Scalar::List(&::crucible_client_runtime_rust::__generated::operation::Scalar::String), &__redaction::R_213, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("backupId", ::crucible_client_runtime_rust::__generated::operation::Location::Query("backupId"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_174, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("historyId", ::crucible_client_runtime_rust::__generated::operation::Location::Query("historyId"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_200, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("targetGraphName", ::crucible_client_runtime_rust::__generated::operation::Location::Query("targetGraphName"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_210, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("status", ::crucible_client_runtime_rust::__generated::operation::Location::Query("status"), ::crucible_client_runtime_rust::__generated::operation::Scalar::List(&::crucible_client_runtime_rust::__generated::operation::Scalar::String), &__redaction::R_215, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("createdAfter", ::crucible_client_runtime_rust::__generated::operation::Location::Query("createdAfter"), ::crucible_client_runtime_rust::__generated::operation::Scalar::DateTime, &__redaction::R_93, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("createdBefore", ::crucible_client_runtime_rust::__generated::operation::Location::Query("createdBefore"), ::crucible_client_runtime_rust::__generated::operation::Scalar::DateTime, &__redaction::R_93, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Query("nextToken"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_346, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("maxResults", ::crucible_client_runtime_rust::__generated::operation::Location::Query("maxResults"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_327, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Query("nextToken"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_348, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("maxResults", ::crucible_client_runtime_rust::__generated::operation::Location::Query("maxResults"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_329, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("jobs", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_215, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_346, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("jobs", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_217, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_348, &[]),
     ],
     &["ConflictException", "ResourceNotFoundException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     true,
@@ -40941,25 +40517,15 @@ impl ::std::fmt::Display for ListGraphRestoreJobsError {
 
 impl ::std::error::Error for ListGraphRestoreJobsError {}
 
-/// List the graphs your credentials can read, across all home regions.
+/// List readable graphs across all home regions.
 ///
-/// Without `search`, results are ordered by identifier. Concurrent creates,
-/// edits, or access changes can affect later pages; the listing is not a
-/// snapshot. A page can be short or empty while `nextToken` is present.
+/// Ordered by identifier without `search` (non-snapshot; pages can be short or
+/// empty while `nextToken` is present). Each graph's `generation`, counts, and
+/// sizes can lag recent writes; see [GraphData].
 ///
-/// Each graph's `generation`, counts and sizes are the last reported ones, not
-/// live. They can lag recent synchronous writes, so a newly written graph can
-/// list zero nodes and edges and no sizes while queries already return its
-/// data. To count what a graph holds now, query it with [LeylineClient::execute_query].
-///
-/// With `search`, search names, descriptions, identifiers, and observed node
-/// labels. Results are ordered by relevance across at most 1,000 matches.
-/// Name matches rank above description and label matches. Search results
-/// can lag changes, and observed labels can be sampled or outdated.
-/// Use each graph's search metadata to assess freshness and coverage.
-///
-/// With `pinnedOnly`, list the signed-in user's saved pins in identifier
-/// order, optionally narrowed by `search`.
+/// With `search`, returns up to 1,000 matches ordered by relevance (name above
+/// description and sampled labels; may lag changes). With `pinnedOnly`, lists
+/// the signed-in user's saved pins in identifier order.
 ///
 /// The default page size is 100 results.
 pub struct ListGraphs;
@@ -40973,17 +40539,17 @@ static LIST_GRAPHS_OPERATION: ::crucible_client_runtime_rust::__generated::Opera
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("groupId", ::crucible_client_runtime_rust::__generated::operation::Location::Query("groupId"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_195, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("groupId", ::crucible_client_runtime_rust::__generated::operation::Location::Query("groupId"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_197, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("ungroupedOnly", ::crucible_client_runtime_rust::__generated::operation::Location::Query("ungroupedOnly"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Boolean, &__redaction::R_125, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("search", ::crucible_client_runtime_rust::__generated::operation::Location::Query("search"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_448, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("search", ::crucible_client_runtime_rust::__generated::operation::Location::Query("search"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_450, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("pinnedOnly", ::crucible_client_runtime_rust::__generated::operation::Location::Query("pinnedOnly"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Boolean, &__redaction::R_125, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Query("nextToken"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_346, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("maxResults", ::crucible_client_runtime_rust::__generated::operation::Location::Query("maxResults"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_327, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Query("nextToken"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_348, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("maxResults", ::crucible_client_runtime_rust::__generated::operation::Location::Query("maxResults"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_329, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("graphs", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_207, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_346, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("graphs", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_209, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_348, &[]),
     ],
     &["AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     true,
@@ -41078,8 +40644,8 @@ impl ::std::fmt::Display for ListGraphsError {
 
 impl ::std::error::Error for ListGraphsError {}
 
-/// List the indexes a caller declared on a graph, and whether each is usable yet.
-/// The engine's own reserved indexes are not listed.
+/// List the caller-created indexes on a graph and whether each is usable yet.
+/// Built-in indexes are omitted.
 ///
 /// The default page size is 100 results.
 /// The result order is unspecified.
@@ -41094,14 +40660,14 @@ static LIST_INDEXES_OPERATION: ::crucible_client_runtime_rust::__generated::Oper
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_205, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Query("nextToken"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_346, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("maxResults", ::crucible_client_runtime_rust::__generated::operation::Location::Query("maxResults"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_327, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_207, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Query("nextToken"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_348, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("maxResults", ::crucible_client_runtime_rust::__generated::operation::Location::Query("maxResults"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_329, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("indexes", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_276, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_346, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("indexes", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_278, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_348, &[]),
     ],
     &["ResourceNotFoundException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     true,
@@ -41225,17 +40791,17 @@ static LIST_QUERY_JOB_RESULTS_OPERATION: ::crucible_client_runtime_rust::__gener
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_205, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("jobId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_369, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("maxResults", ::crucible_client_runtime_rust::__generated::operation::Location::Query("maxResults"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_327, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Query("nextToken"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_346, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_207, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("jobId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_371, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("maxResults", ::crucible_client_runtime_rust::__generated::operation::Location::Query("maxResults"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_329, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Query("nextToken"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_348, &[]),
     ],
     &[
         ::crucible_client_runtime_rust::__generated::member_info("columns", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_64, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("rows", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_430, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("readView", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_406, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_346, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("rows", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_432, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("readView", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_408, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_348, &[]),
     ],
     &["ConflictException", "ResourceNotFoundException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     true,
@@ -41380,15 +40946,15 @@ static LIST_QUERY_JOBS_OPERATION: ::crucible_client_runtime_rust::__generated::O
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_205, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("status", ::crucible_client_runtime_rust::__generated::operation::Location::Query("status"), ::crucible_client_runtime_rust::__generated::operation::Scalar::List(&::crucible_client_runtime_rust::__generated::operation::Scalar::String), &__redaction::R_377, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Query("nextToken"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_346, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("maxResults", ::crucible_client_runtime_rust::__generated::operation::Location::Query("maxResults"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_327, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_207, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("status", ::crucible_client_runtime_rust::__generated::operation::Location::Query("status"), ::crucible_client_runtime_rust::__generated::operation::Scalar::List(&::crucible_client_runtime_rust::__generated::operation::Scalar::String), &__redaction::R_379, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Query("nextToken"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_348, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("maxResults", ::crucible_client_runtime_rust::__generated::operation::Location::Query("maxResults"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_329, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("jobs", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_370, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_346, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("jobs", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_372, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_348, &[]),
     ],
     &["ResourceNotFoundException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     true,
@@ -41511,13 +41077,13 @@ static LIST_RATES_OPERATION: ::crucible_client_runtime_rust::__generated::Operat
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Query("nextToken"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_346, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("maxResults", ::crucible_client_runtime_rust::__generated::operation::Location::Query("maxResults"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_327, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Query("nextToken"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_348, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("maxResults", ::crucible_client_runtime_rust::__generated::operation::Location::Query("maxResults"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_329, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("rates", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_387, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_346, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("rates", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_389, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_348, &[]),
     ],
     &["ResourceNotFoundException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     true,
@@ -41649,12 +41215,12 @@ static LIST_REGIONS_OPERATION: ::crucible_client_runtime_rust::__generated::Oper
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Query("nextToken"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_346, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("maxResults", ::crucible_client_runtime_rust::__generated::operation::Location::Query("maxResults"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_327, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Query("nextToken"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_348, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("maxResults", ::crucible_client_runtime_rust::__generated::operation::Location::Query("maxResults"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_329, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("regions", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_401, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_346, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("regions", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_403, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_348, &[]),
     ],
     &["AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     true,
@@ -41777,15 +41343,15 @@ static LIST_USAGE_DAYS_OPERATION: ::crucible_client_runtime_rust::__generated::O
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("month", ::crucible_client_runtime_rust::__generated::operation::Location::Query("month"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_343, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Query("nextToken"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_346, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("maxResults", ::crucible_client_runtime_rust::__generated::operation::Location::Query("maxResults"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_327, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("month", ::crucible_client_runtime_rust::__generated::operation::Location::Query("month"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_345, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Query("nextToken"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_348, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("maxResults", ::crucible_client_runtime_rust::__generated::operation::Location::Query("maxResults"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_329, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("month", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_343, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("days", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_488, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_346, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("month", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_345, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("days", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_493, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_348, &[]),
     ],
     &["ServiceUnavailableException", "ResourceNotFoundException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     true,
@@ -41898,9 +41464,9 @@ impl ::std::error::Error for ListUsageDaysError {}
 /// List the individual charges behind a month's usage, one per graph per day.
 ///
 /// Lines include usage from every serving region. Their costs allocate each
-/// organization-wide day, so an unfiltered month sums to the total from [LeylineClient::get_usage].
-/// Replica storage and transfer usage before December 2026 use the control home's
-/// published figure. From that month onward, they sum every destination region.
+/// organization-wide day, so an unfiltered month sums to the total from
+/// [LeylineClient::get_usage]. Replica storage and transfer usage are reported per destination
+/// region.
 /// If any home is unavailable, the request fails with [ServiceUnavailableException];
 /// no partial page is returned. The same holds, with reason `usageIncomplete`,
 /// for a page that includes usage of a day whose organization-wide total is not
@@ -41921,16 +41487,16 @@ static LIST_USAGE_LINE_ITEMS_OPERATION: ::crucible_client_runtime_rust::__genera
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("month", ::crucible_client_runtime_rust::__generated::operation::Location::Query("month"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_343, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Query("graphId"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_205, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Query("nextToken"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_346, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("maxResults", ::crucible_client_runtime_rust::__generated::operation::Location::Query("maxResults"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_327, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("month", ::crucible_client_runtime_rust::__generated::operation::Location::Query("month"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_345, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Query("graphId"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_207, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Query("nextToken"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_348, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("maxResults", ::crucible_client_runtime_rust::__generated::operation::Location::Query("maxResults"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_329, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("month", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_343, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("lineItems", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_493, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_346, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("month", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_345, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("lineItems", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_498, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("nextToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_348, &[]),
     ],
     &["ServiceUnavailableException", "ResourceNotFoundException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     true,
@@ -42058,16 +41624,16 @@ static PUT_GRAPH_GROUP_MEMBERSHIP_OPERATION: ::crucible_client_runtime_rust::__g
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_205, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("groupId", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_195, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("expectedRevision", ::crucible_client_runtime_rust::__generated::operation::Location::Header("leyline-expected-revision"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_427, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_207, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("groupId", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_197, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("expectedRevision", ::crucible_client_runtime_rust::__generated::operation::Location::Header("leyline-expected-revision"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_429, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("clientToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_62, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_205, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("groupId", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_195, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("membershipRevision", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_427, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_207, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("groupId", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_197, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("membershipRevision", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_429, &[]),
     ],
     &["ConflictException", "ResourceNotFoundException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     false,
@@ -42211,14 +41777,14 @@ static PUT_GRAPH_HISTORY_POLICY_OPERATION: ::crucible_client_runtime_rust::__gen
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_205, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("expectedRevision", ::crucible_client_runtime_rust::__generated::operation::Location::Header("leyline-expected-revision"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_427, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("policy", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_233, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_207, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("expectedRevision", ::crucible_client_runtime_rust::__generated::operation::Location::Header("leyline-expected-revision"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_429, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("policy", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_235, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("clientToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_62, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("policy", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_199, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("policy", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_201, &[]),
     ],
     &["ConflictException", "ResourceNotFoundException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     false,
@@ -42342,32 +41908,20 @@ impl ::std::fmt::Display for PutGraphHistoryPolicyError {
 
 impl ::std::error::Error for PutGraphHistoryPolicyError {}
 
-/// Restore an earlier retained state into the existing graph.
+/// Restore a retained state as the graph's next committed generation (commit
+/// kind `revert`), preserving the graph's id, name, access, group, and policy.
+/// Intermediate commits remain retained, so you can revert the revert.
 ///
-/// The selected state becomes the graph's next committed generation, with
-/// commit kind `revert`. The graph keeps its identifier, name, access,
-/// group, and retention policy. Intermediate commits remain available for
-/// their retention period, so you can revert the revert.
-///
-/// The response identifies an accepted write. Poll [LeylineClient::get_write] until it
-/// succeeds, then pass its `generation` as `readView.atLeastGeneration`
-/// to [LeylineClient::execute_query]. Concurrent writes can commit on either side of the
-/// revert. Wait for prior writes before submitting it, and wait for it to
-/// succeed before submitting dependent writes.
-///
-/// The selected state is resolved once and returned in `readView`.
-/// Expired states return `historyExpired`; times outside capture return
-/// `historyGap`; a graph with no history returns `historyNotEnabled`.
-/// If the state becomes unavailable before the revert completes, the write
-/// is `rejected` and changes nothing. Select a retained state and submit
-/// a new revert.
+/// Poll [LeylineClient::get_write] until it succeeds, then pass its `generation` as
+/// `readView.atLeastGeneration`. Concurrent writes can commit on either side;
+/// wait for prior writes before reverting. Invalid selections return
+/// `historyExpired`, `historyGap`, or `historyNotEnabled`. If the state
+/// expires before completion, the write ends `rejected` with no change.
 ///
 /// Retries with the same `clientToken` and `readView` return the original
 /// write for 30 days. Work has a seven-day deadline that retries do not
 /// extend. [LeylineClient::get_write] retains a completed revert's outcome for 30 days
-/// after completion. A retry of a revert that already finished, once its
-/// original write is no longer retained, returns `invalidState`; it never
-/// queues a second revert.
+/// after completion. Later retries return `invalidState` and never re-queue.
 pub struct RevertGraph;
 
 static REVERT_GRAPH_OPERATION: ::crucible_client_runtime_rust::__generated::OperationInfo = ::crucible_client_runtime_rust::__generated::operation_info(
@@ -42379,14 +41933,14 @@ static REVERT_GRAPH_OPERATION: ::crucible_client_runtime_rust::__generated::Oper
     &[],
     202,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_205, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("readView", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_229, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_207, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("readView", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_231, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("clientToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_62, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("write", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_502, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("readView", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_406, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("write", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_507, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("readView", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_408, &[]),
     ],
     &["ConflictException", "ResourceNotFoundException", "ServiceQuotaExceededException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     false,
@@ -42435,22 +41989,13 @@ pub enum RevertGraphError {
     ResourceNotFoundException(errors::ResourceNotFoundException),
     /// A resource or spending quota has been reached.
     ///
-    /// Use `quotaCode` to choose recovery. Remove an unneeded resource, change
-    /// the applicable limit, or request a quota increase. Daily quotas clear at
-    /// the next UTC day; waiting briefly does not resolve them.
+    /// Use `quotaCode` to choose recovery. Daily quotas clear at the next UTC day.
+    /// For `organization.monthlySpendCap`, raise or remove the cap, or wait for
+    /// the next UTC month (`month` and `monthlyLimitMicroUsd` identify it). For
+    /// `organization.balance`, add credit or wait for active reservations to
+    /// release (see Balance).
     ///
-    /// For `organization.monthlySpendCap`, raise or remove the cap, or wait
-    /// for the next UTC month. `month` and `monthlyLimitMicroUsd` identify
-    /// the affected month and cap.
-    ///
-    /// For `organization.balance`, add credit or reduce the cost reserved by
-    /// active work. Rates play no part in the decision. A personal organization
-    /// created at signup is admitted while no usage has been priced against it in
-    /// the current month.
-    /// Long-running work can be refused when its estimated maximum cost exceeds
-    /// the amount available after existing reservations.
-    ///
-    /// A spending refusal does not delete stored data. Metadata reads and
+    /// Stored data is never deleted on a spending refusal; metadata reads and
     /// permitted cleanup remain available. A spend cap is organization-wide and
     /// approximate: it is judged after usage is recorded, so spending can pass it.
     ServiceQuotaExceededException(errors::ServiceQuotaExceededException),
@@ -42536,22 +42081,15 @@ impl ::std::error::Error for RevertGraphError {}
 
 /// Search an organization's recorded audit events.
 ///
-/// Filters combine with AND. Values within `actions` or `outcomes` combine
-/// with OR. Text searches use the names recorded with each event; later
-/// renames do not change those records. The time range defaults to the last
-/// 24 hours and can span at most 31 days. Search state and results expire
-/// after eight hours. The response records the effective range, including
-/// defaults, and a replay returns that same range.
+/// Filters AND together; values within `actions` or `outcomes` OR together.
+/// Text matching uses recorded event names (unaffected by later renames). The
+/// time range defaults to the last 24 hours and can span at most 31 days.
+/// Search state and results expire after eight hours. The response echoes the
+/// effective range.
 ///
-/// Reuse the same `clientToken` and inputs to retrieve the same search while
-/// it remains available. Different inputs with that token are refused with
-/// `ValidationException` and the reason `clientTokenMismatch`.
-///
-/// An organization runs a limited number of searches at once
-/// (`organization.activeAuditSearches`); a new one above it returns
-/// [ServiceQuotaExceededException]. Read a running search until it has ended,
-/// then start again. A search nobody reads stops counting shortly after its
-/// deadline. A retry with a started search's token returns that search.
+/// Reuse `clientToken` and inputs to retrieve the same search (`clientTokenMismatch`
+/// if inputs differ). Exceeding `organization.activeAuditSearches` returns
+/// [ServiceQuotaExceededException].
 pub struct StartAuditSearch;
 
 static START_AUDIT_SEARCH_OPERATION: ::crucible_client_runtime_rust::__generated::OperationInfo = ::crucible_client_runtime_rust::__generated::operation_info(
@@ -42563,26 +42101,26 @@ static START_AUDIT_SEARCH_OPERATION: ::crucible_client_runtime_rust::__generated
     &[],
     202,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("occurredAfter", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_93, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("occurredBefore", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_93, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("actorType", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_12, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("actorId", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_10, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("actorText", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_33, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("actions", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_8, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("resourceType", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_410, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("resourceType", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_412, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("resourceId", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_25, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("resourceText", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_33, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("outcomes", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_21, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("exclude", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_29, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("requestId", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_405, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("requestId", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_407, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("bucketSizeSeconds", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_13, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("clientToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_62, &[]),
     ],
     &[
         ::crucible_client_runtime_rust::__generated::member_info("search", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_27, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("location", ::crucible_client_runtime_rust::__generated::operation::Location::Header("location"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_408, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("retryAfterSeconds", ::crucible_client_runtime_rust::__generated::operation::Location::Header("retry-after"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_424, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("location", ::crucible_client_runtime_rust::__generated::operation::Location::Header("location"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_410, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("retryAfterSeconds", ::crucible_client_runtime_rust::__generated::operation::Location::Header("retry-after"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_426, &[]),
     ],
     &["ConflictException", "ServiceQuotaExceededException", "ResourceNotFoundException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     false,
@@ -42625,22 +42163,13 @@ pub enum StartAuditSearchError {
     ConflictException(errors::ConflictException),
     /// A resource or spending quota has been reached.
     ///
-    /// Use `quotaCode` to choose recovery. Remove an unneeded resource, change
-    /// the applicable limit, or request a quota increase. Daily quotas clear at
-    /// the next UTC day; waiting briefly does not resolve them.
+    /// Use `quotaCode` to choose recovery. Daily quotas clear at the next UTC day.
+    /// For `organization.monthlySpendCap`, raise or remove the cap, or wait for
+    /// the next UTC month (`month` and `monthlyLimitMicroUsd` identify it). For
+    /// `organization.balance`, add credit or wait for active reservations to
+    /// release (see Balance).
     ///
-    /// For `organization.monthlySpendCap`, raise or remove the cap, or wait
-    /// for the next UTC month. `month` and `monthlyLimitMicroUsd` identify
-    /// the affected month and cap.
-    ///
-    /// For `organization.balance`, add credit or reduce the cost reserved by
-    /// active work. Rates play no part in the decision. A personal organization
-    /// created at signup is admitted while no usage has been priced against it in
-    /// the current month.
-    /// Long-running work can be refused when its estimated maximum cost exceeds
-    /// the amount available after existing reservations.
-    ///
-    /// A spending refusal does not delete stored data. Metadata reads and
+    /// Stored data is never deleted on a spending refusal; metadata reads and
     /// permitted cleanup remain available. A spend cap is organization-wide and
     /// approximate: it is judged after usage is recorded, so spending can pass it.
     ServiceQuotaExceededException(errors::ServiceQuotaExceededException),
@@ -42752,15 +42281,15 @@ static START_EXPORT_OPERATION: ::crucible_client_runtime_rust::__generated::Oper
     &[],
     202,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_205, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_207, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("exportId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_117, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("clientToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_62, &[]),
     ],
     &[
         ::crucible_client_runtime_rust::__generated::member_info("export", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_118, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("location", ::crucible_client_runtime_rust::__generated::operation::Location::Header("location"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_408, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("retryAfterSeconds", ::crucible_client_runtime_rust::__generated::operation::Location::Header("retry-after"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_424, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("location", ::crucible_client_runtime_rust::__generated::operation::Location::Header("location"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_410, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("retryAfterSeconds", ::crucible_client_runtime_rust::__generated::operation::Location::Header("retry-after"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_426, &[]),
     ],
     &["ConflictException", "ResourceNotFoundException", "ServiceQuotaExceededException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     false,
@@ -42809,22 +42338,13 @@ pub enum StartExportError {
     ResourceNotFoundException(errors::ResourceNotFoundException),
     /// A resource or spending quota has been reached.
     ///
-    /// Use `quotaCode` to choose recovery. Remove an unneeded resource, change
-    /// the applicable limit, or request a quota increase. Daily quotas clear at
-    /// the next UTC day; waiting briefly does not resolve them.
+    /// Use `quotaCode` to choose recovery. Daily quotas clear at the next UTC day.
+    /// For `organization.monthlySpendCap`, raise or remove the cap, or wait for
+    /// the next UTC month (`month` and `monthlyLimitMicroUsd` identify it). For
+    /// `organization.balance`, add credit or wait for active reservations to
+    /// release (see Balance).
     ///
-    /// For `organization.monthlySpendCap`, raise or remove the cap, or wait
-    /// for the next UTC month. `month` and `monthlyLimitMicroUsd` identify
-    /// the affected month and cap.
-    ///
-    /// For `organization.balance`, add credit or reduce the cost reserved by
-    /// active work. Rates play no part in the decision. A personal organization
-    /// created at signup is admitted while no usage has been priced against it in
-    /// the current month.
-    /// Long-running work can be refused when its estimated maximum cost exceeds
-    /// the amount available after existing reservations.
-    ///
-    /// A spending refusal does not delete stored data. Metadata reads and
+    /// Stored data is never deleted on a spending refusal; metadata reads and
     /// permitted cleanup remain available. A spend cap is organization-wide and
     /// approximate: it is judged after usage is recorded, so spending can pass it.
     ServiceQuotaExceededException(errors::ServiceQuotaExceededException),
@@ -42908,24 +42428,14 @@ impl ::std::fmt::Display for StartExportError {
 
 impl ::std::error::Error for StartExportError {}
 
-/// Seal the uploads and start building the graph.
+/// Seal uploads (or list the S3 prefix) and start building the graph from a
+/// `pendingStart` import. Poll [LeylineClient::get_import] for status.
 ///
-/// Checks that every declared file has arrived — a missing one is refused with
-/// [ValidationException] naming it — then moves the job to `running` and
-/// begins. For an S3 source it lists the prefix instead, refusing with
-/// [ValidationException] when the role cannot be assumed, the listing is
-/// denied, or it holds more than 10,000 objects or 10 TB, or more than 50,000
-/// keys of any size (empty ones included). An organization may have only so
-/// many imports running at once; a start past that is refused with
-/// [ServiceQuotaExceededException] naming `organization.activeImports` as its
-/// `quotaCode`, and succeeds once one has finished, failed or been cancelled.
-/// Poll [LeylineClient::get_import] to follow it.
-///
-/// Only a `pendingStart` job can start. Starting is the one-way door between
-/// "not yet read" and "being read". Repeat the same `clientToken` to replay
-/// a lost response without starting a second build.
-/// The graph must still be empty and have no live graph-algorithm job when the
-/// start is committed; either race returns [ConflictException].
+/// Missing upload files fail validation. S3 prefixes are refused if the role
+/// cannot be assumed, listing is denied, or they exceed 10,000 objects, 10 TB,
+/// or 50,000 keys (empty ones included). Exceeding `organization.activeImports`
+/// returns [ServiceQuotaExceededException]. The target graph must still be
+/// empty with no live algorithm job (`ConflictException` otherwise).
 pub struct StartImport;
 
 static START_IMPORT_OPERATION: ::crucible_client_runtime_rust::__generated::OperationInfo = ::crucible_client_runtime_rust::__generated::operation_info(
@@ -42937,15 +42447,15 @@ static START_IMPORT_OPERATION: ::crucible_client_runtime_rust::__generated::Oper
     &[],
     202,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_205, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("importId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_255, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_207, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("importId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_257, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("clientToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_62, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("import", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_256, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("location", ::crucible_client_runtime_rust::__generated::operation::Location::Header("location"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_408, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("retryAfterSeconds", ::crucible_client_runtime_rust::__generated::operation::Location::Header("retry-after"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_424, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("import", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_258, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("location", ::crucible_client_runtime_rust::__generated::operation::Location::Header("location"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_410, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("retryAfterSeconds", ::crucible_client_runtime_rust::__generated::operation::Location::Header("retry-after"), ::crucible_client_runtime_rust::__generated::operation::Scalar::Integer, &__redaction::R_426, &[]),
     ],
     &["ConflictException", "ResourceNotFoundException", "ServiceQuotaExceededException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     false,
@@ -42994,22 +42504,13 @@ pub enum StartImportError {
     ResourceNotFoundException(errors::ResourceNotFoundException),
     /// A resource or spending quota has been reached.
     ///
-    /// Use `quotaCode` to choose recovery. Remove an unneeded resource, change
-    /// the applicable limit, or request a quota increase. Daily quotas clear at
-    /// the next UTC day; waiting briefly does not resolve them.
+    /// Use `quotaCode` to choose recovery. Daily quotas clear at the next UTC day.
+    /// For `organization.monthlySpendCap`, raise or remove the cap, or wait for
+    /// the next UTC month (`month` and `monthlyLimitMicroUsd` identify it). For
+    /// `organization.balance`, add credit or wait for active reservations to
+    /// release (see Balance).
     ///
-    /// For `organization.monthlySpendCap`, raise or remove the cap, or wait
-    /// for the next UTC month. `month` and `monthlyLimitMicroUsd` identify
-    /// the affected month and cap.
-    ///
-    /// For `organization.balance`, add credit or reduce the cost reserved by
-    /// active work. Rates play no part in the decision. A personal organization
-    /// created at signup is admitted while no usage has been priced against it in
-    /// the current month.
-    /// Long-running work can be refused when its estimated maximum cost exceeds
-    /// the amount available after existing reservations.
-    ///
-    /// A spending refusal does not delete stored data. Metadata reads and
+    /// Stored data is never deleted on a spending refusal; metadata reads and
     /// permitted cleanup remain available. A spend cap is organization-wide and
     /// approximate: it is judged after usage is recorded, so spending can pass it.
     ServiceQuotaExceededException(errors::ServiceQuotaExceededException),
@@ -43119,13 +42620,13 @@ static START_IMPORT_FILE_UPLOAD_OPERATION: ::crucible_client_runtime_rust::__gen
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_205, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("importId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_255, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("fileName", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_247, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_207, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("importId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_257, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("fileName", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_249, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("upload", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_271, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("upload", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_273, &[]),
     ],
     &["ConflictException", "ResourceNotFoundException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     false,
@@ -43271,8 +42772,8 @@ static TEST_EXPORT_DESTINATION_OPERATION: ::crucible_client_runtime_rust::__gene
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_205, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_207, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("destination", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_110, &[]),
     ],
     &[
@@ -43426,18 +42927,18 @@ static TEST_IMPORT_SOURCE_OPERATION: ::crucible_client_runtime_rust::__generated
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("s3Source", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_432, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_205, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("probeObject", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_359, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("s3Source", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_434, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_207, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("probeObject", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_361, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("accessible", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_453, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("discovered", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_244, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("sampleKeys", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_263, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("failureReason", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_265, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("accessible", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_455, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("discovered", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_246, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("sampleKeys", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_265, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("failureReason", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_267, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("awsErrorCode", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_36, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("objectProbeStatus", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_266, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("objectProbeStatus", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_268, &[]),
     ],
     &["ConflictException", "ValidationException", "AccessDeniedException", "InternalServerException", "ThrottlingException"],
     false,
@@ -43568,13 +43069,13 @@ static UPDATE_GRAPH_OPERATION: ::crucible_client_runtime_rust::__generated::Oper
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_205, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("name", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_208, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("description", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_192, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("graphId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_207, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("name", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_210, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("description", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_194, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("graph", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_191, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("graph", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_193, &[]),
     ],
     &["ConflictException", "ResourceNotFoundException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     false,
@@ -43724,16 +43225,16 @@ static UPDATE_GRAPH_BACKUP_OPERATION: ::crucible_client_runtime_rust::__generate
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("backupId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_172, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("backupId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_174, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("clientToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_62, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("expectedRevision", ::crucible_client_runtime_rust::__generated::operation::Location::Header("leyline-expected-revision"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_427, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("expiration", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_170, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("expectedRevision", ::crucible_client_runtime_rust::__generated::operation::Location::Header("leyline-expected-revision"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_429, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("expiration", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_172, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("backup", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_168, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("appliedRevision", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_427, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("replayed", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_404, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("backup", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_170, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("appliedRevision", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_429, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("replayed", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_406, &[]),
     ],
     &["ConflictException", "ResourceNotFoundException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     false,
@@ -43884,20 +43385,20 @@ static UPDATE_GRAPH_BACKUP_SCHEDULE_OPERATION: ::crucible_client_runtime_rust::_
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("scheduleId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_181, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("scheduleId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_183, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("clientToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_62, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("expectedRevision", ::crucible_client_runtime_rust::__generated::operation::Location::Header("leyline-expected-revision"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_427, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("expectedRevision", ::crucible_client_runtime_rust::__generated::operation::Location::Header("leyline-expected-revision"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_429, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("name", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_40, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("status", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_179, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("frequency", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_171, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("status", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_181, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("frequency", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_173, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("retentionSeconds", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_41, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("additionalRegions", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_5, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("schedule", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_180, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("appliedRevision", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_427, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("replayed", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_404, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("schedule", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_182, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("appliedRevision", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_429, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("replayed", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_406, &[]),
     ],
     &["ConflictException", "ResourceNotFoundException", "ServiceQuotaExceededException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     false,
@@ -43946,22 +43447,13 @@ pub enum UpdateGraphBackupScheduleError {
     ResourceNotFoundException(errors::ResourceNotFoundException),
     /// A resource or spending quota has been reached.
     ///
-    /// Use `quotaCode` to choose recovery. Remove an unneeded resource, change
-    /// the applicable limit, or request a quota increase. Daily quotas clear at
-    /// the next UTC day; waiting briefly does not resolve them.
+    /// Use `quotaCode` to choose recovery. Daily quotas clear at the next UTC day.
+    /// For `organization.monthlySpendCap`, raise or remove the cap, or wait for
+    /// the next UTC month (`month` and `monthlyLimitMicroUsd` identify it). For
+    /// `organization.balance`, add credit or wait for active reservations to
+    /// release (see Balance).
     ///
-    /// For `organization.monthlySpendCap`, raise or remove the cap, or wait
-    /// for the next UTC month. `month` and `monthlyLimitMicroUsd` identify
-    /// the affected month and cap.
-    ///
-    /// For `organization.balance`, add credit or reduce the cost reserved by
-    /// active work. Rates play no part in the decision. A personal organization
-    /// created at signup is admitted while no usage has been priced against it in
-    /// the current month.
-    /// Long-running work can be refused when its estimated maximum cost exceeds
-    /// the amount available after existing reservations.
-    ///
-    /// A spending refusal does not delete stored data. Metadata reads and
+    /// Stored data is never deleted on a spending refusal; metadata reads and
     /// permitted cleanup remain available. A spend cap is organization-wide and
     /// approximate: it is judged after usage is recorded, so spending can pass it.
     ServiceQuotaExceededException(errors::ServiceQuotaExceededException),
@@ -44062,15 +43554,15 @@ static UPDATE_GRAPH_GROUP_OPERATION: ::crucible_client_runtime_rust::__generated
     &[],
     200,
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_353, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("groupId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_195, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("name", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_208, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("description", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_192, &[]),
-        ::crucible_client_runtime_rust::__generated::member_info("expectedRevision", ::crucible_client_runtime_rust::__generated::operation::Location::Header("leyline-expected-revision"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_427, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("organizationId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_355, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("groupId", ::crucible_client_runtime_rust::__generated::operation::Location::Label, ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_197, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("name", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_210, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("description", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_194, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("expectedRevision", ::crucible_client_runtime_rust::__generated::operation::Location::Header("leyline-expected-revision"), ::crucible_client_runtime_rust::__generated::operation::Scalar::String, &__redaction::R_429, &[]),
         ::crucible_client_runtime_rust::__generated::member_info("clientToken", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_62, &[]),
     ],
     &[
-        ::crucible_client_runtime_rust::__generated::member_info("group", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_194, &[]),
+        ::crucible_client_runtime_rust::__generated::member_info("group", ::crucible_client_runtime_rust::__generated::operation::Location::Body, ::crucible_client_runtime_rust::__generated::operation::Scalar::Json, &__redaction::R_196, &[]),
     ],
     &["ConflictException", "ResourceNotFoundException", "AccessDeniedException", "InternalServerException", "ThrottlingException", "ValidationException"],
     false,
@@ -44193,39 +43685,26 @@ impl ::std::fmt::Display for UpdateGraphGroupError {
 }
 
 impl ::std::error::Error for UpdateGraphGroupError {}
-/// Leyline is a serverless graph database. Create graphs, import data, and
-/// query it with Cypher. Leyline manages storage and capacity; charges follow
-/// your usage.
+/// Leyline is a serverless graph database for Cypher queries and bulk imports.
 ///
-/// **Organizations.** Graphs and other organization resources are isolated
-/// from resources in other organizations. User profiles and personal settings
-/// belong to the signed-in user.
+/// **Organizations.** Organization resources are isolated across organizations.
+/// User profiles and personal settings belong to the signed-in user.
 ///
-/// **Authentication.** Send a service-account API key created in the Leyline
-/// Console as `Authorization: Bearer <token>`. Assign roles to the service
-/// account in the Leyline Console; an API key authenticates as that account
-/// and inherits its bound roles and scopes. See the Authorization section of
-/// each operation for its required roles. Operations that manage organizations,
-/// members, invitations, role bindings, service accounts, keys, audit
-/// configuration and spend caps require a suitably authorized signed-in user
-/// session rather than an API key, and are managed through the Leyline Console
-/// rather than the public SDKs. Sender-signed webhooks use their own
-/// authentication.
+/// **Authentication.** Send a service-account API key as
+/// `Authorization: Bearer <token>`. Organization, member, role, service-account,
+/// key, audit-config, and spend-cap management require a signed-in user session
+/// in the Leyline Console. Sender-signed webhooks use their own authentication.
 ///
-/// **API release.** Send the release you were built against in the
-/// `Leyline-Version` header on every request. A request without it, or naming
-/// a release the service does not serve, is a 400 `ValidationException`.
-/// The generated SDKs send it for you. Sender-signed webhooks do not carry it.
+/// **API release.** Send `Leyline-Version` on every request (generated SDKs set
+/// it; webhooks are exempt). Missing or unsupported values return 400
+/// `ValidationException`.
 ///
-/// **Errors.** Handle errors by their type and structured fields. Messages are
-/// for people and may change.
+/// **Errors and pagination.** Handle errors by type and structured fields. Pass
+/// `nextToken` with unchanged filters until absent; a short or empty page can
+/// still carry `nextToken`.
 ///
-/// **Pagination.** Pass each response's `nextToken` into the next request.
-/// Keep the same filters and continue until the response omits the token.
-/// A short or empty page can still have a next page.
-///
-/// **Timestamps and money.** Timestamps use RFC 3339 in UTC. Monetary fields
-/// ending in `MicroUsd` contain millionths of a US dollar.
+/// **Timestamps and money.** Timestamps are RFC 3339 in UTC. `*MicroUsd`
+/// fields hold millionths of a US dollar.
 /// A client for Leyline. Construct with `new(Config)`. Cheap to clone: clones share connections.
 /// Concurrent calls are supported; configured callbacks must be thread safe. Drop all clones to release connections.
 #[derive(Clone)]
@@ -44374,30 +43853,18 @@ impl LeylineClient {
         self.transport.send_with_options::<CancelImport, CancelImportError>(&input, &options).await
     }
 
-    /// Cancel an unfinished query job permanently.
+    /// Cancel an unfinished query job permanently (does not stop synchronous
+    /// [LeylineClient::execute_query] requests).
     ///
-    /// A successful response means the job is `cancelled`: it will produce no
-    /// result, and an algorithm job commits nothing to the graph after this
-    /// response. Cancellation rolls nothing back. An algorithm job that writes
-    /// node properties can commit them in more than one generation, so
-    /// properties it committed before this response stay on the graph.
-    ///
-    /// Repeating cancellation returns the cancelled job. A job that succeeded or
-    /// failed returns [ConflictException] with `alreadyFinished`, and keeps its
-    /// result or failure. Retry a lost response with the same request. The job
-    /// remains available for inspection.
-    ///
-    /// The job stops counting against `organization.activeQueryJobs` at once. A
-    /// step already running can finish after the response; its output is
-    /// discarded. A cancelled job is metered for work completed before it stops,
-    /// including that step, reported as `readUnits` with `usageOutcome`
-    /// `cancelled`. Both can appear on the job after this response.
-    ///
-    /// A job that [LeylineClient::get_query_job] does not show you returns
+    /// Once cancelled, the job produces no result and commits nothing further;
+    /// properties committed by an earlier algorithm step remain on the graph.
+    /// Repeating cancellation returns the cancelled job; finished jobs return
+    /// [ConflictException] (`alreadyFinished`). Hidden or missing jobs return
     /// [ResourceNotFoundException].
     ///
-    /// Only query jobs are cancelled this way. A synchronous [LeylineClient::execute_query] has
-    /// no cancellation operation.
+    /// The job releases its `organization.activeQueryJobs` slot immediately. An
+    /// in-flight step may finish and be metered (`usageOutcome: cancelled`) with
+    /// its output discarded.
     ///
     /// A permission internal to the service: granted by `graphAdmin`, `graphWriter` or `graphReader` at `allGraphs` or `graph`. A permission internal to the service, checked by the service: granted by `graphAdmin` or `graphWriter` at `allGraphs` or `graph`.
     ///
@@ -44412,30 +43879,18 @@ impl LeylineClient {
         self.transport.send::<CancelQueryJob, CancelQueryJobError>(&input).await
     }
 
-    /// Cancel an unfinished query job permanently.
+    /// Cancel an unfinished query job permanently (does not stop synchronous
+    /// [LeylineClient::execute_query] requests).
     ///
-    /// A successful response means the job is `cancelled`: it will produce no
-    /// result, and an algorithm job commits nothing to the graph after this
-    /// response. Cancellation rolls nothing back. An algorithm job that writes
-    /// node properties can commit them in more than one generation, so
-    /// properties it committed before this response stay on the graph.
-    ///
-    /// Repeating cancellation returns the cancelled job. A job that succeeded or
-    /// failed returns [ConflictException] with `alreadyFinished`, and keeps its
-    /// result or failure. Retry a lost response with the same request. The job
-    /// remains available for inspection.
-    ///
-    /// The job stops counting against `organization.activeQueryJobs` at once. A
-    /// step already running can finish after the response; its output is
-    /// discarded. A cancelled job is metered for work completed before it stops,
-    /// including that step, reported as `readUnits` with `usageOutcome`
-    /// `cancelled`. Both can appear on the job after this response.
-    ///
-    /// A job that [LeylineClient::get_query_job] does not show you returns
+    /// Once cancelled, the job produces no result and commits nothing further;
+    /// properties committed by an earlier algorithm step remain on the graph.
+    /// Repeating cancellation returns the cancelled job; finished jobs return
+    /// [ConflictException] (`alreadyFinished`). Hidden or missing jobs return
     /// [ResourceNotFoundException].
     ///
-    /// Only query jobs are cancelled this way. A synchronous [LeylineClient::execute_query] has
-    /// no cancellation operation.
+    /// The job releases its `organization.activeQueryJobs` slot immediately. An
+    /// in-flight step may finish and be metered (`usageOutcome: cancelled`) with
+    /// its output discarded.
     ///
     /// A permission internal to the service: granted by `graphAdmin`, `graphWriter` or `graphReader` at `allGraphs` or `graph`. A permission internal to the service, checked by the service: granted by `graphAdmin` or `graphWriter` at `allGraphs` or `graph`.
     ///
@@ -44450,25 +43905,15 @@ impl LeylineClient {
         self.transport.send_with_options::<CancelQueryJob, CancelQueryJobError>(&input, &options).await
     }
 
-    /// Finish the upload of one declared import file.
+    /// Finish uploading one declared import file after every `PUT` from
+    /// [LeylineClient::start_import_file_upload] succeeds (assembles multipart uploads without a
+    /// part list or ETags; confirms single-request uploads). Each part must match
+    /// `partSizeBytes` (the final part holds the remainder), and together the parts
+    /// must sum to `sizeBytes`; otherwise `uploadSizeMismatch` is returned.
     ///
-    /// Call it after every `PUT` of [LeylineClient::start_import_file_upload] has succeeded. For a
-    /// file sent in parts this assembles the parts into the file; Leyline reads
-    /// the parts the upload holds itself, so the call carries no part list and no
-    /// entity tags. For a file sent in one request it confirms the file arrived,
-    /// which [LeylineClient::start_import] checks for every file anyway.
-    /// Each part must be exactly the size the upload gave (`partSizeBytes`, the
-    /// last part the remainder), and together they must add up to the file's
-    /// declared `sizeBytes`; a part of another size is refused with
-    /// [ValidationException] (reason `uploadSizeMismatch`) and nothing is
-    /// assembled.
-    ///
-    /// Repeating the request is safe, with no token: a file that has already
-    /// arrived is answered with the import's current state. A file whose parts
-    /// have not all arrived is refused with [ConflictException] (reason
-    /// `uploadIncomplete`); send what [LeylineClient::start_import_file_upload] lists and call
-    /// again. An import that has started or been cancelled before the file
-    /// arrived is refused with reason `notAcceptingUploads`.
+    /// Safe to repeat without a token: already-uploaded files return the current
+    /// import state. Missing parts return `uploadIncomplete`; an import started or
+    /// cancelled before the file arrived returns `notAcceptingUploads`.
     ///
     /// Granted by `graphAdmin` or `graphWriter` at `allGraphs` or `graph`.
     ///
@@ -44481,25 +43926,15 @@ impl LeylineClient {
         self.transport.send::<CompleteImportFileUpload, CompleteImportFileUploadError>(&input).await
     }
 
-    /// Finish the upload of one declared import file.
+    /// Finish uploading one declared import file after every `PUT` from
+    /// [LeylineClient::start_import_file_upload] succeeds (assembles multipart uploads without a
+    /// part list or ETags; confirms single-request uploads). Each part must match
+    /// `partSizeBytes` (the final part holds the remainder), and together the parts
+    /// must sum to `sizeBytes`; otherwise `uploadSizeMismatch` is returned.
     ///
-    /// Call it after every `PUT` of [LeylineClient::start_import_file_upload] has succeeded. For a
-    /// file sent in parts this assembles the parts into the file; Leyline reads
-    /// the parts the upload holds itself, so the call carries no part list and no
-    /// entity tags. For a file sent in one request it confirms the file arrived,
-    /// which [LeylineClient::start_import] checks for every file anyway.
-    /// Each part must be exactly the size the upload gave (`partSizeBytes`, the
-    /// last part the remainder), and together they must add up to the file's
-    /// declared `sizeBytes`; a part of another size is refused with
-    /// [ValidationException] (reason `uploadSizeMismatch`) and nothing is
-    /// assembled.
-    ///
-    /// Repeating the request is safe, with no token: a file that has already
-    /// arrived is answered with the import's current state. A file whose parts
-    /// have not all arrived is refused with [ConflictException] (reason
-    /// `uploadIncomplete`); send what [LeylineClient::start_import_file_upload] lists and call
-    /// again. An import that has started or been cancelled before the file
-    /// arrived is refused with reason `notAcceptingUploads`.
+    /// Safe to repeat without a token: already-uploaded files return the current
+    /// import state. Missing parts return `uploadIncomplete`; an import started or
+    /// cancelled before the file arrived returns `notAcceptingUploads`.
     ///
     /// Granted by `graphAdmin` or `graphWriter` at `allGraphs` or `graph`.
     ///
@@ -44566,32 +44001,20 @@ impl LeylineClient {
         self.transport.send_with_options::<CreateExport, CreateExportError>(&input, &options).await
     }
 
-    /// Create a graph.
-    ///
-    /// Leyline assigns the identifier and returns it as `id`; you choose the
-    /// `name`, which must be unique within the organization. Every graph has a
-    /// home region where its data lives; `homeRegion` selects it and defaults to
-    /// the organization's `homeRegion`. The graph is usable as soon as this
-    /// returns. [LeylineClient::list_regions] says which regions can be a home.
+    /// Create a graph with a unique `name` in the organization and a fixed
+    /// `homeRegion` (defaults to the organization's; see [LeylineClient::list_regions]). Usable as
+    /// soon as this returns.
     ///
     /// A caller creating with graphCreator receives graphAdmin on the new graph
     /// only, in the same transaction that creates it; retrying never restores a
-    /// revoked grant. A caller that already holds graphAdmin in allGraphs scope
-    /// administers the new graph through that binding and receives no binding of
-    /// its own, so revoking it also ends the access it gave to this graph; a
-    /// binding granted separately is unaffected.
-    /// An organization may hold up to its configured graph limit
-    /// across all home regions.
-    /// Reserved and retiring graphs count until their lifecycle completes. Past
-    /// the limit this returns ServiceQuotaExceededException, quota
+    /// revoked grant. A caller with `allGraphs` `graphAdmin` inherits access with
+    /// no extra binding. Graphs being created or deleted count toward
     /// `organization.graphs`.
     ///
     /// Safe to repeat with the same `clientToken` for at least eight hours: the
     /// original outcome is replayed, and different input is refused with
-    /// `clientTokenMismatch`. A token may be recognised for longer while its graph
-    /// exists; once the graph is deleted, the token starts a new request. A
-    /// different creation attempt on a name that exists is a conflict — this
-    /// operation never updates an existing graph. Change a name or description with
+    /// `clientTokenMismatch`. Once the graph is deleted, the same token starts a
+    /// new request. This operation never updates an existing graph; use
     /// [LeylineClient::update_graph].
     ///
     /// A permission internal to the service: granted by `graphAdmin` at `allGraphs`; `graphCreator` at `organization`. A permission internal to the service, when a condition on the input holds: granted by `owner` or `graphGroupAdmin` at `organization`.
@@ -44610,32 +44033,20 @@ impl LeylineClient {
         self.transport.send::<CreateGraph, CreateGraphError>(&input).await
     }
 
-    /// Create a graph.
-    ///
-    /// Leyline assigns the identifier and returns it as `id`; you choose the
-    /// `name`, which must be unique within the organization. Every graph has a
-    /// home region where its data lives; `homeRegion` selects it and defaults to
-    /// the organization's `homeRegion`. The graph is usable as soon as this
-    /// returns. [LeylineClient::list_regions] says which regions can be a home.
+    /// Create a graph with a unique `name` in the organization and a fixed
+    /// `homeRegion` (defaults to the organization's; see [LeylineClient::list_regions]). Usable as
+    /// soon as this returns.
     ///
     /// A caller creating with graphCreator receives graphAdmin on the new graph
     /// only, in the same transaction that creates it; retrying never restores a
-    /// revoked grant. A caller that already holds graphAdmin in allGraphs scope
-    /// administers the new graph through that binding and receives no binding of
-    /// its own, so revoking it also ends the access it gave to this graph; a
-    /// binding granted separately is unaffected.
-    /// An organization may hold up to its configured graph limit
-    /// across all home regions.
-    /// Reserved and retiring graphs count until their lifecycle completes. Past
-    /// the limit this returns ServiceQuotaExceededException, quota
+    /// revoked grant. A caller with `allGraphs` `graphAdmin` inherits access with
+    /// no extra binding. Graphs being created or deleted count toward
     /// `organization.graphs`.
     ///
     /// Safe to repeat with the same `clientToken` for at least eight hours: the
     /// original outcome is replayed, and different input is refused with
-    /// `clientTokenMismatch`. A token may be recognised for longer while its graph
-    /// exists; once the graph is deleted, the token starts a new request. A
-    /// different creation attempt on a name that exists is a conflict — this
-    /// operation never updates an existing graph. Change a name or description with
+    /// `clientTokenMismatch`. Once the graph is deleted, the same token starts a
+    /// new request. This operation never updates an existing graph; use
     /// [LeylineClient::update_graph].
     ///
     /// A permission internal to the service: granted by `graphAdmin` at `allGraphs`; `graphCreator` at `organization`. A permission internal to the service, when a condition on the input holds: granted by `owner` or `graphGroupAdmin` at `organization`.
@@ -44654,26 +44065,16 @@ impl LeylineClient {
         self.transport.send_with_options::<CreateGraph, CreateGraphError>(&input, &options).await
     }
 
-    /// Create a backup of one committed graph state.
+    /// Create a backup of one committed graph state. The caller also needs read
+    /// access to the source graph.
     ///
-    /// Poll [LeylineClient::get_graph_backup] until the backup is `available` before relying on
-    /// it for recovery. Deleting the source graph does not delete the backup.
-    /// The backup expires at `expiresAt`, even if storage cleanup finishes later.
-    ///
-    /// Extra copies and retained backup bytes count against organization
-    /// quotas. [ServiceQuotaExceededException] identifies the exceeded limit:
-    /// `organization.backupCopyRegions`,
-    /// `organization.distinctBackupCopyRegions`, or
-    /// `organization.retainedBackupBytes`. Choose fewer destinations, remove
-    /// unneeded backups, or request a higher limit before retrying.
-    ///
-    /// An organization captures a limited number of backups at once, scheduled
-    /// ones included (`organization.activeBackups`); a request above it returns
-    /// [ServiceQuotaExceededException]. Create the backup again after another has
-    /// finished. A scheduled capture above the limit is not refused or skipped: it
-    /// waits for room.
-    ///
-    /// The caller also needs read access to the source graph.
+    /// Poll [LeylineClient::get_graph_backup] until `available`. Deleting the source graph does
+    /// not delete its backups. Backups expire at `expiresAt` even if cleanup runs
+    /// later. Exceeding `organization.backupCopyRegions`,
+    /// `organization.distinctBackupCopyRegions`, `organization.retainedBackupBytes`,
+    /// or `organization.activeBackups` (which also counts scheduled captures)
+    /// returns [ServiceQuotaExceededException]. Scheduled captures above
+    /// `organization.activeBackups` wait for room instead of failing.
     ///
     /// Granted by `owner` or `backupAdmin` at `organization`.
     ///
@@ -44691,26 +44092,16 @@ impl LeylineClient {
         self.transport.send::<CreateGraphBackup, CreateGraphBackupError>(&input).await
     }
 
-    /// Create a backup of one committed graph state.
+    /// Create a backup of one committed graph state. The caller also needs read
+    /// access to the source graph.
     ///
-    /// Poll [LeylineClient::get_graph_backup] until the backup is `available` before relying on
-    /// it for recovery. Deleting the source graph does not delete the backup.
-    /// The backup expires at `expiresAt`, even if storage cleanup finishes later.
-    ///
-    /// Extra copies and retained backup bytes count against organization
-    /// quotas. [ServiceQuotaExceededException] identifies the exceeded limit:
-    /// `organization.backupCopyRegions`,
-    /// `organization.distinctBackupCopyRegions`, or
-    /// `organization.retainedBackupBytes`. Choose fewer destinations, remove
-    /// unneeded backups, or request a higher limit before retrying.
-    ///
-    /// An organization captures a limited number of backups at once, scheduled
-    /// ones included (`organization.activeBackups`); a request above it returns
-    /// [ServiceQuotaExceededException]. Create the backup again after another has
-    /// finished. A scheduled capture above the limit is not refused or skipped: it
-    /// waits for room.
-    ///
-    /// The caller also needs read access to the source graph.
+    /// Poll [LeylineClient::get_graph_backup] until `available`. Deleting the source graph does
+    /// not delete its backups. Backups expire at `expiresAt` even if cleanup runs
+    /// later. Exceeding `organization.backupCopyRegions`,
+    /// `organization.distinctBackupCopyRegions`, `organization.retainedBackupBytes`,
+    /// or `organization.activeBackups` (which also counts scheduled captures)
+    /// returns [ServiceQuotaExceededException]. Scheduled captures above
+    /// `organization.activeBackups` wait for room instead of failing.
     ///
     /// Granted by `owner` or `backupAdmin` at `organization`.
     ///
@@ -44826,26 +44217,16 @@ impl LeylineClient {
         self.transport.send_with_options::<CreateGraphGroup, CreateGraphGroupError>(&input, &options).await
     }
 
-    /// Restore an available backup, or a retained history state, into a new graph
-    /// in the same organization. The target name is reserved while work runs. The
-    /// graph becomes visible atomically with succeeded. An admitted restore
-    /// survives later backup expiration or deletion and history retention lapse.
+    /// Restore an available backup or retained history state into a new graph in
+    /// the same organization. The target name is reserved while running; the graph
+    /// becomes visible atomically on success. Admitted restores survive later
+    /// backup deletion/expiration and history lapse.
     ///
-    /// A history restore carries the source history's retention policy onto the
-    /// new graph, so the restored graph is protected from its first commit;
-    /// `result.carried.policy` says whether that policy came across. The organization's graph
-    /// limit counts the reserved target: at the limit the restore is refused
-    /// with ServiceQuotaExceededException, quota `organization.graphs`, not
-    /// queued to fail later. Delete a graph and repeat the request; waiting does
-    /// not help.
-    ///
-    /// An organization runs a limited number of restores at once
-    /// (`organization.activeRestores`), a failed one counting until it has
-    /// cleaned up; a request above it returns [ServiceQuotaExceededException].
-    /// Repeat the request after another has finished.
-    ///
-    /// Retries recheck the caller's access to the source and authority to create
-    /// the target graph.
+    /// History restores carry the source retention policy (`result.carried.policy`
+    /// reports whether it applied). Exceeding `organization.graphs` (including
+    /// pending restore targets) or `organization.activeRestores` returns
+    /// [ServiceQuotaExceededException]. Retries recheck source read and target
+    /// creation permissions.
     ///
     /// A permission internal to the service: granted by `graphAdmin` at `allGraphs`. A permission internal to the service, when a condition on the input holds: granted by `owner` at `organization`; `historyAdmin` at `allHistories` or `history`. A permission internal to the service, when a condition on the input holds: granted by `owner` or `backupAdmin` at `organization`.
     ///
@@ -44863,26 +44244,16 @@ impl LeylineClient {
         self.transport.send::<CreateGraphRestoreJob, CreateGraphRestoreJobError>(&input).await
     }
 
-    /// Restore an available backup, or a retained history state, into a new graph
-    /// in the same organization. The target name is reserved while work runs. The
-    /// graph becomes visible atomically with succeeded. An admitted restore
-    /// survives later backup expiration or deletion and history retention lapse.
+    /// Restore an available backup or retained history state into a new graph in
+    /// the same organization. The target name is reserved while running; the graph
+    /// becomes visible atomically on success. Admitted restores survive later
+    /// backup deletion/expiration and history lapse.
     ///
-    /// A history restore carries the source history's retention policy onto the
-    /// new graph, so the restored graph is protected from its first commit;
-    /// `result.carried.policy` says whether that policy came across. The organization's graph
-    /// limit counts the reserved target: at the limit the restore is refused
-    /// with ServiceQuotaExceededException, quota `organization.graphs`, not
-    /// queued to fail later. Delete a graph and repeat the request; waiting does
-    /// not help.
-    ///
-    /// An organization runs a limited number of restores at once
-    /// (`organization.activeRestores`), a failed one counting until it has
-    /// cleaned up; a request above it returns [ServiceQuotaExceededException].
-    /// Repeat the request after another has finished.
-    ///
-    /// Retries recheck the caller's access to the source and authority to create
-    /// the target graph.
+    /// History restores carry the source retention policy (`result.carried.policy`
+    /// reports whether it applied). Exceeding `organization.graphs` (including
+    /// pending restore targets) or `organization.activeRestores` returns
+    /// [ServiceQuotaExceededException]. Retries recheck source read and target
+    /// creation permissions.
     ///
     /// A permission internal to the service: granted by `graphAdmin` at `allGraphs`. A permission internal to the service, when a condition on the input holds: granted by `owner` at `organization`; `historyAdmin` at `allHistories` or `history`. A permission internal to the service, when a condition on the input holds: granted by `owner` or `backupAdmin` at `organization`.
     ///
@@ -44900,28 +44271,14 @@ impl LeylineClient {
         self.transport.send_with_options::<CreateGraphRestoreJob, CreateGraphRestoreJobError>(&input, &options).await
     }
 
-    /// Reserve an import. Declare one `source`: the files you intend to upload,
-    /// or a prefix in your own S3 bucket.
+    /// Reserve an import into an existing empty graph from either uploaded files
+    /// or an S3 prefix.
     ///
-    /// For an upload source, upload each declared file through [LeylineClient::start_import_file_upload], which hands out
-    /// that file's URLs when you are ready to send it, and finish it with
-    /// [LeylineClient::complete_import_file_upload]. Nothing is read until
-    /// you call [LeylineClient::start_import]. Uploaded files expire 7 days after they are
-    /// uploaded, and an upload session you have not completed (a multipart
-    /// upload) is discarded after 3 days, so start the import before then. The
-    /// import itself stays `pendingStart` until you start or cancel it;
-    /// starting it after a file has expired is refused with
-    /// [ConflictException] (reason `invalidState`), naming the files it is
-    /// still waiting for, and you can upload those again and retry. Abandoning
-    /// the job costs nothing but the bytes you uploaded. An S3 source needs no
-    /// upload at all: the prefix is listed and read when the import starts, and
-    /// the import is `pendingStart` until then too.
-    ///
-    /// The target graph must already exist and be empty. In a CSV import, a
-    /// mapping `header` that declares an unsupported column type is refused as
-    /// invalid input naming `mappings/{index}/header`.
-    /// `clientToken` makes a lost response safe to retry without reserving a
-    /// second import.
+    /// For uploads, send each file via [LeylineClient::start_import_file_upload] and finish it with
+    /// [LeylineClient::complete_import_file_upload], then call [LeylineClient::start_import]. Uploaded files expire 7 days after they are uploaded, and an upload session you have not completed (a multipart upload) is discarded after 3 days, so start the import before then.
+    /// Starting after expiry returns [ConflictException] (`invalidState`) naming
+    /// missing files. S3 sources are listed and read when started. Unsupported
+    /// CSV mapping column types fail validation at `mappings/{index}/header`.
     ///
     /// Granted by `graphAdmin` or `graphWriter` at `allGraphs` or `graph`.
     ///
@@ -44939,28 +44296,14 @@ impl LeylineClient {
         self.transport.send::<CreateImport, CreateImportError>(&input).await
     }
 
-    /// Reserve an import. Declare one `source`: the files you intend to upload,
-    /// or a prefix in your own S3 bucket.
+    /// Reserve an import into an existing empty graph from either uploaded files
+    /// or an S3 prefix.
     ///
-    /// For an upload source, upload each declared file through [LeylineClient::start_import_file_upload], which hands out
-    /// that file's URLs when you are ready to send it, and finish it with
-    /// [LeylineClient::complete_import_file_upload]. Nothing is read until
-    /// you call [LeylineClient::start_import]. Uploaded files expire 7 days after they are
-    /// uploaded, and an upload session you have not completed (a multipart
-    /// upload) is discarded after 3 days, so start the import before then. The
-    /// import itself stays `pendingStart` until you start or cancel it;
-    /// starting it after a file has expired is refused with
-    /// [ConflictException] (reason `invalidState`), naming the files it is
-    /// still waiting for, and you can upload those again and retry. Abandoning
-    /// the job costs nothing but the bytes you uploaded. An S3 source needs no
-    /// upload at all: the prefix is listed and read when the import starts, and
-    /// the import is `pendingStart` until then too.
-    ///
-    /// The target graph must already exist and be empty. In a CSV import, a
-    /// mapping `header` that declares an unsupported column type is refused as
-    /// invalid input naming `mappings/{index}/header`.
-    /// `clientToken` makes a lost response safe to retry without reserving a
-    /// second import.
+    /// For uploads, send each file via [LeylineClient::start_import_file_upload] and finish it with
+    /// [LeylineClient::complete_import_file_upload], then call [LeylineClient::start_import]. Uploaded files expire 7 days after they are uploaded, and an upload session you have not completed (a multipart upload) is discarded after 3 days, so start the import before then.
+    /// Starting after expiry returns [ConflictException] (`invalidState`) naming
+    /// missing files. S3 sources are listed and read when started. Unsupported
+    /// CSV mapping column types fail validation at `mappings/{index}/header`.
     ///
     /// Granted by `graphAdmin` or `graphWriter` at `allGraphs` or `graph`.
     ///
@@ -44980,35 +44323,17 @@ impl LeylineClient {
 
     /// Create an index under a name you choose.
     ///
-    /// Returns the index in `creating` state while it is built, or in `ready`
-    /// state with its `generation` when no build is needed. Queries can use it
-    /// once its build completes, which can be a short time before its state
-    /// becomes `ready`. Rely on it once it is `ready`: a read that passes its
-    /// `generation` as `readView.atLeastGeneration` reads a snapshot that
-    /// includes it. Poll [LeylineClient::get_index] for status.
+    /// Returns `creating` while building, or `ready` with its `generation` if no
+    /// build is needed; poll [LeylineClient::get_index] and rely on it once `ready` (pass its
+    /// `generation` as `readView.atLeastGeneration` to observe it). Redeclaring an
+    /// identical index returns its state or resumes a failed build; reusing a name
+    /// with different config returns [ConflictException].
     ///
-    /// Declaring the same index again returns its current state. It also resumes
-    /// a failed or stalled build. Reusing the name with different configuration
-    /// returns [ConflictException].
-    ///
-    /// A running import or graph algorithm can block index creation. Retry
-    /// after that work finishes. Building an index reserves its estimated
-    /// maximum cost; insufficient balance returns
-    /// [ServiceQuotaExceededException] with `organization.balance` before
-    /// creating the index.
-    ///
-    /// The graph's index limit is `graph.indexes`. Delete an unused index with
-    /// [LeylineClient::delete_index] to free a slot. Redeclaring an existing index does not
-    /// consume another slot.
-    ///
-    /// An organization builds a limited number of indexes at once, across all its
-    /// graphs (`organization.activeIndexBuilds`). At that limit, a new index on a
-    /// graph that holds or has held nodes, and the retry of a failed build, return
-    /// [ServiceQuotaExceededException]; a new index is then not declared. Declare
-    /// it again after another index is ready or has failed. A graph that never
-    /// held a node, or was reverted to before its first one, has nothing to build
-    /// and takes no place. Repeating the
-    /// declaration of an index whose build is under way takes no second place.
+    /// Running imports or algorithms can block creation. Building reserves its
+    /// estimated maximum cost (`organization.balance`). Limits: `graph.indexes`
+    /// (delete an index with [LeylineClient::delete_index] to free a slot) and
+    /// `organization.activeIndexBuilds` across graphs (graphs that never held a
+    /// node, and retries of in-flight builds, do not consume a build slot).
     ///
     /// Granted by `graphAdmin` at `allGraphs` or `graph`.
     ///
@@ -45025,35 +44350,17 @@ impl LeylineClient {
 
     /// Create an index under a name you choose.
     ///
-    /// Returns the index in `creating` state while it is built, or in `ready`
-    /// state with its `generation` when no build is needed. Queries can use it
-    /// once its build completes, which can be a short time before its state
-    /// becomes `ready`. Rely on it once it is `ready`: a read that passes its
-    /// `generation` as `readView.atLeastGeneration` reads a snapshot that
-    /// includes it. Poll [LeylineClient::get_index] for status.
+    /// Returns `creating` while building, or `ready` with its `generation` if no
+    /// build is needed; poll [LeylineClient::get_index] and rely on it once `ready` (pass its
+    /// `generation` as `readView.atLeastGeneration` to observe it). Redeclaring an
+    /// identical index returns its state or resumes a failed build; reusing a name
+    /// with different config returns [ConflictException].
     ///
-    /// Declaring the same index again returns its current state. It also resumes
-    /// a failed or stalled build. Reusing the name with different configuration
-    /// returns [ConflictException].
-    ///
-    /// A running import or graph algorithm can block index creation. Retry
-    /// after that work finishes. Building an index reserves its estimated
-    /// maximum cost; insufficient balance returns
-    /// [ServiceQuotaExceededException] with `organization.balance` before
-    /// creating the index.
-    ///
-    /// The graph's index limit is `graph.indexes`. Delete an unused index with
-    /// [LeylineClient::delete_index] to free a slot. Redeclaring an existing index does not
-    /// consume another slot.
-    ///
-    /// An organization builds a limited number of indexes at once, across all its
-    /// graphs (`organization.activeIndexBuilds`). At that limit, a new index on a
-    /// graph that holds or has held nodes, and the retry of a failed build, return
-    /// [ServiceQuotaExceededException]; a new index is then not declared. Declare
-    /// it again after another index is ready or has failed. A graph that never
-    /// held a node, or was reverted to before its first one, has nothing to build
-    /// and takes no place. Repeating the
-    /// declaration of an index whose build is under way takes no second place.
+    /// Running imports or algorithms can block creation. Building reserves its
+    /// estimated maximum cost (`organization.balance`). Limits: `graph.indexes`
+    /// (delete an index with [LeylineClient::delete_index] to free a slot) and
+    /// `organization.activeIndexBuilds` across graphs (graphs that never held a
+    /// node, and retries of in-flight builds, do not consume a build slot).
     ///
     /// Granted by `graphAdmin` at `allGraphs` or `graph`.
     ///
@@ -45068,28 +44375,18 @@ impl LeylineClient {
         self.transport.send_with_options::<CreateIndex, CreateIndexError>(&input, &options).await
     }
 
-    /// Run a read-only Cypher query or graph algorithm as a background job.
+    /// Run a read-only Cypher query or graph algorithm as a background job (`202`).
     ///
-    /// Returns `202` with a queued job. The job is readable through
-    /// [LeylineClient::get_query_job] as soon as this call returns. Poll it until it succeeds
-    /// or fails. Read-only queries return paginated rows through
-    /// [LeylineClient::list_query_job_results]. Algorithms can write node properties; their result
-    /// identifies the property and the generation containing it.
-    /// PageRank accepts an optional `source` node key or a nonempty `sources`
-    /// list of node keys. `scc` returns canonical directed component IDs and
-    /// `kcore` returns coreness in the simple undirected graph.
-    /// `CALL louvain({...})` detects communities in the undirected graph and
-    /// returns the smallest node ID in each node's community as an integer.
+    /// Poll [LeylineClient::get_query_job] until terminal; read-only jobs serve paginated rows via
+    /// [LeylineClient::list_query_job_results], and algorithms report their written property and
+    /// generation. Supported `CALL` options: PageRank accepts `source` or nonempty
+    /// `sources`; `scc` returns canonical directed component IDs; `kcore` returns
+    /// simple undirected coreness; `louvain` returns the smallest node ID in each
+    /// undirected community as an integer.
     ///
-    /// An active job or import can block submission with [ConflictException].
-    /// Retry after the conflicting work finishes.
-    /// An organization runs a limited number of query, history query and
-    /// algorithm jobs at once (`organization.activeQueryJobs`); a job above it
-    /// returns [ServiceQuotaExceededException]. Submit it again after one of them
-    /// ends, or cancel one with [LeylineClient::cancel_query_job].
-    /// Reuse the same `clientToken` and inputs after a lost response to retrieve
-    /// the original job in its current state. Different inputs with that token
-    /// return `clientTokenMismatch`.
+    /// Active jobs or imports can return [ConflictException]. Exceeding
+    /// `organization.activeQueryJobs` returns [ServiceQuotaExceededException].
+    /// Reuse `clientToken` with identical inputs to retrieve the original job.
     ///
     /// A permission internal to the service: granted by `graphAdmin`, `graphWriter` or `graphReader` at `allGraphs` or `graph`. A permission internal to the service, checked by the service: granted by `graphAdmin` or `graphWriter` at `allGraphs` or `graph`.
     ///
@@ -45107,28 +44404,18 @@ impl LeylineClient {
         self.transport.send::<CreateQueryJob, CreateQueryJobError>(&input).await
     }
 
-    /// Run a read-only Cypher query or graph algorithm as a background job.
+    /// Run a read-only Cypher query or graph algorithm as a background job (`202`).
     ///
-    /// Returns `202` with a queued job. The job is readable through
-    /// [LeylineClient::get_query_job] as soon as this call returns. Poll it until it succeeds
-    /// or fails. Read-only queries return paginated rows through
-    /// [LeylineClient::list_query_job_results]. Algorithms can write node properties; their result
-    /// identifies the property and the generation containing it.
-    /// PageRank accepts an optional `source` node key or a nonempty `sources`
-    /// list of node keys. `scc` returns canonical directed component IDs and
-    /// `kcore` returns coreness in the simple undirected graph.
-    /// `CALL louvain({...})` detects communities in the undirected graph and
-    /// returns the smallest node ID in each node's community as an integer.
+    /// Poll [LeylineClient::get_query_job] until terminal; read-only jobs serve paginated rows via
+    /// [LeylineClient::list_query_job_results], and algorithms report their written property and
+    /// generation. Supported `CALL` options: PageRank accepts `source` or nonempty
+    /// `sources`; `scc` returns canonical directed component IDs; `kcore` returns
+    /// simple undirected coreness; `louvain` returns the smallest node ID in each
+    /// undirected community as an integer.
     ///
-    /// An active job or import can block submission with [ConflictException].
-    /// Retry after the conflicting work finishes.
-    /// An organization runs a limited number of query, history query and
-    /// algorithm jobs at once (`organization.activeQueryJobs`); a job above it
-    /// returns [ServiceQuotaExceededException]. Submit it again after one of them
-    /// ends, or cancel one with [LeylineClient::cancel_query_job].
-    /// Reuse the same `clientToken` and inputs after a lost response to retrieve
-    /// the original job in its current state. Different inputs with that token
-    /// return `clientTokenMismatch`.
+    /// Active jobs or imports can return [ConflictException]. Exceeding
+    /// `organization.activeQueryJobs` returns [ServiceQuotaExceededException].
+    /// Reuse `clientToken` with identical inputs to retrieve the original job.
     ///
     /// A permission internal to the service: granted by `graphAdmin`, `graphWriter` or `graphReader` at `allGraphs` or `graph`. A permission internal to the service, checked by the service: granted by `graphAdmin` or `graphWriter` at `allGraphs` or `graph`.
     ///
@@ -45211,15 +44498,15 @@ impl LeylineClient {
     /// Delete a backup.
     ///
     /// The backup becomes unavailable for new restores. Storage cleanup runs in
-    /// the background. Restores accepted before deletion can still complete. The answer carries
-    /// no body; [LeylineClient::get_graph_backup] reads the backup afterwards with status `deleted`
-    /// while its tombstone remains. An authorized repeat delete answers 204,
-    /// including after a lost response or after cleanup removes the tombstone.
-    /// A missing backup also answers 204 without comparing revisions. An
-    /// undeleted backup with a stale revision answers 409 with reason `versionMismatch`.
-    /// A deleted backup holds no retained-backup bytes and stays listed with
-    /// status `deleted` for a period, then Get answers `ResourceNotFoundException`
-    /// and listings omit it.
+    /// the background. Restores accepted before deletion can still complete. The
+    /// answer carries no body; [LeylineClient::get_graph_backup] reads the backup afterwards with
+    /// status `deleted` until cleanup removes it. An authorized repeat delete
+    /// answers 204, including after a lost response or after cleanup removes the
+    /// backup. A missing backup also answers 204 without comparing revisions. An
+    /// undeleted backup with a stale revision answers 409 with reason
+    /// `versionMismatch`. A deleted backup holds no retained-backup bytes and
+    /// stays listed with status `deleted` for a period, then Get answers
+    /// `ResourceNotFoundException` and listings omit it.
     ///
     /// Granted by `owner` or `backupAdmin` at `organization`.
     ///
@@ -45237,15 +44524,15 @@ impl LeylineClient {
     /// Delete a backup.
     ///
     /// The backup becomes unavailable for new restores. Storage cleanup runs in
-    /// the background. Restores accepted before deletion can still complete. The answer carries
-    /// no body; [LeylineClient::get_graph_backup] reads the backup afterwards with status `deleted`
-    /// while its tombstone remains. An authorized repeat delete answers 204,
-    /// including after a lost response or after cleanup removes the tombstone.
-    /// A missing backup also answers 204 without comparing revisions. An
-    /// undeleted backup with a stale revision answers 409 with reason `versionMismatch`.
-    /// A deleted backup holds no retained-backup bytes and stays listed with
-    /// status `deleted` for a period, then Get answers `ResourceNotFoundException`
-    /// and listings omit it.
+    /// the background. Restores accepted before deletion can still complete. The
+    /// answer carries no body; [LeylineClient::get_graph_backup] reads the backup afterwards with
+    /// status `deleted` until cleanup removes it. An authorized repeat delete
+    /// answers 204, including after a lost response or after cleanup removes the
+    /// backup. A missing backup also answers 204 without comparing revisions. An
+    /// undeleted backup with a stale revision answers 409 with reason
+    /// `versionMismatch`. A deleted backup holds no retained-backup bytes and
+    /// stays listed with status `deleted` for a period, then Get answers
+    /// `ResourceNotFoundException` and listings omit it.
     ///
     /// Granted by `owner` or `backupAdmin` at `organization`.
     ///
@@ -45266,12 +44553,12 @@ impl LeylineClient {
     /// own expiration and can be managed with [LeylineClient::update_graph_backup] or
     /// [LeylineClient::delete_graph_backup]. Send the schedule's current revision.
     /// An authorized repeat delete answers 204, including after a lost response
-    /// or after cleanup removes the tombstone. A missing schedule also answers
+    /// or after cleanup removes the schedule. A missing schedule also answers
     /// 204 without comparing revisions. An undeleted schedule with a stale
-    /// revision answers 409 with reason `versionMismatch`. While its tombstone
-    /// remains, [LeylineClient::get_graph_backup_schedule] reads the schedule with status `deleted`.
-    /// After that period Get answers `ResourceNotFoundException` and listings omit
-    /// it. A deleted schedule holds no schedule count.
+    /// revision answers 409 with reason `versionMismatch`. Deleted schedules
+    /// remain readable with status `deleted` via [LeylineClient::get_graph_backup_schedule] until
+    /// cleanup removes them, then Get answers `ResourceNotFoundException` and
+    /// listings omit them. A deleted schedule holds no schedule count.
     ///
     /// Granted by `owner` or `backupAdmin` at `organization`.
     ///
@@ -45292,12 +44579,12 @@ impl LeylineClient {
     /// own expiration and can be managed with [LeylineClient::update_graph_backup] or
     /// [LeylineClient::delete_graph_backup]. Send the schedule's current revision.
     /// An authorized repeat delete answers 204, including after a lost response
-    /// or after cleanup removes the tombstone. A missing schedule also answers
+    /// or after cleanup removes the schedule. A missing schedule also answers
     /// 204 without comparing revisions. An undeleted schedule with a stale
-    /// revision answers 409 with reason `versionMismatch`. While its tombstone
-    /// remains, [LeylineClient::get_graph_backup_schedule] reads the schedule with status `deleted`.
-    /// After that period Get answers `ResourceNotFoundException` and listings omit
-    /// it. A deleted schedule holds no schedule count.
+    /// revision answers 409 with reason `versionMismatch`. Deleted schedules
+    /// remain readable with status `deleted` via [LeylineClient::get_graph_backup_schedule] until
+    /// cleanup removes them, then Get answers `ResourceNotFoundException` and
+    /// listings omit them. A deleted schedule holds no schedule count.
     ///
     /// Granted by `owner` or `backupAdmin` at `organization`.
     ///
@@ -45478,8 +44765,9 @@ impl LeylineClient {
     /// cost for this organization.
     ///
     /// This operation never creates a query job, queues a graph write, mutates the
-    /// graph, or records billable usage. It plans against the reported manifest
-    /// generation and returns which execution surface would run the statement.
+    /// graph, or records billable usage. It plans against the generation returned
+    /// in the response, as selected by `readView`, and returns which execution
+    /// surface would run the statement.
     ///
     /// Granted by `graphAdmin`, `graphWriter` or `graphReader` at `allGraphs` or `graph`.
     ///
@@ -45502,8 +44790,9 @@ impl LeylineClient {
     /// cost for this organization.
     ///
     /// This operation never creates a query job, queues a graph write, mutates the
-    /// graph, or records billable usage. It plans against the reported manifest
-    /// generation and returns which execution surface would run the statement.
+    /// graph, or records billable usage. It plans against the generation returned
+    /// in the response, as selected by `readView`, and returns which execution
+    /// surface would run the statement.
     ///
     /// Granted by `graphAdmin`, `graphWriter` or `graphReader` at `allGraphs` or `graph`.
     ///
@@ -45520,104 +44809,39 @@ impl LeylineClient {
 
     /// Run a Cypher read or write against one graph.
     ///
-    /// **Writes.** The default `synchronous` mode waits briefly for completion.
-    /// A write can still return `queued`: the request is admitted, not complete.
-    /// Poll [LeylineClient::get_write] for its outcome.
-    /// Set `executionMode` to `queued` to skip the wait. Writes are atomic.
-    /// Concurrent writes can commit in either order, regardless of acceptance
-    /// order. Wait for each dependent write to succeed before submitting the next.
+    /// **Writes.** The default `synchronous` mode waits briefly for completion,
+    /// returning `queued` if still in flight (poll [LeylineClient::get_write]). Set
+    /// `executionMode` to `queued` to skip the wait. Writes are atomic, return no
+    /// rows, and concurrent writes can commit in either order. A rejected write
+    /// that was waited for returns [ValidationException] with `writeId`. Retry
+    /// lost or retryable writes with the same `clientToken` and inputs (retries of
+    /// committed writes return `replayed: true`). `writeConflict` and
+    /// `processingExhausted` spend the token; submit a new write with a new token.
     ///
-    /// A write returns no rows: a statement that changes data cannot have a
-    /// `RETURN` clause, and its response has empty `columns` and `rows`.
+    /// **Limits and retries.** Synchronous writes share a per-graph rate limit
+    /// (`graph.syncWriteRequestRate`); queued writes do not. `materializationPending`
+    /// and `compactionPending` mean retry after `Retry-After` with the same token.
+    /// Request bodies are capped at 1 MiB, synchronous changes at 8 MiB / 1,000
+    /// touched entities (`syncWriteTooLarge`), and responses at 5 MiB
+    /// (`responseTooLarge`; use `LIMIT`, `keyset` pagination, or [LeylineClient::create_query_job]).
+    /// `queryTimeout` and `rowLimitExceeded` roll back any proposed write.
     ///
-    /// A write that was accepted, waited for and then rejected returns
-    /// [ValidationException] with its `writeId`. [LeylineClient::get_write] shows why, and the
-    /// units it was billed.
+    /// **Explain, stopping, and parameters.** Prefix with `EXPLAIN` to inspect a
+    /// plan without changing data (diagnostic output is unstable). Aborting an
+    /// HTTP request does not cancel server work or roll back admitted writes; use
+    /// [LeylineClient::create_query_job] and [LeylineClient::cancel_query_job] for cancellable work. Pass values in
+    /// `parameters` as [ResultValue] objects (nodes, relationships, and paths are
+    /// refused).
     ///
-    /// Keep the same `clientToken` and inputs when retrying a write. A retry of a
-    /// committed write reports the original generation with `replayed` true and
-    /// does not execute the statement again. A [ConflictException] with
-    /// `writeConflict` or `processingExhausted` is the exception: the write was
-    /// refused for good and its token is spent, so submit it again as a new write
-    /// with a new `clientToken`.
-    ///
-    /// **Limits and retries.** Synchronous writes share a per-graph request-rate
-    /// limit. [ThrottlingException] can include
-    /// `graph.syncWriteRequestRate`. Follow `Retry-After` and back off with
-    /// jitter. Queued writes are not subject to this limit.
-    /// [ConflictException] with `materializationPending` or `compactionPending`
-    /// means the graph needs to finish background maintenance before this write
-    /// can commit. Wait as directed and retry with the original token and inputs.
-    ///
-    /// The request body is limited to 1 MiB. Keep synchronous changes within
-    /// 8 MiB of encoded data and 1,000 touched nodes or relationships. Larger
-    /// changes can return [ValidationException] with `syncWriteTooLarge` before
-    /// committing. Use imports for bulk data.
-    ///
-    /// **Read results.** Use `LIMIT` to bound results. A response above 5 MiB
-    /// returns [ValidationException] with `responseTooLarge`. Use `keyset`
-    /// pagination for compatible ordered reads or [LeylineClient::create_query_job] for longer
-    /// reads. A query that exceeds its execution time or intermediate row limit
-    /// returns `queryTimeout` or `rowLimitExceeded`, and any write it proposed is
-    /// not applied.
-    ///
-    /// **Explain.** Start a statement with `EXPLAIN` to have it described instead
-    /// of run: no data changes, even for a write. The result's columns and text
-    /// are unstable diagnostics that can change at any time, so do not parse them.
-    /// A statement that parses but cannot be planned can return a successful
-    /// response whose rows say why.
-    ///
-    /// **Stopping.** A synchronous request has no server-side cancellation. If
-    /// you close the connection or abort the request, you stop waiting for the
-    /// response: execution may continue, work it does is still metered, and a
-    /// write it admitted can still commit and is not rolled back. Retry a write
-    /// with the same `clientToken` to learn its outcome. To be able to stop work,
-    /// submit it with [LeylineClient::create_query_job] and stop it with [LeylineClient::cancel_query_job].
-    ///
-    /// **Parameters.** Use `parameters` for values instead of inserting them into
-    /// query text. Each value is a [ResultValue], the form a result row uses: an
-    /// object with one member named for its kind, such as `{"integer": 10}`,
-    /// `{"float": 10.0}`, `{"string": "Ada"}`, `{"boolean": true}` or
-    /// `{"list": [{"integer": 1}, null]}`. A null is a bare `null`. A value
-    /// without that form, such as a plain number or string, or a number outside
-    /// its kind's range, returns [ValidationException] with `cannotParse`. A node,
-    /// relationship or path, also inside a list, returns [ValidationException]
-    /// with `fieldValidationFailed`. A refused statement is not executed or queued.
-    ///
-    /// **Differences from openCypher.**
-    ///
-    /// - A variable-length relationship, such as `-[:follows*1..3]->`, returns at
-    ///   most one row for each node it reaches from its start node, not one row for
-    ///   each path. `count(*)` therefore does not count paths. A relationship or
-    ///   path variable that it binds holds one of the shortest matching walks.
-    /// - `toString` of a float writes no fraction for a whole number
-    ///   (`toString(1.0)` is `"1"`) and does not use exponent notation.
-    /// - `ceil`, `floor` and `round` of an integer return that integer, not a
-    ///   float, so dividing the result by an integer is integer division.
-    /// - Column names without `AS` are derived as [ColumnList] describes.
-    ///
-    /// **String literals.** Quote a literal with `'` or `"`. A backslash starts an
-    /// escape: `\\`, `\'`, `\"`, `\b`, `\f`, `\n`, `\r` and `\t` (the letters in
-    /// either case), `\uXXXX` (four hexadecimal digits) and `\UXXXXXXXX` (eight).
-    /// Two `\u` escapes that form a UTF-16 surrogate pair write one character. Any
-    /// other backslash sequence, and a lone surrogate, refuses the statement with
-    /// [ValidationException]; write `\\` for a backslash. A parameter value is
-    /// taken as it is.
-    ///
-    /// **Arithmetic.** An integer result outside the signed 64-bit range, a
-    /// division or remainder by zero, and a float result that is not finite
-    /// (overflow or an invalid operation) refuse the statement with
-    /// [ValidationException]. Nothing is applied: a write whose expression
-    /// refuses changes no data. `toFloat` of text that is not a finite number
-    /// returns null.
-    ///
-    /// **Constraints.** A write that creates a node under a key another node
-    /// already holds, renames a node onto a key another node holds, or deletes a
-    /// node that still has relationships returns [ConflictException] with
-    /// `keyAlreadyExists` or `nodeHasRelationships`. Nothing is applied. Choose
-    /// another key, use `MERGE` to match existing nodes (for example when adding
-    /// a relationship to an existing endpoint), or delete the relationships first
-    /// (`DETACH DELETE` does both in one statement).
+    /// **Cypher notes.** Variable-length patterns return at most one row per
+    /// reached node (shortest walk, not all paths). `toString` omits trailing `.0`
+    /// and exponent notation; `ceil`/`floor`/`round` on integers return integers;
+    /// unaliased columns follow [ColumnList]. String escapes support `\\`, `\'`,
+    /// `\"`, `\b`, `\f`, `\n`, `\r`, `\t`, `\uXXXX` (including surrogate pairs),
+    /// and `\UXXXXXXXX`. Integer overflow, division by zero, and non-finite
+    /// floats fail with [ValidationException] (`toFloat` on invalid text returns
+    /// null). Duplicate node keys and deleting connected nodes fail with
+    /// `keyAlreadyExists` or `nodeHasRelationships` (`MERGE` / `DETACH DELETE`).
     ///
     /// A permission internal to the service: granted by `graphAdmin`, `graphWriter` or `graphReader` at `allGraphs` or `graph`. A permission internal to the service, checked by the service: granted by `graphAdmin` or `graphWriter` at `allGraphs` or `graph`.
     ///
@@ -45637,104 +44861,39 @@ impl LeylineClient {
 
     /// Run a Cypher read or write against one graph.
     ///
-    /// **Writes.** The default `synchronous` mode waits briefly for completion.
-    /// A write can still return `queued`: the request is admitted, not complete.
-    /// Poll [LeylineClient::get_write] for its outcome.
-    /// Set `executionMode` to `queued` to skip the wait. Writes are atomic.
-    /// Concurrent writes can commit in either order, regardless of acceptance
-    /// order. Wait for each dependent write to succeed before submitting the next.
+    /// **Writes.** The default `synchronous` mode waits briefly for completion,
+    /// returning `queued` if still in flight (poll [LeylineClient::get_write]). Set
+    /// `executionMode` to `queued` to skip the wait. Writes are atomic, return no
+    /// rows, and concurrent writes can commit in either order. A rejected write
+    /// that was waited for returns [ValidationException] with `writeId`. Retry
+    /// lost or retryable writes with the same `clientToken` and inputs (retries of
+    /// committed writes return `replayed: true`). `writeConflict` and
+    /// `processingExhausted` spend the token; submit a new write with a new token.
     ///
-    /// A write returns no rows: a statement that changes data cannot have a
-    /// `RETURN` clause, and its response has empty `columns` and `rows`.
+    /// **Limits and retries.** Synchronous writes share a per-graph rate limit
+    /// (`graph.syncWriteRequestRate`); queued writes do not. `materializationPending`
+    /// and `compactionPending` mean retry after `Retry-After` with the same token.
+    /// Request bodies are capped at 1 MiB, synchronous changes at 8 MiB / 1,000
+    /// touched entities (`syncWriteTooLarge`), and responses at 5 MiB
+    /// (`responseTooLarge`; use `LIMIT`, `keyset` pagination, or [LeylineClient::create_query_job]).
+    /// `queryTimeout` and `rowLimitExceeded` roll back any proposed write.
     ///
-    /// A write that was accepted, waited for and then rejected returns
-    /// [ValidationException] with its `writeId`. [LeylineClient::get_write] shows why, and the
-    /// units it was billed.
+    /// **Explain, stopping, and parameters.** Prefix with `EXPLAIN` to inspect a
+    /// plan without changing data (diagnostic output is unstable). Aborting an
+    /// HTTP request does not cancel server work or roll back admitted writes; use
+    /// [LeylineClient::create_query_job] and [LeylineClient::cancel_query_job] for cancellable work. Pass values in
+    /// `parameters` as [ResultValue] objects (nodes, relationships, and paths are
+    /// refused).
     ///
-    /// Keep the same `clientToken` and inputs when retrying a write. A retry of a
-    /// committed write reports the original generation with `replayed` true and
-    /// does not execute the statement again. A [ConflictException] with
-    /// `writeConflict` or `processingExhausted` is the exception: the write was
-    /// refused for good and its token is spent, so submit it again as a new write
-    /// with a new `clientToken`.
-    ///
-    /// **Limits and retries.** Synchronous writes share a per-graph request-rate
-    /// limit. [ThrottlingException] can include
-    /// `graph.syncWriteRequestRate`. Follow `Retry-After` and back off with
-    /// jitter. Queued writes are not subject to this limit.
-    /// [ConflictException] with `materializationPending` or `compactionPending`
-    /// means the graph needs to finish background maintenance before this write
-    /// can commit. Wait as directed and retry with the original token and inputs.
-    ///
-    /// The request body is limited to 1 MiB. Keep synchronous changes within
-    /// 8 MiB of encoded data and 1,000 touched nodes or relationships. Larger
-    /// changes can return [ValidationException] with `syncWriteTooLarge` before
-    /// committing. Use imports for bulk data.
-    ///
-    /// **Read results.** Use `LIMIT` to bound results. A response above 5 MiB
-    /// returns [ValidationException] with `responseTooLarge`. Use `keyset`
-    /// pagination for compatible ordered reads or [LeylineClient::create_query_job] for longer
-    /// reads. A query that exceeds its execution time or intermediate row limit
-    /// returns `queryTimeout` or `rowLimitExceeded`, and any write it proposed is
-    /// not applied.
-    ///
-    /// **Explain.** Start a statement with `EXPLAIN` to have it described instead
-    /// of run: no data changes, even for a write. The result's columns and text
-    /// are unstable diagnostics that can change at any time, so do not parse them.
-    /// A statement that parses but cannot be planned can return a successful
-    /// response whose rows say why.
-    ///
-    /// **Stopping.** A synchronous request has no server-side cancellation. If
-    /// you close the connection or abort the request, you stop waiting for the
-    /// response: execution may continue, work it does is still metered, and a
-    /// write it admitted can still commit and is not rolled back. Retry a write
-    /// with the same `clientToken` to learn its outcome. To be able to stop work,
-    /// submit it with [LeylineClient::create_query_job] and stop it with [LeylineClient::cancel_query_job].
-    ///
-    /// **Parameters.** Use `parameters` for values instead of inserting them into
-    /// query text. Each value is a [ResultValue], the form a result row uses: an
-    /// object with one member named for its kind, such as `{"integer": 10}`,
-    /// `{"float": 10.0}`, `{"string": "Ada"}`, `{"boolean": true}` or
-    /// `{"list": [{"integer": 1}, null]}`. A null is a bare `null`. A value
-    /// without that form, such as a plain number or string, or a number outside
-    /// its kind's range, returns [ValidationException] with `cannotParse`. A node,
-    /// relationship or path, also inside a list, returns [ValidationException]
-    /// with `fieldValidationFailed`. A refused statement is not executed or queued.
-    ///
-    /// **Differences from openCypher.**
-    ///
-    /// - A variable-length relationship, such as `-[:follows*1..3]->`, returns at
-    ///   most one row for each node it reaches from its start node, not one row for
-    ///   each path. `count(*)` therefore does not count paths. A relationship or
-    ///   path variable that it binds holds one of the shortest matching walks.
-    /// - `toString` of a float writes no fraction for a whole number
-    ///   (`toString(1.0)` is `"1"`) and does not use exponent notation.
-    /// - `ceil`, `floor` and `round` of an integer return that integer, not a
-    ///   float, so dividing the result by an integer is integer division.
-    /// - Column names without `AS` are derived as [ColumnList] describes.
-    ///
-    /// **String literals.** Quote a literal with `'` or `"`. A backslash starts an
-    /// escape: `\\`, `\'`, `\"`, `\b`, `\f`, `\n`, `\r` and `\t` (the letters in
-    /// either case), `\uXXXX` (four hexadecimal digits) and `\UXXXXXXXX` (eight).
-    /// Two `\u` escapes that form a UTF-16 surrogate pair write one character. Any
-    /// other backslash sequence, and a lone surrogate, refuses the statement with
-    /// [ValidationException]; write `\\` for a backslash. A parameter value is
-    /// taken as it is.
-    ///
-    /// **Arithmetic.** An integer result outside the signed 64-bit range, a
-    /// division or remainder by zero, and a float result that is not finite
-    /// (overflow or an invalid operation) refuse the statement with
-    /// [ValidationException]. Nothing is applied: a write whose expression
-    /// refuses changes no data. `toFloat` of text that is not a finite number
-    /// returns null.
-    ///
-    /// **Constraints.** A write that creates a node under a key another node
-    /// already holds, renames a node onto a key another node holds, or deletes a
-    /// node that still has relationships returns [ConflictException] with
-    /// `keyAlreadyExists` or `nodeHasRelationships`. Nothing is applied. Choose
-    /// another key, use `MERGE` to match existing nodes (for example when adding
-    /// a relationship to an existing endpoint), or delete the relationships first
-    /// (`DETACH DELETE` does both in one statement).
+    /// **Cypher notes.** Variable-length patterns return at most one row per
+    /// reached node (shortest walk, not all paths). `toString` omits trailing `.0`
+    /// and exponent notation; `ceil`/`floor`/`round` on integers return integers;
+    /// unaliased columns follow [ColumnList]. String escapes support `\\`, `\'`,
+    /// `\"`, `\b`, `\f`, `\n`, `\r`, `\t`, `\uXXXX` (including surrogate pairs),
+    /// and `\UXXXXXXXX`. Integer overflow, division by zero, and non-finite
+    /// floats fail with [ValidationException] (`toFloat` on invalid text returns
+    /// null). Duplicate node keys and deleting connected nodes fail with
+    /// `keyAlreadyExists` or `nodeHasRelationships` (`MERGE` / `DETACH DELETE`).
     ///
     /// A permission internal to the service: granted by `graphAdmin`, `graphWriter` or `graphReader` at `allGraphs` or `graph`. A permission internal to the service, checked by the service: granted by `graphAdmin` or `graphWriter` at `allGraphs` or `graph`.
     ///
@@ -45847,24 +45006,13 @@ impl LeylineClient {
         )
     }
 
-    /// Retrieve this organization's prepaid balance, its credit limit, and what it
-    /// may still spend.
+    /// Retrieve this organization's prepaid balance, credit limit, reservations,
+    /// and available spend (`availableMicroUsd`).
     ///
-    /// Every organization spends against one balance. Billable work is refused
-    /// (`ServiceQuotaExceededException`, quota `organization.balance`) when
-    /// `availableMicroUsd` is at or below zero. Rates play no part in that
-    /// decision. A personal organization created at signup is admitted while no
-    /// usage has been priced against it in the current month. A credit limit is granted by an operator
-    /// for a contract, expires, and counts as zero once it has.
-    ///
-    /// Work that outlives its request (imports, query and algorithm jobs, index
-    /// builds, backups, restores) reserves its bounded maximum cost when it
-    /// starts, so a balance that would not cover it refuses the start rather than
-    /// the work. `heldMicroUsd` is what is reserved right now, and
-    /// `availableMicroUsd` is net of it. A reservation is released when the work
-    /// ends.
-    ///
-    /// The balance falls as usage is priced, after the work completes.
+    /// Long-running work (imports, jobs, index builds, backups, restores) reserves
+    /// its bounded maximum cost in `heldMicroUsd` at admission and releases it on
+    /// completion; balances fall as completed usage is priced. See Balance for
+    /// admission rules.
     ///
     /// Granted by `owner` or `usageViewer` at `organization`.
     ///
@@ -45879,24 +45027,13 @@ impl LeylineClient {
         self.transport.send::<GetBalance, GetBalanceError>(&input).await
     }
 
-    /// Retrieve this organization's prepaid balance, its credit limit, and what it
-    /// may still spend.
+    /// Retrieve this organization's prepaid balance, credit limit, reservations,
+    /// and available spend (`availableMicroUsd`).
     ///
-    /// Every organization spends against one balance. Billable work is refused
-    /// (`ServiceQuotaExceededException`, quota `organization.balance`) when
-    /// `availableMicroUsd` is at or below zero. Rates play no part in that
-    /// decision. A personal organization created at signup is admitted while no
-    /// usage has been priced against it in the current month. A credit limit is granted by an operator
-    /// for a contract, expires, and counts as zero once it has.
-    ///
-    /// Work that outlives its request (imports, query and algorithm jobs, index
-    /// builds, backups, restores) reserves its bounded maximum cost when it
-    /// starts, so a balance that would not cover it refuses the start rather than
-    /// the work. `heldMicroUsd` is what is reserved right now, and
-    /// `availableMicroUsd` is net of it. A reservation is released when the work
-    /// ends.
-    ///
-    /// The balance falls as usage is priced, after the work completes.
+    /// Long-running work (imports, jobs, index builds, backups, restores) reserves
+    /// its bounded maximum cost in `heldMicroUsd` at admission and releases it on
+    /// completion; balances fall as completed usage is priced. See Balance for
+    /// admission rules.
     ///
     /// Granted by `owner` or `usageViewer` at `organization`.
     ///
@@ -46123,6 +45260,50 @@ impl LeylineClient {
     /// This operation is safe to retry under the configured retry policy.
     pub async fn get_graph_backup_schedule_with_options(&self, input: GetGraphBackupScheduleInput, options: ::crucible_client_runtime_rust::__generated::CallOptions) -> ::std::result::Result<GetGraphBackupScheduleOutput, ::crucible_client_runtime_rust::__generated::Error<GetGraphBackupScheduleError>> {
         self.transport.send_with_options::<GetGraphBackupSchedule, GetGraphBackupScheduleError>(&input, &options).await
+    }
+
+    /// Retrieve one graph by name.
+    ///
+    /// Matches `name` without regard to case within the organization.
+    ///
+    /// `generation`, the counts and the sizes are the last reported ones, not
+    /// live. They can lag recent synchronous writes, so a newly written graph can
+    /// report zero nodes and edges and no sizes while queries already return its
+    /// data. To count what the graph holds now, query it with [LeylineClient::execute_query].
+    ///
+    /// Granted by `graphAdmin`, `graphWriter` or `graphReader` at `allGraphs` or `graph`.
+    ///
+    /// Input: GetGraphByNameInput.
+    ///
+    /// Returns: GetGraphByNameOutput.
+    ///
+    /// Modeled errors: ResourceNotFoundException, AccessDeniedException, InternalServerException, ThrottlingException, ValidationException. Transport, timeout and decoding failures can also occur.
+    ///
+    /// This operation is safe to retry under the configured retry policy.
+    pub async fn get_graph_by_name(&self, input: GetGraphByNameInput) -> ::std::result::Result<GetGraphByNameOutput, ::crucible_client_runtime_rust::__generated::Error<GetGraphByNameError>> {
+        self.transport.send::<GetGraphByName, GetGraphByNameError>(&input).await
+    }
+
+    /// Retrieve one graph by name.
+    ///
+    /// Matches `name` without regard to case within the organization.
+    ///
+    /// `generation`, the counts and the sizes are the last reported ones, not
+    /// live. They can lag recent synchronous writes, so a newly written graph can
+    /// report zero nodes and edges and no sizes while queries already return its
+    /// data. To count what the graph holds now, query it with [LeylineClient::execute_query].
+    ///
+    /// Granted by `graphAdmin`, `graphWriter` or `graphReader` at `allGraphs` or `graph`.
+    ///
+    /// Input: GetGraphByNameInput.
+    ///
+    /// Returns: GetGraphByNameOutput.
+    ///
+    /// Modeled errors: ResourceNotFoundException, AccessDeniedException, InternalServerException, ThrottlingException, ValidationException. Transport, timeout and decoding failures can also occur.
+    ///
+    /// This operation is safe to retry under the configured retry policy.
+    pub async fn get_graph_by_name_with_options(&self, input: GetGraphByNameInput, options: ::crucible_client_runtime_rust::__generated::CallOptions) -> ::std::result::Result<GetGraphByNameOutput, ::crucible_client_runtime_rust::__generated::Error<GetGraphByNameError>> {
+        self.transport.send_with_options::<GetGraphByName, GetGraphByNameError>(&input, &options).await
     }
 
     /// Retrieve a graph group's name, description, and revision.
@@ -47227,25 +46408,15 @@ impl LeylineClient {
         )
     }
 
-    /// List the graphs your credentials can read, across all home regions.
+    /// List readable graphs across all home regions.
     ///
-    /// Without `search`, results are ordered by identifier. Concurrent creates,
-    /// edits, or access changes can affect later pages; the listing is not a
-    /// snapshot. A page can be short or empty while `nextToken` is present.
+    /// Ordered by identifier without `search` (non-snapshot; pages can be short or
+    /// empty while `nextToken` is present). Each graph's `generation`, counts, and
+    /// sizes can lag recent writes; see [GraphData].
     ///
-    /// Each graph's `generation`, counts and sizes are the last reported ones, not
-    /// live. They can lag recent synchronous writes, so a newly written graph can
-    /// list zero nodes and edges and no sizes while queries already return its
-    /// data. To count what a graph holds now, query it with [LeylineClient::execute_query].
-    ///
-    /// With `search`, search names, descriptions, identifiers, and observed node
-    /// labels. Results are ordered by relevance across at most 1,000 matches.
-    /// Name matches rank above description and label matches. Search results
-    /// can lag changes, and observed labels can be sampled or outdated.
-    /// Use each graph's search metadata to assess freshness and coverage.
-    ///
-    /// With `pinnedOnly`, list the signed-in user's saved pins in identifier
-    /// order, optionally narrowed by `search`.
+    /// With `search`, returns up to 1,000 matches ordered by relevance (name above
+    /// description and sampled labels; may lag changes). With `pinnedOnly`, lists
+    /// the signed-in user's saved pins in identifier order.
     ///
     /// The default page size is 100 results.
     ///
@@ -47264,25 +46435,15 @@ impl LeylineClient {
         self.transport.send::<ListGraphs, ListGraphsError>(&input).await
     }
 
-    /// List the graphs your credentials can read, across all home regions.
+    /// List readable graphs across all home regions.
     ///
-    /// Without `search`, results are ordered by identifier. Concurrent creates,
-    /// edits, or access changes can affect later pages; the listing is not a
-    /// snapshot. A page can be short or empty while `nextToken` is present.
+    /// Ordered by identifier without `search` (non-snapshot; pages can be short or
+    /// empty while `nextToken` is present). Each graph's `generation`, counts, and
+    /// sizes can lag recent writes; see [GraphData].
     ///
-    /// Each graph's `generation`, counts and sizes are the last reported ones, not
-    /// live. They can lag recent synchronous writes, so a newly written graph can
-    /// list zero nodes and edges and no sizes while queries already return its
-    /// data. To count what a graph holds now, query it with [LeylineClient::execute_query].
-    ///
-    /// With `search`, search names, descriptions, identifiers, and observed node
-    /// labels. Results are ordered by relevance across at most 1,000 matches.
-    /// Name matches rank above description and label matches. Search results
-    /// can lag changes, and observed labels can be sampled or outdated.
-    /// Use each graph's search metadata to assess freshness and coverage.
-    ///
-    /// With `pinnedOnly`, list the signed-in user's saved pins in identifier
-    /// order, optionally narrowed by `search`.
+    /// With `search`, returns up to 1,000 matches ordered by relevance (name above
+    /// description and sampled labels; may lag changes). With `pinnedOnly`, lists
+    /// the signed-in user's saved pins in identifier order.
     ///
     /// The default page size is 100 results.
     ///
@@ -47312,8 +46473,8 @@ impl LeylineClient {
         )
     }
 
-    /// List the indexes a caller declared on a graph, and whether each is usable yet.
-    /// The engine's own reserved indexes are not listed.
+    /// List the caller-created indexes on a graph and whether each is usable yet.
+    /// Built-in indexes are omitted.
     ///
     /// The default page size is 100 results.
     /// The result order is unspecified.
@@ -47333,8 +46494,8 @@ impl LeylineClient {
         self.transport.send::<ListIndexes, ListIndexesError>(&input).await
     }
 
-    /// List the indexes a caller declared on a graph, and whether each is usable yet.
-    /// The engine's own reserved indexes are not listed.
+    /// List the caller-created indexes on a graph and whether each is usable yet.
+    /// Built-in indexes are omitted.
     ///
     /// The default page size is 100 results.
     /// The result order is unspecified.
@@ -47705,9 +46866,9 @@ impl LeylineClient {
     /// List the individual charges behind a month's usage, one per graph per day.
     ///
     /// Lines include usage from every serving region. Their costs allocate each
-    /// organization-wide day, so an unfiltered month sums to the total from [LeylineClient::get_usage].
-    /// Replica storage and transfer usage before December 2026 use the control home's
-    /// published figure. From that month onward, they sum every destination region.
+    /// organization-wide day, so an unfiltered month sums to the total from
+    /// [LeylineClient::get_usage]. Replica storage and transfer usage are reported per destination
+    /// region.
     /// If any home is unavailable, the request fails with [ServiceUnavailableException];
     /// no partial page is returned. The same holds, with reason `usageIncomplete`,
     /// for a page that includes usage of a day whose organization-wide total is not
@@ -47736,9 +46897,9 @@ impl LeylineClient {
     /// List the individual charges behind a month's usage, one per graph per day.
     ///
     /// Lines include usage from every serving region. Their costs allocate each
-    /// organization-wide day, so an unfiltered month sums to the total from [LeylineClient::get_usage].
-    /// Replica storage and transfer usage before December 2026 use the control home's
-    /// published figure. From that month onward, they sum every destination region.
+    /// organization-wide day, so an unfiltered month sums to the total from
+    /// [LeylineClient::get_usage]. Replica storage and transfer usage are reported per destination
+    /// region.
     /// If any home is unavailable, the request fails with [ServiceUnavailableException];
     /// no partial page is returned. The same holds, with reason `usageIncomplete`,
     /// for a page that includes usage of a day whose organization-wide total is not
@@ -47875,32 +47036,20 @@ impl LeylineClient {
         self.transport.send_with_options::<PutGraphHistoryPolicy, PutGraphHistoryPolicyError>(&input, &options).await
     }
 
-    /// Restore an earlier retained state into the existing graph.
+    /// Restore a retained state as the graph's next committed generation (commit
+    /// kind `revert`), preserving the graph's id, name, access, group, and policy.
+    /// Intermediate commits remain retained, so you can revert the revert.
     ///
-    /// The selected state becomes the graph's next committed generation, with
-    /// commit kind `revert`. The graph keeps its identifier, name, access,
-    /// group, and retention policy. Intermediate commits remain available for
-    /// their retention period, so you can revert the revert.
-    ///
-    /// The response identifies an accepted write. Poll [LeylineClient::get_write] until it
-    /// succeeds, then pass its `generation` as `readView.atLeastGeneration`
-    /// to [LeylineClient::execute_query]. Concurrent writes can commit on either side of the
-    /// revert. Wait for prior writes before submitting it, and wait for it to
-    /// succeed before submitting dependent writes.
-    ///
-    /// The selected state is resolved once and returned in `readView`.
-    /// Expired states return `historyExpired`; times outside capture return
-    /// `historyGap`; a graph with no history returns `historyNotEnabled`.
-    /// If the state becomes unavailable before the revert completes, the write
-    /// is `rejected` and changes nothing. Select a retained state and submit
-    /// a new revert.
+    /// Poll [LeylineClient::get_write] until it succeeds, then pass its `generation` as
+    /// `readView.atLeastGeneration`. Concurrent writes can commit on either side;
+    /// wait for prior writes before reverting. Invalid selections return
+    /// `historyExpired`, `historyGap`, or `historyNotEnabled`. If the state
+    /// expires before completion, the write ends `rejected` with no change.
     ///
     /// Retries with the same `clientToken` and `readView` return the original
     /// write for 30 days. Work has a seven-day deadline that retries do not
     /// extend. [LeylineClient::get_write] retains a completed revert's outcome for 30 days
-    /// after completion. A retry of a revert that already finished, once its
-    /// original write is no longer retained, returns `invalidState`; it never
-    /// queues a second revert.
+    /// after completion. Later retries return `invalidState` and never re-queue.
     ///
     /// Granted by `graphAdmin` or `graphWriter` at `allGraphs` or `graph`.
     ///
@@ -47918,32 +47067,20 @@ impl LeylineClient {
         self.transport.send::<RevertGraph, RevertGraphError>(&input).await
     }
 
-    /// Restore an earlier retained state into the existing graph.
+    /// Restore a retained state as the graph's next committed generation (commit
+    /// kind `revert`), preserving the graph's id, name, access, group, and policy.
+    /// Intermediate commits remain retained, so you can revert the revert.
     ///
-    /// The selected state becomes the graph's next committed generation, with
-    /// commit kind `revert`. The graph keeps its identifier, name, access,
-    /// group, and retention policy. Intermediate commits remain available for
-    /// their retention period, so you can revert the revert.
-    ///
-    /// The response identifies an accepted write. Poll [LeylineClient::get_write] until it
-    /// succeeds, then pass its `generation` as `readView.atLeastGeneration`
-    /// to [LeylineClient::execute_query]. Concurrent writes can commit on either side of the
-    /// revert. Wait for prior writes before submitting it, and wait for it to
-    /// succeed before submitting dependent writes.
-    ///
-    /// The selected state is resolved once and returned in `readView`.
-    /// Expired states return `historyExpired`; times outside capture return
-    /// `historyGap`; a graph with no history returns `historyNotEnabled`.
-    /// If the state becomes unavailable before the revert completes, the write
-    /// is `rejected` and changes nothing. Select a retained state and submit
-    /// a new revert.
+    /// Poll [LeylineClient::get_write] until it succeeds, then pass its `generation` as
+    /// `readView.atLeastGeneration`. Concurrent writes can commit on either side;
+    /// wait for prior writes before reverting. Invalid selections return
+    /// `historyExpired`, `historyGap`, or `historyNotEnabled`. If the state
+    /// expires before completion, the write ends `rejected` with no change.
     ///
     /// Retries with the same `clientToken` and `readView` return the original
     /// write for 30 days. Work has a seven-day deadline that retries do not
     /// extend. [LeylineClient::get_write] retains a completed revert's outcome for 30 days
-    /// after completion. A retry of a revert that already finished, once its
-    /// original write is no longer retained, returns `invalidState`; it never
-    /// queues a second revert.
+    /// after completion. Later retries return `invalidState` and never re-queue.
     ///
     /// Granted by `graphAdmin` or `graphWriter` at `allGraphs` or `graph`.
     ///
@@ -47963,22 +47100,15 @@ impl LeylineClient {
 
     /// Search an organization's recorded audit events.
     ///
-    /// Filters combine with AND. Values within `actions` or `outcomes` combine
-    /// with OR. Text searches use the names recorded with each event; later
-    /// renames do not change those records. The time range defaults to the last
-    /// 24 hours and can span at most 31 days. Search state and results expire
-    /// after eight hours. The response records the effective range, including
-    /// defaults, and a replay returns that same range.
+    /// Filters AND together; values within `actions` or `outcomes` OR together.
+    /// Text matching uses recorded event names (unaffected by later renames). The
+    /// time range defaults to the last 24 hours and can span at most 31 days.
+    /// Search state and results expire after eight hours. The response echoes the
+    /// effective range.
     ///
-    /// Reuse the same `clientToken` and inputs to retrieve the same search while
-    /// it remains available. Different inputs with that token are refused with
-    /// `ValidationException` and the reason `clientTokenMismatch`.
-    ///
-    /// An organization runs a limited number of searches at once
-    /// (`organization.activeAuditSearches`); a new one above it returns
-    /// [ServiceQuotaExceededException]. Read a running search until it has ended,
-    /// then start again. A search nobody reads stops counting shortly after its
-    /// deadline. A retry with a started search's token returns that search.
+    /// Reuse `clientToken` and inputs to retrieve the same search (`clientTokenMismatch`
+    /// if inputs differ). Exceeding `organization.activeAuditSearches` returns
+    /// [ServiceQuotaExceededException].
     ///
     /// Granted by `owner`, `auditViewer` or `auditAdmin` at `organization`.
     ///
@@ -47998,22 +47128,15 @@ impl LeylineClient {
 
     /// Search an organization's recorded audit events.
     ///
-    /// Filters combine with AND. Values within `actions` or `outcomes` combine
-    /// with OR. Text searches use the names recorded with each event; later
-    /// renames do not change those records. The time range defaults to the last
-    /// 24 hours and can span at most 31 days. Search state and results expire
-    /// after eight hours. The response records the effective range, including
-    /// defaults, and a replay returns that same range.
+    /// Filters AND together; values within `actions` or `outcomes` OR together.
+    /// Text matching uses recorded event names (unaffected by later renames). The
+    /// time range defaults to the last 24 hours and can span at most 31 days.
+    /// Search state and results expire after eight hours. The response echoes the
+    /// effective range.
     ///
-    /// Reuse the same `clientToken` and inputs to retrieve the same search while
-    /// it remains available. Different inputs with that token are refused with
-    /// `ValidationException` and the reason `clientTokenMismatch`.
-    ///
-    /// An organization runs a limited number of searches at once
-    /// (`organization.activeAuditSearches`); a new one above it returns
-    /// [ServiceQuotaExceededException]. Read a running search until it has ended,
-    /// then start again. A search nobody reads stops counting shortly after its
-    /// deadline. A retry with a started search's token returns that search.
+    /// Reuse `clientToken` and inputs to retrieve the same search (`clientTokenMismatch`
+    /// if inputs differ). Exceeding `organization.activeAuditSearches` returns
+    /// [ServiceQuotaExceededException].
     ///
     /// Granted by `owner`, `auditViewer` or `auditAdmin` at `organization`.
     ///
@@ -48087,24 +47210,14 @@ impl LeylineClient {
         self.transport.send_with_options::<StartExport, StartExportError>(&input, &options).await
     }
 
-    /// Seal the uploads and start building the graph.
+    /// Seal uploads (or list the S3 prefix) and start building the graph from a
+    /// `pendingStart` import. Poll [LeylineClient::get_import] for status.
     ///
-    /// Checks that every declared file has arrived — a missing one is refused with
-    /// [ValidationException] naming it — then moves the job to `running` and
-    /// begins. For an S3 source it lists the prefix instead, refusing with
-    /// [ValidationException] when the role cannot be assumed, the listing is
-    /// denied, or it holds more than 10,000 objects or 10 TB, or more than 50,000
-    /// keys of any size (empty ones included). An organization may have only so
-    /// many imports running at once; a start past that is refused with
-    /// [ServiceQuotaExceededException] naming `organization.activeImports` as its
-    /// `quotaCode`, and succeeds once one has finished, failed or been cancelled.
-    /// Poll [LeylineClient::get_import] to follow it.
-    ///
-    /// Only a `pendingStart` job can start. Starting is the one-way door between
-    /// "not yet read" and "being read". Repeat the same `clientToken` to replay
-    /// a lost response without starting a second build.
-    /// The graph must still be empty and have no live graph-algorithm job when the
-    /// start is committed; either race returns [ConflictException].
+    /// Missing upload files fail validation. S3 prefixes are refused if the role
+    /// cannot be assumed, listing is denied, or they exceed 10,000 objects, 10 TB,
+    /// or 50,000 keys (empty ones included). Exceeding `organization.activeImports`
+    /// returns [ServiceQuotaExceededException]. The target graph must still be
+    /// empty with no live algorithm job (`ConflictException` otherwise).
     ///
     /// Granted by `graphAdmin` or `graphWriter` at `allGraphs` or `graph`.
     ///
@@ -48122,24 +47235,14 @@ impl LeylineClient {
         self.transport.send::<StartImport, StartImportError>(&input).await
     }
 
-    /// Seal the uploads and start building the graph.
+    /// Seal uploads (or list the S3 prefix) and start building the graph from a
+    /// `pendingStart` import. Poll [LeylineClient::get_import] for status.
     ///
-    /// Checks that every declared file has arrived — a missing one is refused with
-    /// [ValidationException] naming it — then moves the job to `running` and
-    /// begins. For an S3 source it lists the prefix instead, refusing with
-    /// [ValidationException] when the role cannot be assumed, the listing is
-    /// denied, or it holds more than 10,000 objects or 10 TB, or more than 50,000
-    /// keys of any size (empty ones included). An organization may have only so
-    /// many imports running at once; a start past that is refused with
-    /// [ServiceQuotaExceededException] naming `organization.activeImports` as its
-    /// `quotaCode`, and succeeds once one has finished, failed or been cancelled.
-    /// Poll [LeylineClient::get_import] to follow it.
-    ///
-    /// Only a `pendingStart` job can start. Starting is the one-way door between
-    /// "not yet read" and "being read". Repeat the same `clientToken` to replay
-    /// a lost response without starting a second build.
-    /// The graph must still be empty and have no live graph-algorithm job when the
-    /// start is committed; either race returns [ConflictException].
+    /// Missing upload files fail validation. S3 prefixes are refused if the role
+    /// cannot be assumed, listing is denied, or they exceed 10,000 objects, 10 TB,
+    /// or 50,000 keys (empty ones included). Exceeding `organization.activeImports`
+    /// returns [ServiceQuotaExceededException]. The target graph must still be
+    /// empty with no live algorithm job (`ConflictException` otherwise).
     ///
     /// Granted by `graphAdmin` or `graphWriter` at `allGraphs` or `graph`.
     ///

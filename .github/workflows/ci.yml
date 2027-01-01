@@ -21,6 +21,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy
+      - uses: ./.github/actions/sccache
       - name: Check, test, and package crate
         run: |
           if [ ! -f Cargo.toml ]; then
@@ -35,3 +36,6 @@ jobs:
             echo "::error::Internal organization name leaked into public SDK files"
             exit 1
           fi
+      - name: sccache statistics
+        if: always() && env.RUSTC_WRAPPER == 'sccache'
+        run: sccache --show-stats
